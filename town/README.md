@@ -188,6 +188,11 @@ menu ou painel aberto.
   que mexem nos preços, trazem pedidos, publicam matérias e dão conselhos.
 - **Frota variada:** sedãs, SUVs, hatches, cupês, picapes, vans, limusines, caminhões, ônibus e táxis.
 - **Noite visível:** céu com brilho da cidade, luar mais forte e poças de luz quente sob os postes.
+- **Natal em Wall Street (1º de dezembro a 6 de janeiro, pela data do jogo):**
+  - **Na rua:** árvore de ~17 m iluminada em frente à Bolsa, com estrela, presentes e cerca. Cordões de luz cruzam as ruas, os postes têm guirlandas e alguns dias têm neve.
+  - **Som:** sinos de "Jingle Bells" (domínio público) perto da árvore.
+  - **Mensagens:** o mentor avisa quando as luzes acendem e escreve na véspera de Natal.
+  - **Vendas:** lojas de Varejo abertas ganham vendas extras de fim de ano todo dia.
 - **Três formatos de tela:** o 📱 é um **aparelho na mão** no lado direito (hora, bateria, a última mensagem e 12 apps com ícones de traço), e a rua continua visível. Apps, Empresas, Patrimônio, Mercado, Banco e Metas abrem como **painel lateral** (✕ para fechar, ‹ para voltar ao celular). Entrevistas e decisões são um **cartão central** pequeno, com uma única ação dourada.
 - **Regras visuais:** um só traço de ícone; dourado só para dinheiro e para a ação principal; títulos em sans e texto com no mínimo 12 px; números sem caixas em volta.
 - **HUD mínimo:** caixa e energia no canto, relógio + 🗺 mapa + 📱 celular + ▦ ações + ☰ menu no outro, minimapa redondo.

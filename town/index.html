@@ -2707,7 +2707,7 @@ function initScene(){
   for(const F of FILLERS)buildFiller(SB,F);
   buildStreetStatic(SB);buildSurroundings(SB);
   SB.build(cityGroup);cityGroup.traverse(o=>{if(o.isMesh)pickables.push(o);});
-  buildInstancedDecor();buildSigns();buildTraffic();buildSteam();buildSolids();
+  buildInstancedDecor();buildSigns();buildTraffic();buildSteam();buildSolids();buildXmas();
   heroRing=new THREE.Mesh(new THREE.RingGeometry(0.55,0.68,32),new THREE.MeshBasicMaterial({color:0xe8c060,transparent:true,opacity:.65,depthWrite:false}));heroRing.rotation.x=-Math.PI/2;heroRing.position.y=0.06;scene.add(heroRing);
   applyQuality();addEventListener('resize',resize);resize();}
 function applyQuality(){const q=QUAL[SETTINGS.quality];renderer.setPixelRatio(Math.min(devicePixelRatio||1,q.pr));
@@ -2785,6 +2785,79 @@ function buildInstancedDecor(){const m=new THREE.Matrix4(),q=new THREE.Quaternio
   lamps.forEach((l,i)=>{const x=l.gx*TS,z=l.gy*TS;const ang=l.axis==='v'?(l.face>0?0:Math.PI):(l.face>0?-Math.PI/2:Math.PI/2);m.compose(v.set(x+Math.cos(-ang)*2.3,0.07,z+Math.sin(-ang)*2.3),q.identity(),s.set(1,1,1));LAMPGLOW.setMatrixAt(i,m);});
   LAMPGLOW.renderOrder=2;cityGroup.add(LAMPGLOW);}
 let LAMPGLOW=null;
+/* ============================ NATAL EM WALL STREET ============================
+   De 1º de dezembro ao Dia de Reis (6/jan), pela data do jogo (no menu, pela data real): árvore iluminada em frente à
+   Bolsa, cordões de luzes cruzando as ruas, guirlandas nos postes, neve em alguns dias, sinos perto da árvore,
+   mensagem do mentor e vendas de fim de ano no varejo. Tudo é montado uma vez e só liga/desliga. */
+function xmasOn(){const t=started&&S?dayDate(S.day):new Date(),m=t.getMonth();return m===11||(m===0&&t.getDate()<=6);}
+function xmasSnow(){if(!xmasOn())return false;const d=started?S.day:new Date().getDate();let h=(d*2654435761)>>>0;h^=h>>>15;return (h%100)<38;}
+let XMAS=null;
+function buildXmas(){if(XMAS)return;const g=new THREE.Group();g.visible=false;cityGroup.add(g);XMAS={g,tree:null,on:null,tw:0,jing:20};
+  const m4=new THREE.Matrix4(),q=new THREE.Quaternion(),v=new THREE.Vector3(),sc=new THREE.Vector3(1,1,1),c=new THREE.Color();
+  const bulbG=new THREE.IcosahedronGeometry(0.1,0);
+  const PAL=[0xffe2a8,0xffe2a8,0xffe2a8,0xff4d4d,0x58e07a,0xffc94d,0x6fb8ff];
+  // árvore em frente à Bolsa
+  const L=LANDMARKS.find(l=>l.kind==='nyse');
+  if(L){const f=landmarkFront(L),cx=(L.gx+L.w/2)*TILE,cy=(L.gy+L.h/2)*TILE;let nx=f[0]-cx,ny=f[1]-cy;const nl=Math.hypot(nx,ny)||1;nx/=nl;ny/=nl;
+    let pos=null;for(const k of [2.6,3.2,2.0,3.8,1.6]){const px=f[0]+nx*k*TILE,py=f[1]+ny*k*TILE;if(walkable(px,py)&&walkable(px+TILE*0.8,py)&&walkable(px-TILE*0.8,py)&&walkable(px,py+TILE*0.8)&&walkable(px,py-TILE*0.8)){pos=[px,py];break;}}
+    if(pos){const T_=new THREE.Group(),x=M(pos[0]),z=M(pos[1]);T_.position.set(x,0,z);g.add(T_);XMAS.tree={x,z};
+      const green=new THREE.MeshStandardMaterial({color:0x1d4a2c,roughness:.95}),dark=new THREE.MeshStandardMaterial({color:0x143a22,roughness:.95});
+      const trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.35,0.5,2.2,8),MAT.trunk||green);trunk.position.y=1.1;T_.add(trunk);
+      [[5.2,6.4,4.6,green],[4.1,5.4,7.9,dark],[3.0,4.6,10.8,green],[1.9,3.6,13.4,dark],[0.9,2.4,15.3,green]].forEach(([r,h,y,mt])=>{const k=new THREE.Mesh(new THREE.ConeGeometry(r,h,14),mt);k.position.y=y;k.castShadow=true;T_.add(k);});
+      const star=new THREE.Mesh(new THREE.OctahedronGeometry(0.75,0),new THREE.MeshBasicMaterial({color:0xffd36b,toneMapped:false}));star.position.y=17;star.scale.set(1,1.25,0.45);T_.add(star);XMAS.star=star;
+      const N=360,tb=new THREE.InstancedMesh(bulbG,new THREE.MeshBasicMaterial({toneMapped:false}),N);
+      for(let i=0;i<N;i++){const h=1.8+i/N*14.2,r=Math.max(0.35,5.35*(1-(h-1.6)/15.2))+0.08,a=i*2.399;v.set(Math.cos(a)*r,h,Math.sin(a)*r);m4.compose(v,q,sc.set(1.5,1.5,1.5));tb.setMatrixAt(i,m4);c.setHex(PAL[(i*7)%PAL.length]);tb.setColorAt(i,c);}
+      T_.add(tb);XMAS.treeBulbs=tb;
+      const gifts=[[2.2,0.4,0xb3262e],[-2.4,1.1,0x1f6b3e],[0.6,-2.6,0xc79a3a],[-1.2,2.3,0x2d5ea8],[2.6,-1.6,0xe8e2d4],[-2.9,-1.0,0xb3262e]];
+      for(const [gx,gz,col] of gifts){const s_=0.7+((gx*7+gz*3)%3+3)%3*0.18;const b=new THREE.Mesh(new THREE.BoxGeometry(s_,s_*0.8,s_),new THREE.MeshStandardMaterial({color:col,roughness:.6}));b.position.set(gx,s_*0.4,gz);b.rotation.y=gx;b.castShadow=true;T_.add(b);
+        const rb=new THREE.Mesh(new THREE.BoxGeometry(s_*1.02,s_*0.82,0.12),new THREE.MeshStandardMaterial({color:0xf3d27a,roughness:.4,metalness:.3}));rb.position.copy(b.position);rb.rotation.y=b.rotation.y;T_.add(rb);}
+      const fence=new THREE.Mesh(new THREE.TorusGeometry(4.6,0.07,6,48),new THREE.MeshStandardMaterial({color:0xc9a24a,metalness:.6,roughness:.35}));fence.rotation.x=Math.PI/2;fence.position.y=0.9;T_.add(fence);
+      const postG=new THREE.CylinderGeometry(0.06,0.06,0.9,6).translate(0,0.45,0),posts=new THREE.InstancedMesh(postG,fence.material,16);
+      for(let i=0;i<16;i++){const a=i/16*Math.PI*2;m4.compose(v.set(Math.cos(a)*4.6,0,Math.sin(a)*4.6),q.identity(),sc.set(1,1,1));posts.setMatrixAt(i,m4);}T_.add(posts);}}
+  // cordões de luz atravessando as ruas
+  const pts=[];
+  for(const st of STREETS){const span=st.a1-st.a0+3;if(span>14)continue;for(let b=st.b0+3;b<=st.b1-2;b+=8){
+      const A=(st.a0-0.85)*TS,B=(st.a1+1.85)*TS,w=b*TS+TS*0.5,n=Math.max(6,Math.round((B-A)/0.85));
+      for(let i=0;i<=n;i++){const t=i/n,u=A+(B-A)*t,y=8.6-1.5*Math.sin(Math.PI*t);pts.push(st.axis==='v'?[u,y,w]:[w,y,u]);}}}
+  const MAXB=3400;if(pts.length>MAXB){const k=pts.length/MAXB;const out=[];for(let i=0;i<MAXB;i++)out.push(pts[Math.floor(i*k)]);pts.length=0;pts.push(...out);}
+  const sb=new THREE.InstancedMesh(bulbG,new THREE.MeshBasicMaterial({toneMapped:false}),pts.length);
+  pts.forEach((p,i)=>{m4.compose(v.set(p[0],p[1],p[2]),q.identity(),sc.set(1,1,1));sb.setMatrixAt(i,m4);c.setHex(i%9===4?0xff5a5a:i%9===8?0x6fe08a:0xffe0a0);sb.setColorAt(i,c);});
+  g.add(sb);XMAS.strBulbs=sb;
+  // guirlandas nos postes
+  const lamps=decor.filter(d=>d.kind==='lamp');
+  if(lamps.length){const wr=new THREE.InstancedMesh(new THREE.TorusGeometry(0.42,0.13,6,14),new THREE.MeshStandardMaterial({color:0x1f5a32,roughness:.9}),lamps.length),
+      bow=new THREE.InstancedMesh(new THREE.BoxGeometry(0.34,0.2,0.08),new THREE.MeshStandardMaterial({color:0xc2262e,roughness:.5}),lamps.length),e=new THREE.Euler();
+    lamps.forEach((l,i)=>{const x=l.gx*TS,z=l.gy*TS,ang=l.axis==='v'?(l.face>0?0:Math.PI):(l.face>0?-Math.PI/2:Math.PI/2),dx=Math.cos(-ang),dz=Math.sin(-ang),yaw=Math.atan2(dx,dz);
+      q.setFromEuler(e.set(0,yaw,0));m4.compose(v.set(x+dx*0.16,4.7,z+dz*0.16),q,sc.set(1,1,1));wr.setMatrixAt(i,m4);m4.compose(v.set(x+dx*0.2,5.1,z+dz*0.2),q,sc.set(1,1,1));bow.setMatrixAt(i,m4);});
+    g.add(wr,bow);}
+  // neve: flocos em volta da câmera
+  const SN=1400,geo=new THREE.BufferGeometry(),arr=new Float32Array(SN*3);for(let i=0;i<SN;i++){arr[i*3]=(Math.random()-0.5)*60;arr[i*3+1]=Math.random()*26;arr[i*3+2]=(Math.random()-0.5)*60;}
+  geo.setAttribute('position',new THREE.BufferAttribute(arr,3));
+  const {c:fc,g:fg}=makeCanvas(32,32);const rg=fg.createRadialGradient(16,16,0,16,16,16);rg.addColorStop(0,'rgba(255,255,255,1)');rg.addColorStop(0.5,'rgba(255,255,255,.7)');rg.addColorStop(1,'rgba(255,255,255,0)');fg.fillStyle=rg;fg.fillRect(0,0,32,32);
+  const snow=new THREE.Points(geo,new THREE.PointsMaterial({size:0.22,map:texFrom(fc),transparent:true,depthWrite:false,opacity:.9,fog:true}));snow.frustumCulled=false;snow.visible=false;scene.add(snow);XMAS.snow=snow;}
+function xmasSolid(){if(XMAS&&XMAS.tree&&xmasOn())addSolid(XMAS.tree.x,XMAS.tree.z,4.8);}
+function updateXmas(dt){if(!XMAS)return;const on=xmasOn();
+  if(on!==XMAS.on){XMAS.on=on;XMAS.g.visible=on;buildSolids();}
+  const sn=on&&xmasSnow()&&!INT.active;XMAS.snow.visible=sn;
+  if(!on)return;
+  if(sn){const a=XMAS.snow.geometry.attributes.position,P=a.array,cx=camera.position.x,cy=camera.position.y,cz=camera.position.z,tt=performance.now()*0.0006;
+    for(let i=0;i<P.length;i+=3){P[i+1]-=dt*(1.1+(i%7)*0.12);P[i]+=Math.sin(tt+i)*dt*0.35;
+      if(P[i+1]<cy-10){P[i+1]+=26;}let dx=P[i]-cx,dz=P[i+2]-cz;if(dx>30)P[i]-=60;else if(dx<-30)P[i]+=60;if(dz>30)P[i+2]-=60;else if(dz<-30)P[i+2]+=60;if(P[i+1]>cy+16)P[i+1]-=26;}
+    a.needsUpdate=true;}
+  if(XMAS.star)XMAS.star.rotation.y+=dt*0.6;
+  XMAS.tw-=dt;if(XMAS.tw<=0&&XMAS.treeBulbs&&!INT.active){XMAS.tw=0.18;const b=XMAS.treeBulbs,c=new THREE.Color(),PAL=[0xffe2a8,0xff4d4d,0x58e07a,0xffc94d,0x6fb8ff];
+    for(let k=0;k<26;k++){const i=(Math.random()*b.count)|0;c.setHex(PAL[(Math.random()*PAL.length)|0]).multiplyScalar(Math.random()<0.25?0.35:1);b.setColorAt(i,c);}b.instanceColor.needsUpdate=true;}
+  if(XMAS.tree&&started&&!INT.active&&SND.on){XMAS.jing-=dt;const d=Math.hypot(camera.position.x-XMAS.tree.x,camera.position.z-XMAS.tree.z);if(XMAS.jing<=0&&d<46){XMAS.jing=38+Math.random()*24;sfxJingle(XMAS.tree.x,XMAS.tree.z);}}}
+function sfxJingle(x,z){const s=sndSpatial(x,z,22);if(s.g<0.12)return;const N=[[659,.25],[659,.25],[659,.5],[659,.25],[659,.25],[659,.5],[659,.25],[784,.25],[523,.35],[587,.15],[659,.8]];let t=0;
+  for(const [f,d] of N){sndTone({f,type:'sine',dur:Math.max(.35,d*1.6),vol:.035*s.g,a:.004,pan:s.pan,delay:t});sndTone({f:f*2.01,type:'sine',dur:.3,vol:.012*s.g,a:.003,pan:s.pan,delay:t});t+=d*0.9;}} // "Jingle Bells" (1857, domínio público)
+function xmasGreet(){if(!started||!xmasOn())return;const t=dayDate(S.day),yr=t.getMonth()===0?t.getFullYear()-1:t.getFullYear();S.flags=S.flags||{};
+  if(S.flags.xmas!==yr){S.flags.xmas=yr;inbox(MENTOR,'Wall Street acendeu as luzes de fim de ano e a árvore em frente à Bolsa já está montada. Dezembro é o melhor mês do varejo: loja aberta vende mais até o Dia de Reis.','🎄');log('🎄 Wall Street acendeu as luzes de fim de ano.');}}
+function xmasDaily(){if(!started||!xmasOn())return;const t=dayDate(S.day);xmasGreet();
+  const shops=companies.filter(c=>c.niche==='retail'&&!(c.build>0));
+  if(shops.length){let b=0;for(const c of shops)b+=Math.round((30+c.employees.length*20+Math.max(0,coRevenue(c))*0.25)*stakeOf(c));if(b>0){tx('Vendas de fim de ano','empresa');S.cash+=b;toast('🎄 Vendas de fim de ano no varejo: +'+money(b));}}
+  if(t.getMonth()===11&&t.getDate()===24)inbox(MENTOR,'Feliz Natal, '+S.name+'. Um ano atrás eu também não sabia se a primeira loja ia dar certo. Aproveite a noite.','🎄');
+  if(xmasSnow())log('❄️ Neve em Wall Street hoje.');}
+
 function buildSigns(){for(const d of decor){if(d.kind!=='sign')continue;const x=d.gx*TS,z=d.gy*TS;const p=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.06,3.4,6),MAT.dark);p.position.set(x,1.7,z);cityGroup.add(p);
     [[d.a,0],[d.b,Math.PI/2]].forEach(([t,a],i)=>{const {c,g}=makeCanvas(256,48);g.fillStyle='#1f6b3e';g.fillRect(0,0,256,48);g.strokeStyle='#e9f2ea';g.lineWidth=3;g.strokeRect(3,3,250,42);g.fillStyle='#f4f8f2';g.font='bold 28px Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t,128,26);
       const s=new THREE.Mesh(new THREE.PlaneGeometry(1.5,0.28),std({map:texFrom(c),side:THREE.DoubleSide,roughness:.5}));s.position.set(x,3.15+i*0.32,z);s.rotation.y=a;cityGroup.add(s);});}}
@@ -3313,7 +3386,8 @@ function buildSolids(){PGRID.clear();
     else if(d.kind==='bollard')addSolid(x,z,0.42);else if(d.kind==='sign')addSolid(x,z,0.14);else if(d.kind==='steam')addSolid(x,z,0.52);
     else if(d.kind==='statue')addSolid(x,z,0,1.45,1.45);else if(d.kind==='bull')addSolid(x,z,0,1.0,2.75);else if(d.kind==='girl')addSolid(x,z,0.6);else if(d.kind==='table')addSolid(x,z,0.5);else if(d.kind==='fountain')addSolid(x,z,3.35);
     else if(d.kind==='subway')addSolid(x,z,0,1.2,2.1);}
-  for(const I of INTERS)for(const [x,z] of [[I.x0-1.2,I.z0-1.2],[I.x1+1.2,I.z1+1.2],[I.x1+1.2,I.z0-1.2],[I.x0-1.2,I.z1+1.2]])addSolid(x,z,0.16);}
+  for(const I of INTERS)for(const [x,z] of [[I.x0-1.2,I.z0-1.2],[I.x1+1.2,I.z1+1.2],[I.x1+1.2,I.z0-1.2],[I.x0-1.2,I.z1+1.2]])addSolid(x,z,0.16);
+  if(typeof xmasSolid==='function')xmasSolid();}
 function solidAt(x,z){const gx=Math.floor(x/TS),gy=Math.floor(z/TS);const t=tileAt(gx,gy);if(t<0||t===T.BLD||t===T.WATER||buildingAt(gx,gy))return true;
   const a=PGRID.get(gy*1000+gx);if(a)for(const o of a){if(o.hw!==undefined){if(Math.abs(x-o.x)<o.hw&&Math.abs(z-o.z)<o.hd)return true;}else if((x-o.x)*(x-o.x)+(z-o.z)*(z-o.z)<o.r*o.r)return true;}
   return false;}
@@ -4912,7 +4986,7 @@ async function logout(){try{saveLocal();await MP.saveCloud();await MP.sb.auth.si
 /* ============================ LAÇO ============================ */
 const DAY_SEC=900; /* 1 dia de jogo (07:00–23:00) = 15 min reais; 1 hora ≈ 56 s */let lastShadow=0,last=performance.now(),dayAcc=0,menuOpen=true,lastPhase=0;const HIST=[];
 function modalOpen(){return !!document.getElementById('scrim');}
-function afterDay3d(){careerDaily();if(started&&lookScore()>=72){repUp('public',lookScore()>=90?.5:.25);}stocksDaily();contactsLife();if(SLEPT)S.energy+=homeEnergy();else if(started)toast('😴 Você virou a noite fora de casa — energia baixa. Durma em casa para recuperar tudo.');SLEPT=false;HIST.push({d:S.day,n:Math.round(netWorth()),c:Math.round(S.cash)});if(HIST.length>400)HIST.splice(0,HIST.length-400);
+function afterDay3d(){careerDaily();if(started&&lookScore()>=72){repUp('public',lookScore()>=90?.5:.25);}stocksDaily();contactsLife();if(SLEPT)S.energy+=homeEnergy();else if(started)toast('😴 Você virou a noite fora de casa — energia baixa. Durma em casa para recuperar tudo.');SLEPT=false;xmasDaily();HIST.push({d:S.day,n:Math.round(netWorth()),c:Math.round(S.cash)});if(HIST.length>400)HIST.splice(0,HIST.length-400);
   if(S.phase!==lastPhase){lastPhase=S.phase;paintGround();paintMiniBase();if(placing){paintOverlay();}}}
 function frame(now){const dt=Math.min((now-last)/1000,0.05);last=now;
   try{
@@ -4922,7 +4996,7 @@ function frame(now){const dt=Math.min((now-last)/1000,0.05);last=now;
     if(started){const dtx=document.getElementById('dayTxt'),tt=dateOf(S.day)+' · '+fmtHour(nowHour())+(timeScale()<1?' ⏱':'');if(dtx&&dtx.dataset.t!==tt){dtx.dataset.t=tt;dtx.textContent=tt;}}
     tod=SETTINGS.cycle?nowHour()/24:0.45;
     const dp=document.getElementById('dayProg');if(dp)dp.style.width=(dayAcc/DAY_SEC*100)+'%';
-    if(INT.active){updateSleep(dt);updateHero(dt);updateInterior(dt);updateTicker(dt);}else{updateDelivery();updateFame(dt);updateWorkers(dt);updateDriving(dt);updateTaxi(dt);updateHero(dt);updateTraffic(dt);updateCrowd(dt);updateNPCs(dt);updateSteam(dt);syncBuildings();updateGhost();}updateCamera(dt);updateLighting();updateInteract();updateGuide(dt);tutTick(dt);
+    if(INT.active){updateSleep(dt);updateHero(dt);updateInterior(dt);updateTicker(dt);}else{updateDelivery();updateFame(dt);updateWorkers(dt);updateDriving(dt);updateTaxi(dt);updateHero(dt);updateTraffic(dt);updateCrowd(dt);updateNPCs(dt);updateSteam(dt);syncBuildings();updateGhost();}updateCamera(dt);updateLighting();updateInteract();updateGuide(dt);tutTick(dt);updateXmas(dt);
     if(started){updateRemotes(dt);if(MP.on)MP.posTick(dt);updateRide(dt);updateCabin(dt);}
     if(started&&now-(frame.saved||0)>30000){frame.saved=now;saveLocal();frame.n=(frame.n||0)+1;if(frame.n%2===0)MP.saveCloud();}
     if(SETTINGS.quality==='media'&&CAM.mode!=='menu'&&now-lastShadow>=125){sun.shadow.needsUpdate=true;lastShadow=now;}
@@ -6013,7 +6087,7 @@ async function startNew(forceFresh){if(needName())return;const nm=AVATAR.name;aw
   newGame(nm);beginPlay();MP.sync();MP.news(nm+' acabou de chegar em Wall Street.');}
 function beginPlay(){started=true;ensureStartDate();installLedger();updateHomeSpecial();claimHomeFloor();ensureCareer();ensureWardrobe();rebuildHero();spawnPlayerCar(false);lastPhase=S.phase;paintGround();paintMiniBase();CAM.yaw=0;CAM.pitch=0.28;CAM.dist=7.5;closeMenu();buildToolbar();checkPhase();refreshHUD();refreshObj();saveLocal();LOCAL=readLocal();enterFullscreen();
   if(!HIST.length)HIST.push({d:S.day,n:Math.round(netWorth()),c:Math.round(S.cash)});
-  tutStart();
+  tutStart();setTimeout(xmasGreet,4500);
 }
 function enterFullscreen(){if(!isTouch||!SETTINGS.fullscreen||isStandalone())return;const el=document.documentElement;const p=el.requestFullscreen?el.requestFullscreen({navigationUI:'hide'}):el.webkitRequestFullscreen?el.webkitRequestFullscreen():null;
   Promise.resolve(p).then(()=>{if(screen.orientation&&screen.orientation.lock)return screen.orientation.lock('landscape');}).catch(()=>{});}
@@ -6037,7 +6111,7 @@ async function boot(){
   if(!MP.on)await showAuth('login',MP.sb?'':'Sem conexão com o servidor. Confira a internet e tente de novo.');
   await enterAccount();
   window.__townReady=true;
-  window.__game={get rinfo(){return renderer&&renderer.info.render;},get snd(){return SND;},get heroMeshRef(){return heroMesh;},get preview(){return preview;},setPrevAngle(v){previewAngle=v;},get programs(){return renderer&&renderer.info.programs;},AVATAR,rebuildHero,get ROUTE(){return ROUTE;},solidAt,bodyFree,setWaypoint,clearWaypoint,openBigMap,closeBigMap,goTo,get S(){return S;},get hero(){return hero;},get companies(){return companies;},get buildings(){return buildings;},canBuild,foundCompany,tryPlace,startPlacing,BUILD,get placing(){return placing;},renderer:()=>renderer,camera:()=>camera,CAM,openMenu,closeMenu,TILE,TS,M,PX,WORLD:()=>WORLD,STATS:()=>renderer.info.render,setDayAcc:v=>{dayAcc=v;},scheduleShiftX:()=>scheduleShift(),contactsX:()=>contacts,addAgenda,CARSX:()=>CARS,heroFree,WP:()=>WAYPOINT,actHire,genPerson,enterInterior,exitInterior,get SPECIAL(){return SPECIAL;},get PCAR(){return PCAR;},get INT(){return INT;},CROWD,setTod:v=>{tod=v;},sede:()=>sede,bFront,doInteract,get interact(){return interactTarget;},trafficStep:updateTraffic,crowdStep:updateCrowd,openBank,RESID,enterHome,mySpace,get REMOTES(){return REMOTES;},get joy(){return joy;},GB,gbEnter,openElevator,get HEROY(){return HEROY;},laneRoute,LANES,INTERS,GROUPS,lightState,get lightT(){return lightT;},get tut(){return S.tut;},freelaX:()=>{const p=actFreelance();refreshHUD();return p;},openOS,talkToPedestrian,sleepHome,workers:()=>workers,findFreeSpot,openPhone};}
+  window.__game={get rinfo(){return renderer&&renderer.info.render;},get snd(){return SND;},get heroMeshRef(){return heroMesh;},get preview(){return preview;},setPrevAngle(v){previewAngle=v;},get programs(){return renderer&&renderer.info.programs;},AVATAR,rebuildHero,get ROUTE(){return ROUTE;},solidAt,bodyFree,setWaypoint,clearWaypoint,openBigMap,closeBigMap,goTo,get S(){return S;},get hero(){return hero;},get companies(){return companies;},get buildings(){return buildings;},canBuild,foundCompany,tryPlace,startPlacing,BUILD,get placing(){return placing;},renderer:()=>renderer,camera:()=>camera,CAM,openMenu,closeMenu,TILE,TS,M,PX,WORLD:()=>WORLD,STATS:()=>renderer.info.render,setDayAcc:v=>{dayAcc=v;},scheduleShiftX:()=>scheduleShift(),contactsX:()=>contacts,addAgenda,CARSX:()=>CARS,heroFree,WP:()=>WAYPOINT,actHire,genPerson,enterInterior,exitInterior,get SPECIAL(){return SPECIAL;},get PCAR(){return PCAR;},get INT(){return INT;},CROWD,setTod:v=>{tod=v;},sede:()=>sede,bFront,doInteract,get interact(){return interactTarget;},trafficStep:updateTraffic,crowdStep:updateCrowd,openBank,RESID,enterHome,mySpace,get REMOTES(){return REMOTES;},get joy(){return joy;},GB,gbEnter,openElevator,get HEROY(){return HEROY;},laneRoute,LANES,INTERS,GROUPS,lightState,get lightT(){return lightT;},get tut(){return S.tut;},freelaX:()=>{const p=actFreelance();refreshHUD();return p;},openOS,talkToPedestrian,sleepHome,workers:()=>workers,findFreeSpot,openPhone,get XMAS(){return XMAS;},xmasOn,xmasSnow};}
 boot().catch(e=>{console.error(e);window.__fail('Erro ao iniciar: '+(e&&e.message||e));});
 </script>
 </body>
