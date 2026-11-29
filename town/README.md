@@ -302,6 +302,17 @@ pela raiz do repositório.
 blender -b -t 2 -P tools/bake-character-head.py -- /caminho/base.obj town/index.html
 ```
 
+## Som
+
+Sintetizado em tempo real (Web Audio), sem arquivos. Inclui:
+
+- **Ambiente por lugar e hora:** trânsito, multidão, vento, água, parque e tom de cada interior.
+- **Vozes posicionadas:** motor do carro mais próximo, buzinas, sirenes e os sinos da Bolsa e da Trinity.
+- **Passos por superfície** e efeitos das ações.
+- **Música de jazz gerada** no menu e nos lugares sofisticados.
+
+Fica em **Ajustes → Som / Volume / Música**.
+
 ## No celular (app instalável)
 
 **Abertura → login → jogo.** Tocar no ícone abre a logo do Auvra Club (já deitada) e, em seguida, a tela de

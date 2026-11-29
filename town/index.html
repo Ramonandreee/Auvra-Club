@@ -564,7 +564,7 @@ function tileHash(x,y,n){let h=(x*374761393+y*668265263)|0;h=(h^(h>>>13))*127412
 function readJSON(k){try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}}
 function writeJSON(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
 const isTouch=matchMedia('(pointer:coarse)').matches||('ontouchstart' in window&&navigator.maxTouchPoints>0);
-const SETTINGS=Object.assign({quality:isTouch?'media':'alta',sens:1,invertY:false,fullscreen:true,cycle:true,traffic:true,realistic:true},readJSON('auvra_settings')||{});
+const SETTINGS=Object.assign({quality:isTouch?'media':'alta',sens:1,invertY:false,fullscreen:true,cycle:true,traffic:true,realistic:true,sound:true,music:true,volume:.8},readJSON('auvra_settings')||{});
 function saveSettings(){writeJSON('auvra_settings',SETTINGS);}
 const QUAL={baixa:{pr:1,shadow:0,npc:12,crowd:16,cars:8,fog:420,aa:false},
             media:{pr:1.25,shadow:1024,npc:26,crowd:34,cars:14,fog:620,aa:true},
@@ -3512,7 +3512,7 @@ function doorMesh(d){if(!DOORMAT)DOORMAT={g:std({color:0x1a2a33,metalness:.6,rou
   const hole=new THREE.Mesh(new THREE.PlaneGeometry(1.62,2.42),DOORMAT.k);hole.position.set(0,1.21,0.04);hole.rotation.y=Math.PI;g.add(hole);
   const L=new THREE.Mesh(new THREE.BoxGeometry(0.8,2.4,0.05),DOORMAT.g),R=L.clone();L.position.set(-0.4,1.2,0);R.position.set(0.4,1.2,0);g.add(L,R);
   const top=new THREE.Mesh(new THREE.BoxGeometry(1.9,0.12,0.12),DOORMAT.f);top.position.set(0,2.46,0);g.add(top);scene.add(g);g.userData={L,R};return g;}
-function animDoor(g,from,to,ms,done){const t0=performance.now();const step=()=>{const k=Math.min(1,(performance.now()-t0)/ms),e=k*k*(3-2*k),o=from+(to-from)*e;g.userData.L.position.x=-0.4-o*0.78;g.userData.R.position.x=0.4+o*0.78;if(k<1)requestAnimationFrame(step);else if(done)done();};step();}
+function animDoor(g,from,to,ms,done){if(from!==to)sfxDoor(to>from);const t0=performance.now();const step=()=>{const k=Math.min(1,(performance.now()-t0)/ms),e=k*k*(3-2*k),o=from+(to-from)*e;g.userData.L.position.x=-0.4-o*0.78;g.userData.R.position.x=0.4+o*0.78;if(k<1)requestAnimationFrame(step);else if(done)done();};step();}
 function dropDoor(g){if(!g)return;scene.remove(g);g.traverse(c=>{if(c.geometry)c.geometry.dispose();});}
 function enterWithDoor(spec,go){const ex=spec.exit;const d=ex&&doorAt(ex[0],ex[1]);if(!d||!hero||Math.hypot(hero.x-ex[0],hero.y-ex[1])>TILE*2.6)return doorFx(go);
   const g=doorMesh(d);hero.busy=true;let fired=false;const fire=()=>{if(fired)return;fired=true;hero.auto=false;hero.onArrive=null;hero.heading=Math.atan2(d.dx,d.dy);doorFx(()=>{hero.busy=false;go();setTimeout(()=>dropDoor(g),400);});};
@@ -3585,7 +3585,7 @@ function buildCabin(B,spec){const I=imat(),W=2.4,D=2.2,H=2.7;INT.W=W;INT.D=D;INT
 function updateCabin(dt){const C=INT.cab;if(!C||!INT.active||INT.active.kind!=='cabin')return;C.t+=dt;
   if(C.phase===0){const k=Math.min(1,C.t/0.9);C.dl.position.x=-0.9+0.6*k;C.dr.position.x=0.9-0.6*k;if(k>=1){C.phase=1;C.t=0;}}
   else if(C.phase===1){const k=Math.min(1,C.t/C.dur),e=k<0.5?2*k*k:1-Math.pow(-2*k+2,2)/2,n=Math.round(C.a+(C.b-C.a)*e),g=C.spec.gb;elevDisplay(n===0?'T':n>g.F.floors?'H':n,C.b>C.a);
-    if(heroMesh)heroMesh.position.y=Math.sin(C.t*40)*0.004*(k>0.05&&k<0.95?1:0);if(k>=1){C.phase=2;C.t=0;toast('🔔 Ding! '+(C.b===0?'Térreo':C.b>g.F.floors?'Heliponto':C.b>=g.F.floors?'Cobertura':C.b+'º andar'));}}
+    if(heroMesh)heroMesh.position.y=Math.sin(C.t*40)*0.004*(k>0.05&&k<0.95?1:0);if(k>=1){C.phase=2;C.t=0;sfxDing();toast('🔔 Ding! '+(C.b===0?'Térreo':C.b>g.F.floors?'Heliponto':C.b>=g.F.floors?'Cobertura':C.b+'º andar'));}}
   else if(C.phase===2){const k=Math.min(1,C.t/0.9);C.dl.position.x=-0.3-0.6*k;C.dr.position.x=0.3+0.6*k;if(k>=1&&!C.done){C.done=true;const sp=C.spec;doorFx(()=>{if(sp.hm)enterInterior({kind:'home',title:sp.hm.home?HOME_DEF[sp.gb.homeTier].n+' · '+sp.to+'º andar':'Apto de '+sp.hm.ownerName+' · '+sp.to+'º andar',exit:sp.gb.front,gb:sp.gb,floor:sp.to,key:'home'+sp.gb.F.seed,guest:!!sp.hm.guest,ownerName:sp.hm.ownerName,noFx:1});else gbEnter(sp.gb,sp.to);});}}}
 /* ---- porta: entrar e sair com transição ---- */
 function doorFx(mid){let el=document.getElementById('doorFx');if(!el){el=document.createElement('div');el.id='doorFx';document.body.appendChild(el);}el.classList.add('on');setTimeout(()=>{try{mid();}finally{setTimeout(()=>el.classList.remove('on'),120);}},330);}
@@ -3918,7 +3918,7 @@ function buildNYSE(B){ensureMk();const I=imat(),W=44,D=30;buildRoom(B,W,D,I.marb
   const r=Math.random;for(let i=0;i<Math.round(6+16*busy('nyse'));i++){const look=randomLook(r,i%3?'banker':'worker');const z0=-8+(i%4)*5,x0=-18+(i*7)%36;const p=addIntPerson(look,x0,z0,0,'walk',{path:[[x0,z0],[x0+ri(-6,6),z0+ri(-3,3)],[x0+ri(-6,6),z0+ri(-3,3)]],i:0});}
   for(const [x,z] of [[-13,-3],[0,6],[13,7]])for(let k=0;k<3;k++){const a=k*2.1+0.4;addIntPerson(randomLook(r,'banker'),x+Math.sin(a)*2.75,z+Math.cos(a)*2.75,a+Math.PI,'stand');}}
 function ringBell(){const h=nowHour();if(S.bell===S.day)return toast('🔔 O sino já tocou hoje.');if(h<9.2||h>9.8)return toast('🔔 O sino de abertura toca às 9:30.');if(S.rep.market<10)return toast('🔔 Só convidados com reputação de mercado 10+ tocam o sino.');if(lookScore()<40)return toast('🔔 Dress code: traje executivo (estilo 40+) para subir à galeria.');
-  S.bell=S.day;repUp('market',2);repUp('public',2);MP.news(S.name+' tocou o sino de abertura da Bolsa');toast('🔔 DING DING DING! O pregão abriu. +2 reputação');}
+  S.bell=S.day;sfxBell(null,null,true);repUp('market',2);repUp('public',2);MP.news(S.name+' tocou o sino de abertura da Bolsa');toast('🔔 DING DING DING! O pregão abriu. +2 reputação');}
 function updateTicker(dt){if(!TICKER_TEX||!INT.active||(INT.active.kind!=='nyse'&&!INT.ticker))return;tickerT-=dt;if(tickerT>0)return;tickerT=0.06;drawTicker(TICKER_TEX.g);TICKER_TEX.tex.needsUpdate=true;}
 /* ---- corretoras com escritório ---- */
 function buildBroker(B,spec){const I=imat(),b=brokerOf(spec.broker),W=14,D=11;buildRoom(B,W,D,I.carpet,{wall:I.wallDark});
@@ -4526,7 +4526,7 @@ function nowHour(){return 7+cl(dayAcc/DAY_SEC,0,1)*16;}
 function fmtHour(h){const hh=Math.floor(h),mm=Math.floor((h-hh)*60/5)*5;return String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');}
 function pendingToday(){return (S.agenda||[]).filter(a=>a.day===S.day&&a.status==='pending');}
 function timeScale(){const h=nowHour();return 1;} // dias longos: não precisa mais desacelerar
-function inbox(from,txt,ico){S.inbox.unshift({d:S.day,h:fmtHour(nowHour()),from,txt,ico:ico||'✉️',read:false});if(S.inbox.length>40)S.inbox.length=40;buildToolbar();}
+function inbox(from,txt,ico){sfxNotify();S.inbox.unshift({d:S.day,h:fmtHour(nowHour()),from,txt,ico:ico||'✉️',read:false});if(S.inbox.length>40)S.inbox.length=40;buildToolbar();}
 function addAgenda(it){it.id='ag'+Date.now()+ri(0,9999);it.status='pending';S.agenda.push(it);S.agenda=S.agenda.filter(a=>a.day>=S.day-3);return it;}
 function placeOf(key){if(key==='sede'){const h=SPECIAL.home;return h?{x:h.front[0],y:h.front[1],name:'Sua casa'}:null;}if(key==='fed'){const L=LANDMARKS.find(l=>l.kind==='federal');const f=landmarkFront(L);return {x:f[0],y:f[1],name:'Escadaria do Federal Hall'};}
   const sp=SPECIAL[key];return sp?{x:sp.front[0],y:sp.front[1],name:sp.name}:null;}
@@ -4799,7 +4799,7 @@ function afterDay3d(){careerDaily();if(started&&lookScore()>=72){repUp('public',
   if(S.phase!==lastPhase){lastPhase=S.phase;paintGround();paintMiniBase();if(placing){paintOverlay();}}}
 function frame(now){const dt=Math.min((now-last)/1000,0.05);last=now;
   try{
-    if(CAM.mode==='avatar'&&drawPreview(dt))return;
+    if(CAM.mode==='avatar'&&drawPreview(dt)){sndUpdate(dt);return;}
     const running=started&&!S.over&&S.speed>0&&!modalOpen()&&!menuOpen;
     if(running){const ts=timeScale();dayAcc+=dt*S.speed*ts;if(dayAcc>=DAY_SEC){dayAcc-=DAY_SEC;endDay();afterDay3d();}if(SETTINGS.cycle)tod=(tod+dt*S.speed*ts/(DAY_SEC*16))%1;}
     if(started){const dtx=document.getElementById('dayTxt'),tt=dateOf(S.day)+' · '+fmtHour(nowHour())+(timeScale()<1?' ⏱':'');if(dtx&&dtx.dataset.t!==tt){dtx.dataset.t=tt;dtx.textContent=tt;}}
@@ -4809,11 +4809,122 @@ function frame(now){const dt=Math.min((now-last)/1000,0.05);last=now;
     if(started){updateRemotes(dt);if(MP.on)MP.posTick(dt);updateRide(dt);updateCabin(dt);}
     if(started&&now-(frame.saved||0)>30000){frame.saved=now;saveLocal();frame.n=(frame.n||0)+1;if(frame.n%2===0)MP.saveCloud();}
     if(SETTINGS.quality==='media'&&CAM.mode!=='menu'&&now-lastShadow>=125){sun.shadow.needsUpdate=true;lastShadow=now;}
-    if(!INT.active)updatePersonLODs();renderer.render(scene,camera);
+    if(!INT.active)updatePersonLODs();renderer.render(scene,camera);sndUpdate(dt);
     if(started&&!menuOpen)drawMini(dt);
   }catch(e){console.error(e);}
   finally{requestAnimationFrame(frame);}
 }
+/* ============================ SOM DA CIDADE (Web Audio, sintetizado em tempo real: sem arquivos) ============================
+   Camadas de ambiente que seguem o lugar e a hora (trânsito, multidão, vento, água, parque, interiores), vozes posicionadas
+   (motor do carro mais próximo, buzinas, sirenes, sinos) e efeitos ligados às ações (passos, portas, elevador, caixa, toques).
+   O iOS só libera o áudio depois de um toque: o motor liga no primeiro gesto e fica em silêncio com o app em segundo plano. */
+const SND={ctx:null,on:false,beds:{},t:0,cd:{},lastStep:0,stepPh:0};
+function sndInit(){if(SND.ctx||SETTINGS.sound===false)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  const c=SND.ctx=new AC();const master=SND.master=c.createGain();master.gain.value=0;master.connect(c.destination);
+  const comp=c.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;comp.connect(master);SND.out=comp;
+  SND.amb=c.createGain();SND.amb.connect(comp);SND.fx=c.createGain();SND.fx.connect(comp);SND.mus=c.createGain();SND.mus.gain.value=0;SND.mus.connect(comp);
+  // ruídos base (gerados uma vez)
+  const mk=(sec,fn)=>{const b=c.createBuffer(1,c.sampleRate*sec,c.sampleRate),d=b.getChannelData(0);fn(d);return b;};
+  SND.white=mk(2,d=>{for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;});
+  SND.brown=mk(6,d=>{let l=0;for(let i=0;i<d.length;i++){l=(l+.02*(Math.random()*2-1))/1.02;d[i]=l*3.5;}});
+  SND.pink=mk(4,d=>{let b0=0,b1=0,b2=0;for(let i=0;i<d.length;i++){const w=Math.random()*2-1;b0=.997*b0+w*.029;b1=.985*b1+w*.032;b2=.95*b2+w*.048;d[i]=(b0+b1+b2+w*.02)*1.1;}});
+  const bed=(buf,type,freq,q)=>{const s=c.createBufferSource();s.buffer=buf;s.loop=true;s.loopStart=Math.random();const f=c.createBiquadFilter();f.type=type;f.frequency.value=freq;f.Q.value=q||.7;
+    const g=c.createGain();g.gain.value=0;s.connect(f);f.connect(g);g.connect(SND.amb);s.start(0,Math.random()*(buf.duration-.1));return {s,f,g};};
+  SND.beds={traffic:bed(SND.brown,'lowpass',420,.6),hum:bed(SND.brown,'bandpass',95,1.2),crowd:bed(SND.pink,'bandpass',620,1.1),wind:bed(SND.pink,'highpass',1800,.5),
+    water:bed(SND.brown,'lowpass',700,.4),room:bed(SND.pink,'lowpass',260,.5),engine:null};
+  // murmúrio: modulação lenta da multidão (vozes que sobem e descem)
+  const lfo=c.createOscillator(),lg=c.createGain();lfo.frequency.value=.37;lg.gain.value=180;lfo.connect(lg);lg.connect(SND.beds.crowd.f.frequency);lfo.start();
+  // motor do carro mais próximo (ou o seu): dente de serra grave + ruído de pneu, com pan estéreo
+  const eo=c.createOscillator();eo.type='sawtooth';eo.frequency.value=45;const ef=c.createBiquadFilter();ef.type='lowpass';ef.frequency.value=300;const eg=c.createGain();eg.gain.value=0;const ep=c.createStereoPanner();
+  eo.connect(ef);ef.connect(eg);eg.connect(ep);ep.connect(SND.amb);eo.start();SND.engine={o:eo,f:ef,g:eg,p:ep};
+  // rotor do helicóptero: ruído com pulsação
+  const r=bed(SND.brown,'lowpass',240,.8),rl=c.createOscillator(),rlg=c.createGain();rl.frequency.value=17;rlg.gain.value=0;rl.connect(rlg);rlg.connect(r.g.gain);rl.start();SND.beds.rotor=r;SND.rotorLfo=rlg;
+  SND.on=true;sndVolume();sndMusic();}
+function sndVolume(){if(!SND.ctx)return;const v=SETTINGS.sound===false?0:(SETTINGS.volume??.8);SND.master.gain.setTargetAtTime(v,SND.ctx.currentTime,.3);}
+function sndResume(){if(SETTINGS.sound===false)return;sndInit();if(SND.ctx&&SND.ctx.state!=='running')SND.ctx.resume().catch(()=>{});}
+['pointerdown','keydown','touchend'].forEach(ev=>addEventListener(ev,sndResume,{passive:true}));
+document.addEventListener('visibilitychange',()=>{if(!SND.ctx)return;if(document.hidden)SND.ctx.suspend().catch(()=>{});else if(SETTINGS.sound!==false)SND.ctx.resume().catch(()=>{});});
+// posição de uma fonte no mundo → ganho por distância e pan esquerda/direita em relação à câmera
+const _sv=new THREE.Vector3(),_sr=new THREE.Vector3();
+function sndSpatial(x,z,ref){const dx=x-camera.position.x,dz=z-camera.position.z,d=Math.hypot(dx,dz)||1;_sr.setFromMatrixColumn(camera.matrixWorld,0);
+  return {g:Math.min(1,(ref||8)/Math.max(ref||8,d)),pan:cl((dx*_sr.x+dz*_sr.z)/d,-1,1)*.85,d};}
+function sndTone(o){if(!SND.on||!SND.ctx||SND.ctx.state!=='running')return;const c=SND.ctx,t=c.currentTime+(o.delay||0);
+  const g=c.createGain(),p=c.createStereoPanner();p.pan.value=o.pan||0;g.connect(p);p.connect(o.bus||SND.fx);g.gain.setValueAtTime(0,t);
+  g.gain.linearRampToValueAtTime(o.vol,t+(o.a||.005));g.gain.exponentialRampToValueAtTime(.0005,t+(o.a||.005)+o.dur);
+  let src;if(o.noise){src=c.createBufferSource();src.buffer=o.noise;src.playbackRate.value=o.rate||1;}else{src=c.createOscillator();src.type=o.type||'sine';src.frequency.setValueAtTime(o.f,t);if(o.f2)src.frequency.exponentialRampToValueAtTime(o.f2,t+o.dur);}
+  let node=src;if(o.filter){const f=c.createBiquadFilter();f.type=o.filter;f.frequency.value=o.ff||1000;f.Q.value=o.q||1;src.connect(f);node=f;}
+  node.connect(g);src.start(t,o.noise?Math.random():0);src.stop(t+(o.a||.005)+o.dur+.05);}
+function sndCool(k,s){const n=performance.now();if((SND.cd[k]||0)>n)return false;SND.cd[k]=n+s*1000;return true;}
+/* ---- efeitos ---- */
+function sfxStep(surf,run){if(!SND.on)return;const v=(run?.22:.15)*(.85+Math.random()*.3);
+  if(surf==='grass')sndTone({noise:SND.pink,filter:'lowpass',ff:900,dur:.09,vol:v*.8});
+  else if(surf==='wood')sndTone({noise:SND.white,filter:'bandpass',ff:900,q:1.4,dur:.07,vol:v*1.1}),sndTone({f:110,type:'sine',dur:.06,vol:v*.6});
+  else if(surf==='marble')sndTone({noise:SND.white,filter:'bandpass',ff:2600,q:2.2,dur:.05,vol:v*.9}),sndTone({noise:SND.white,filter:'bandpass',ff:2600,q:2.2,dur:.18,vol:v*.12,delay:.06});
+  else sndTone({noise:SND.white,filter:'bandpass',ff:1700+Math.random()*500,q:1.3,dur:.055,vol:v});}
+function sfxHorn(x,z,big){if(!SND.on)return;const s=sndSpatial(x,z,10);if(s.d>70)return;const v=.22*s.g,d=big?.7:.18+Math.random()*.25;
+  for(const f of big?[180,226]:[392,494])sndTone({f,type:'square',filter:'lowpass',ff:1500,dur:d,vol:v,a:.02,pan:s.pan});}
+function sfxSiren(){if(!SND.on)return;const pan=Math.random()*1.6-.8;for(let i=0;i<4;i++)sndTone({f:720,f2:1350,type:'triangle',dur:.55,vol:.05,a:.1,delay:i*.6,pan,filter:'lowpass',ff:2200});}
+function sfxBell(x,z,big){if(!SND.on)return;const s=x==null?{g:1,pan:0}:sndSpatial(x,z,18),base=big?392:262,n=big?3:1;
+  for(let k=0;k<n;k++)for(const [m,a] of [[1,1],[2.76,.5],[5.4,.25],[8.9,.12]])sndTone({f:base*m,type:'sine',dur:big?2.4:3.2,vol:.18*a*s.g,a:.003,pan:s.pan,delay:k*.9});}
+function sfxChurch(x,z,count){if(!SND.on)return;const s=sndSpatial(x,z,25);for(let k=0;k<count;k++)for(const [m,a] of [[1,1],[2.4,.45],[3.0,.3],[4.9,.15]])sndTone({f:146*m,type:'sine',dur:3.6,vol:.16*a*s.g,a:.004,pan:s.pan,delay:k*2.2});}
+function sfxDing(){if(!SND.on)return;sndTone({f:1318,dur:1.2,vol:.16});sndTone({f:1046,dur:1.4,vol:.14,delay:.28});}
+function sfxDoor(open){if(!SND.on)return;sndTone({noise:SND.pink,filter:'bandpass',ff:open?900:700,q:.9,dur:.5,vol:.09,a:.12});sndTone({f:open?70:60,type:'sine',dur:.25,vol:.07,delay:open?0:.4});}
+function sfxCash(gain){if(!SND.on||!sndCool('cash',.35))return;if(gain){sndTone({f:1568,dur:.18,vol:.08});sndTone({f:2093,dur:.3,vol:.08,delay:.07});}
+  else{sndTone({noise:SND.white,filter:'bandpass',ff:3200,q:3,dur:.06,vol:.08});sndTone({f:2637,dur:.5,vol:.07,delay:.06});sndTone({f:3136,dur:.6,vol:.05,delay:.12});}}
+function sfxTap(){if(SND.on&&sndCool('tap',.05))sndTone({f:1900,type:'sine',dur:.03,vol:.035});}
+function sfxNotify(){if(SND.on&&sndCool('ntf',.8)){sndTone({f:988,dur:.15,vol:.09});sndTone({f:1319,dur:.25,vol:.09,delay:.12});}}
+function sfxBird(){if(!SND.on)return;const pan=Math.random()*1.4-.7,f=2400+Math.random()*1800;for(let i=0;i<2+((Math.random()*3)|0);i++)sndTone({f,f2:f*(1.15+Math.random()*.3),dur:.07+Math.random()*.05,vol:.035,pan,delay:i*.11});}
+function sfxGull(){if(!SND.on)return;const pan=Math.random()*1.4-.7;for(let i=0;i<3;i++)sndTone({f:1500,f2:900,type:'triangle',dur:.22,vol:.03,pan,delay:i*.28,filter:'bandpass',ff:1300,q:2});}
+function sfxShipHorn(){if(SND.on)for(const f of [98,123])sndTone({f,type:'sawtooth',filter:'lowpass',ff:500,dur:2.2,vol:.13,a:.15});}
+function sfxClink(){if(SND.on)sndTone({f:3200+Math.random()*1800,dur:.25,vol:.03,pan:Math.random()*1.4-.7});}
+/* ---- música (gerada): acordes de jazz suaves no menu, na cobertura/lounge e no restaurante ---- */
+const MUS_CH=[[261.6,329.6,392,493.9],[220,261.6,329.6,392],[293.7,349.2,440,523.3],[196,246.9,293.7,349.2]];
+function sndMusic(){if(!SND.ctx)return;const want=SETTINGS.music!==false&&SND.wantMusic;SND.mus.gain.setTargetAtTime(want?.55:0,SND.ctx.currentTime,.8);}
+function musTick(){if(!SND.on||SETTINGS.music===false||!SND.wantMusic)return;const c=SND.ctx,t=c.currentTime;if(SND.musNext&&t<SND.musNext-.05)return;
+  SND.musI=((SND.musI||0)+1)%MUS_CH.length;const ch=MUS_CH[SND.musI],len=3.2;SND.musNext=t+len;
+  for(const f of ch)sndTone({f:f/2,type:'triangle',filter:'lowpass',ff:900,dur:len,vol:.08,a:.6,bus:SND.mus});
+  for(let i=0;i<3;i++){if(Math.random()<.35)continue;const f=ch[(Math.random()*4)|0]*2;sndTone({f,type:'sine',dur:1.4,vol:.09,a:.01,delay:.4+i*.9+Math.random()*.2,bus:SND.mus});}}
+/* ---- atualização por quadro: mistura dos ambientes e vozes ---- */
+const ROOM_TONE={restaurant:[.5,.5,'chat'],lounge:[.35,.3,'chat'],store:[.22,.2,'music'],shop:[.22,.2,'music'],nyse:[.7,.6,'trade'],banco:[.25,.12,'quiet'],igreja:[.1,.05,'church'],museu:[.12,.06,'quiet'],
+  office:[.25,.15,'office'],ofloor:[.25,.15,'office'],job:[.25,.15,'office'],sede:[.2,.1,'office'],lobby:[.2,.12,'quiet'],home:[.1,.04,'home'],apt:[.1,.04,'home'],pent:[.1,.03,'home'],cabin:[.12,0,'hum'],heli:[.05,0,'wind'],garage:[.2,0,'hum'],dealer:[.2,.12,'music']};
+function sndSet(b,v,tc){if(b)b.g.gain.setTargetAtTime(v,SND.ctx.currentTime,tc||.4);}
+function sndUpdate(dt){if(!SND.on||!SND.ctx||SND.ctx.state!=='running'||!started){if(SND.on&&SND.ctx)SND.wantMusic=CAM.mode==='menu'||CAM.mode==='avatar',sndMusic(),musTick();return;}
+  SND.t+=dt;const B=SND.beds,h=nowHour(),night=h<6.5||h>21?1:h>19?.5:0,ride=RIDE&&RIDE.kind,a=INT.active,kind=a&&a.kind,roof=a&&a.roof;
+  const outdoor=!a||roof,cx=camera.position.x,cz=camera.position.z,hx=hero?M(hero.x):cx,hz=hero?M(hero.y):cz,tile=tileAt(Math.floor(hx/TS),Math.floor(hz/TS));
+  // vizinhança: carros andando e pessoas perto
+  let tr=0,near=null,nd=1e9;if(outdoor)for(const c of CARS){if(!c.mesh.visible)continue;const d=Math.hypot(c.mesh.position.x-cx,c.mesh.position.z-cz);if(d<90)tr+=(Math.abs(c.v)>1?1:.4)*(1-d/90);if(d<nd&&Math.abs(c.v)>.5){nd=d;near=c;}}
+  let pp=0;if(outdoor&&!ride)for(const L_ of [CROWD,NPC_POOL])for(const p of L_){if(!p.mesh||!p.mesh.visible)continue;const d=Math.hypot(p.mesh.position.x-hx,p.mesh.position.z-hz);if(d<30)pp+=1-d/30;}
+  const camH=camera.position.y,high=sstep(25,140,camH),park=tile===T.PARK,water=tile===T.WATER||ride==='ferry'||(()=>{const gx=Math.floor(hx/TS),gy=Math.floor(hz/TS);return gx<6||gx>OX+67||gy>MAPH-12;})();
+  const room=ROOM_TONE[kind]||[.15,.08,'quiet'],inside=!!a&&!roof;
+  sndSet(B.traffic,inside?.04:ride==='heli'?.05:cl(.16+tr*.09,0,.62)*(1-.4*night)*(1-high*.75)*(park?.55:1)*(ride==='ferry'?.2:1));
+  sndSet(B.hum,inside?(room[2]==='office'||room[2]==='hum'?.14:.05):.13*(1-high*.6));
+  sndSet(B.crowd,inside?room[1]*.7:cl(.05+pp*.07,0,.36)*(1-.65*night)*(1-high));
+  sndSet(B.wind,ride==='heli'?.14:roof?.2:.035+high*.22);
+  sndSet(B.water,water&&!inside?(ride==='ferry'?.34:.2):0);
+  sndSet(B.room,inside?room[0]*.25:0);
+  sndSet(B.rotor,ride==='heli'?.42:0,.2);SND.rotorLfo.gain.setTargetAtTime(ride==='heli'?.25:0,SND.ctx.currentTime,.2);
+  // motor: o seu carro / o Rydr / a balsa; senão o carro mais próximo, posicionado
+  const E=SND.engine,ct=SND.ctx.currentTime;let ev=0,ef=45,pan=0,lp=320;
+  if(PCAR&&PCAR.driving){const v=Math.abs(PCAR.v||0);ev=.16;ef=38+v*3.2;lp=280+v*40;}
+  else if(ride==='rydr'){const v=RIDE.v||0;ev=.12;ef=36+v*3;lp=260+v*30;}
+  else if(ride==='ferry'){ev=.14;ef=32;lp=200;}
+  else if(near&&nd<35&&!inside){const s=sndSpatial(near.mesh.position.x,near.mesh.position.z,6);ev=.12*s.g;ef=40+Math.abs(near.v)*2.6;pan=s.pan;lp=300+Math.abs(near.v)*35;}
+  E.g.gain.setTargetAtTime(ev,ct,.25);E.o.frequency.setTargetAtTime(ef,ct,.2);E.f.frequency.setTargetAtTime(lp,ct,.2);E.p.pan.setTargetAtTime(pan,ct,.2);
+  // eventos aleatórios do lugar
+  if(outdoor&&!ride){if(tr>2&&Math.random()<dt*.05&&near)sfxHorn(near.mesh.position.x,near.mesh.position.z);if(night>.4&&Math.random()<dt*.012)sfxSiren();
+    if(park&&!night&&Math.random()<dt*.6)sfxBird();if(water&&Math.random()<dt*.15)sfxGull();
+    // você parado no meio da rua com um carro chegando: buzina
+    if(tile===T.ROAD&&near&&nd<12&&sndCool('honkyou',4))sfxHorn(near.mesh.position.x,near.mesh.position.z);}
+  if(inside&&(room[2]==='chat'||room[2]==='trade')&&Math.random()<dt*(room[2]==='trade'?2:.9))sfxClink();
+  if(ride==='ferry'&&!SND.ferryHorn){SND.ferryHorn=1;sfxShipHorn();}if(ride!=='ferry')SND.ferryHorn=0;
+  // sinos: abertura (9:30) e fechamento (16:00) da Bolsa; Trinity ao meio-dia e às 18h
+  const hh=Math.floor(h*4)/4;if(hh!==SND.lastQ){const prev=SND.lastQ;SND.lastQ=hh;if(prev!=null){const L=k=>LANDMARKS.find(l=>l.kind===k),cen=L_=>[(L_.gx+L_.w/2)*TS,(L_.gy+L_.h/2)*TS];
+    if((hh===9.5||hh===16)&&L('nyse')){const p=cen(L('nyse'));sfxBell(p[0],p[1],true);}
+    if((hh===12||hh===18)&&L('trinity')){const p=cen(L('trinity'));sfxChurch(p[0],p[1],hh===12?4:6);}}}
+  // passos do seu personagem, no ritmo da passada
+  if(heroMesh&&!ride&&!(PCAR&&PCAR.driving)){const u=heroMesh.userData,ph=u.ms?u.ms.ph:u.gaitPhase,sp=u.gaitSpeed||0;
+    if(sp>.25&&ph!=null){const half=Math.floor(ph*2);if(half!==SND.stepPh){SND.stepPh=half;const surf=inside?(['restaurant','home','apt','pent','lounge','store','shop'].includes(kind)?'wood':'marble'):park?'grass':'stone';sfxStep(surf,sp>3);}}}
+  SND.wantMusic=SETTINGS.music!==false&&(CAM.mode==='menu'||CAM.mode==='avatar'||(inside&&['lounge','restaurant','pent'].includes(kind))||room[2]==='music');sndMusic();musTick();}
 /* ============================ DISTRITO (expande por fase) ============================ */
 const UNLOCK_R=[0,10,15,21,30,99]; // raio (tiles) a partir da esquina Wall x Broad
 function tileUnlocked(x,y){if(!WORLD||!started)return true;const r=UNLOCK_R[S.phase]||99;return Math.max(Math.abs(x-WORLD.cxA-0.5),Math.abs(y-WORLD.cyA-0.5))<=r+0.5;}
@@ -5149,7 +5260,7 @@ function guessCat(t){t=String(t).toLowerCase();if(/freela/.test(t))return 'freel
   if(/presente|deu |drink para|café para/.test(t))return 'presente';if(/invest|corretora|a[cç][oõ]es|bolsa|ipo/.test(t))return 'invest';if(/t[aá]xi|balsa|helic|voo|carro|garagem/.test(t))return 'transporte';
   if(/casa|apartamento|cobertura|penthouse|loft|quitinete|imóve|reforma|aluguel|moradia/.test(t))return 'casa';if(/caf[eé]|almo[cç]o|jantar|prato|sandu|bagel|lanche|cozinh|deli|restaurante|bebida|drink|espresso|croissant|pizza/.test(t))return 'comida';
   if(/empresa|funda|equipe|opera|obra|contrat/.test(t))return 'empresa';if(/loja|cole[cç][aã]o|roupa|terno|vestido|sapato|rel[oó]gio|bolsa|joia|ateli|maison|tailors|outfitters|basics|mercadinho|farm[aá]cia|banca|flores/.test(t))return 'compra';return 'outros';}
-function ledgerAdd(a,label,cat){if(!S||Math.abs(a)<0.5)return;S.ledger=S.ledger||[];const t=label||'Movimentação';S.ledger.unshift({d:S.day,h:+nowHour().toFixed(2),a:Math.round(a),t:String(t).slice(0,60),c:cat||guessCat(t),b:Math.round(S.cash)});if(S.ledger.length>200)S.ledger.length=200;}
+function ledgerAdd(a,label,cat){if(!S||Math.abs(a)<0.5)return;if(started&&!SLEEPFX&&Math.abs(a)>=1&&(cat||guessCat(label||''))!=='casa')sfxCash(a>0);S.ledger=S.ledger||[];const t=label||'Movimentação';S.ledger.unshift({d:S.day,h:+nowHour().toFixed(2),a:Math.round(a),t:String(t).slice(0,60),c:cat||guessCat(t),b:Math.round(S.cash)});if(S.ledger.length>200)S.ledger.length=200;}
 // o caixa passa a ser observado: cada mudança vira lançamento
 function installLedger(){if(!S||Object.getOwnPropertyDescriptor(S,'cash')?.get)return;let v=S.cash||0;
   Object.defineProperty(S,'cash',{enumerable:true,configurable:true,get(){return v;},set(n){const d=n-v;v=n;if(!started||!isFinite(d)||Math.abs(d)<0.5)return;
@@ -5687,6 +5798,7 @@ function pageHTML(page){
     const tog=(k,l,d)=>'<div class="row2"><span>'+l+(d?'<br><span class="small">'+d+'</span>':'')+'</span>'+seg(k,[[true,'Sim'],[false,'Não']])+'</div>';
     return '<div class="ph1">⚙️ Ajustes</div><div class="opt">Qualidade gráfica</div>'+seg('quality',[['baixa','Baixa'],['media','Média'],['alta','Alta']])+'<p class="small" style="margin-top:4px">Baixa = mais leve e menos bateria. Alta = sombras finas e mais gente na rua.</p>'+
       '<div class="opt">Sensibilidade da câmera</div><input class="rng" type="range" id="sSens" min="0.4" max="2" step="0.1" value="'+SETTINGS.sens+'">'+
+      tog('sound','Som','Cidade, passos, carros, sinos e efeitos')+'<div class="opt">Volume</div><input class="rng" type="range" id="sVol" min="0" max="1" step="0.05" value="'+(SETTINGS.volume??.8)+'">'+tog('music','Música','Jazz suave no menu, na cobertura e no restaurante')+
       tog('invertY','Inverter câmera vertical')+tog('realistic','Personagens realistas','Pessoas perto da câmera com modelos 3D detalhados. Desligue em aparelhos mais fracos')+tog('cycle','Ciclo de dia e noite','As janelas acendem à noite')+tog('traffic','Trânsito','Táxis e carros nas ruas')+tog('fullscreen','Tela cheia ao jogar','No celular, trava na horizontal')+
       '<div class="mact">'+(isStandalone()?'':'<button class="mbtn" id="sInstall"><b>📲 Instalar app</b><span>Ícone na tela inicial, abre em tela cheia</span></button>')+
       (started?'<button class="mbtn" id="sSave"><b>💾 Salvar agora</b><span>Neste aparelho e na nuvem</span></button>':'')+(ACCOUNT?'<button class="mbtn" id="sOut"><b>🚪 Sair da conta</b><span>'+esc(ACCOUNT.name)+' · '+esc(ACCOUNT.email||'')+'</span></button>':'')+'</div><p class="small" style="margin-top:10px">Multiplayer: '+esc(MP.status)+'</p>';}
@@ -5700,7 +5812,8 @@ function pageHTML(page){
   return '';}
 function bindPage(page){const $=id=>document.getElementById(id);
   if(page==='perso')bindCharacter();
-  if(page==='settings'){document.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{const k=b.dataset.set;let v=b.dataset.v;if(v==='true')v=true;else if(v==='false')v=false;SETTINGS[k]=v;saveSettings();if(k==='quality')applyQuality();renderMenu('settings');});
+  if(page==='settings'){document.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{const k=b.dataset.set;let v=b.dataset.v;if(v==='true')v=true;else if(v==='false')v=false;SETTINGS[k]=v;saveSettings();if(k==='quality')applyQuality();if(k==='sound'){if(v){sndResume();}sndVolume();}if(k==='music')sndMusic();renderMenu('settings');});
+    if($('sVol'))$('sVol').oninput=e=>{SETTINGS.volume=+e.target.value;saveSettings();sndVolume();};
     $('sSens').oninput=e=>{SETTINGS.sens=+e.target.value;saveSettings();};if($('sInstall'))$('sInstall').onclick=installApp;if($('sOut'))$('sOut').onclick=logout;if($('sSave'))$('sSave').onclick=async()=>{saveLocal();await MP.saveCloud();toast('💾 Salvo');};}}
 function openSettings(){openMenu('settings');}
 function confirmNew(){modal('🌱','Começar um novo império?',(hasSave()||started)?'<p>O save atual deste aparelho será substituído.</p>':'<p>Você chega a Wall Street com $3k.</p>',[{t:'Sim, começar do zero',fn:()=>{closeModal();wipeSave();LOCAL=null;startNew(true);}},{t:'Cancelar',fn:closeModal}]);}
@@ -5739,7 +5852,7 @@ async function boot(){
   if(!MP.on)await showAuth('login',MP.sb?'':'Sem conexão com o servidor. Confira a internet e tente de novo.');
   await enterAccount();
   window.__townReady=true;
-  window.__game={get rinfo(){return renderer&&renderer.info.render;},get preview(){return preview;},setPrevAngle(v){previewAngle=v;},get programs(){return renderer&&renderer.info.programs;},AVATAR,rebuildHero,get ROUTE(){return ROUTE;},solidAt,bodyFree,setWaypoint,clearWaypoint,openBigMap,closeBigMap,goTo,get S(){return S;},get hero(){return hero;},get companies(){return companies;},get buildings(){return buildings;},canBuild,foundCompany,tryPlace,startPlacing,BUILD,get placing(){return placing;},renderer:()=>renderer,camera:()=>camera,CAM,openMenu,closeMenu,TILE,TS,M,PX,WORLD:()=>WORLD,STATS:()=>renderer.info.render,setDayAcc:v=>{dayAcc=v;},scheduleShiftX:()=>scheduleShift(),contactsX:()=>contacts,addAgenda,CARSX:()=>CARS,heroFree,WP:()=>WAYPOINT,actHire,genPerson,enterInterior,exitInterior,get SPECIAL(){return SPECIAL;},get PCAR(){return PCAR;},get INT(){return INT;},CROWD,setTod:v=>{tod=v;},sede:()=>sede,bFront,doInteract,get interact(){return interactTarget;},trafficStep:updateTraffic,crowdStep:updateCrowd,openBank,RESID,enterHome,mySpace,get REMOTES(){return REMOTES;},get joy(){return joy;},GB,gbEnter,openElevator,get HEROY(){return HEROY;},laneRoute,LANES,INTERS,GROUPS,lightState,get lightT(){return lightT;}};}
+  window.__game={get rinfo(){return renderer&&renderer.info.render;},get snd(){return SND;},get heroMeshRef(){return heroMesh;},get preview(){return preview;},setPrevAngle(v){previewAngle=v;},get programs(){return renderer&&renderer.info.programs;},AVATAR,rebuildHero,get ROUTE(){return ROUTE;},solidAt,bodyFree,setWaypoint,clearWaypoint,openBigMap,closeBigMap,goTo,get S(){return S;},get hero(){return hero;},get companies(){return companies;},get buildings(){return buildings;},canBuild,foundCompany,tryPlace,startPlacing,BUILD,get placing(){return placing;},renderer:()=>renderer,camera:()=>camera,CAM,openMenu,closeMenu,TILE,TS,M,PX,WORLD:()=>WORLD,STATS:()=>renderer.info.render,setDayAcc:v=>{dayAcc=v;},scheduleShiftX:()=>scheduleShift(),contactsX:()=>contacts,addAgenda,CARSX:()=>CARS,heroFree,WP:()=>WAYPOINT,actHire,genPerson,enterInterior,exitInterior,get SPECIAL(){return SPECIAL;},get PCAR(){return PCAR;},get INT(){return INT;},CROWD,setTod:v=>{tod=v;},sede:()=>sede,bFront,doInteract,get interact(){return interactTarget;},trafficStep:updateTraffic,crowdStep:updateCrowd,openBank,RESID,enterHome,mySpace,get REMOTES(){return REMOTES;},get joy(){return joy;},GB,gbEnter,openElevator,get HEROY(){return HEROY;},laneRoute,LANES,INTERS,GROUPS,lightState,get lightT(){return lightT;}};}
 boot().catch(e=>{console.error(e);window.__fail('Erro ao iniciar: '+(e&&e.message||e));});
 </script>
 </body>
