@@ -2,6 +2,13 @@
 
 Registro de versões da documentação de pré-produção. Segue versionamento semântico de documento (Major.Minor).
 
+## 2.21.1 — 2026-11-29
+- **fix(town): som discreto no celular.**
+  - O ronco grave contínuo (trânsito e zumbido em ruído marrom) distorcia no alto-falante do celular e soava como vento. Agora um filtro corta tudo abaixo de 140 Hz, e o trânsito é um chiado leve que só aparece com carros por perto.
+  - Ambiente de 4 a 7 vezes mais baixo; passos ~5× mais baixos e macios; buzinas, sirenes e pássaros mais raros; sem som de toque na interface; volume padrão em 60%.
+- **fix(town): pés em linha ao andar.** A correção de pernas abertas usava o mesmo ângulo parado e em movimento, e os pés pisavam um na frente do outro (2 cm de distância lateral). Agora o fechamento varia com o movimento (`MOCAP_LEG_IN`): ~20 cm parado, ~10 cm andando e correndo.
+- **fix(town): trava do analógico invisível.** A trava continua (passe da borda e solte), mas sem o ícone de cadeado.
+
 ## 2.21.0 — 2026-11-29
 - **feat(town): som da cidade.** O jogo deixa de ser mudo. Tudo é sintetizado em tempo real com a Web Audio API, sem arquivos de áudio (`sndUpdate`, `sfx*`).
   - **Ambiente que segue o lugar e a hora:**
