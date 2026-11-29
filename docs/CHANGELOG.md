@@ -2,6 +2,20 @@
 
 Registro de versões da documentação de pré-produção. Segue versionamento semântico de documento (Major.Minor).
 
+## 2.27.3 — 2026-11-29
+- **fix(town): casa organizada.** Nas casas, os móveis se sobrepunham. A escrivaninha do notebook, a mesa do tablet e a bancada da cozinha ocupavam o mesmo lugar, e a TV ficava sobre a estante e o box. Uma checagem automática achou 16 problemas na quitinete e outros em todas as categorias, como plantas fora da parede, itens tocáveis colados e obstáculos duplicados.
+  - **Planta única para as 5 categorias:**
+    - **Fundo (janela):** cama à esquerda e escrivaninha à direita com o notebook e o tablet de imóveis, de frente para a vista; estante de cursos no canto.
+    - **Parede direita:** closet no meio e cozinha perto da porta.
+    - **Parede esquerda:** TV no meio (sofá de frente nas casas maiores) e box do banheiro no canto da porta.
+    - **Garagem:** ao lado do elevador.
+    - **Decoração:** quadros na parede da porta; plantas só onde há espaço livre.
+  - **Resultado:** nenhum móvel se sobrepõe e nada fica fora da parede. Os itens tocáveis ficam a pelo menos 0,9 m uns dos outros, exceto notebook e tablet, que dividem a escrivaninha a 0,85 m.
+  - **Removidos da casa:** o relógio de parede, a arte automática e a placa do quadro de metas, que flutuava na janela. As metas continuam na estante e no 🎯.
+- **fix(town): mesas da Stone St na frente da portaria.** As mesas e os guarda-sóis do restaurante ao ar livre ficavam na porta do prédio da quitinete, e o marcador do guia caía em cima deles.
+  - Agora as mesas são montadas depois que as portas são conhecidas (`buildCafeTables`).
+  - Sai só a mesa a menos de ~5 m de uma portaria de moradia ou de um lugar especial. As outras continuam dos dois lados.
+
 ## 2.27.2 — 2026-11-29
 - **fix(town): o guia mandava para uma Sede que não existe mais.** Desde que o home office foi para a casa, a Sede não é mais um prédio, mas o passo 2 do guia ainda levava o jogador até um ponto vazio. Um usuário ficou preso nesse passo.
   - Passo 2: "Vá para a sua casa", com rota até a portaria. Entrar no prédio conclui o passo.

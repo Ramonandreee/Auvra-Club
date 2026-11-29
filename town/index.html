@@ -2732,7 +2732,7 @@ function buildStreetStatic(SB){
       sbox(SB,MAT.green,x-1.1,1.05,z,0.08,0.08,4);sbox(SB,MAT.green,x+1.1,1.05,z,0.08,0.08,4);sbox(SB,MAT.green,x,1.05,z+2,2.2,0.08,0.08);
       sbox(SB,MAT.dark,x,0,z,2.1,0.03,3.9);for(const dx of [-1.1,1.1]){cyl(SB,MAT.green,x+dx,0,z-2,0.05,0.07,2.3,8);SB.add(MAT.globe,xf(new THREE.SphereGeometry(0.24,12,8),x+dx,2.5,z-2));}}
     else if(d.kind==='bollard')sbox(SB,MAT.granS,x,0,z,0.75,0.9,0.75);
-    else if(d.kind==='table'){const um=[MAT.canvas,MAT.green,MAT.canvasR][d.c]||MAT.canvas;cyl(SB,MAT.dark,x,0,z,0.32,0.32,0.06,10);cyl(SB,MAT.dark,x,0,z,0.04,0.04,0.74,6);cyl(SB,MAT.dark,x,0.74,z,0.42,0.42,0.04,14);
+    else if(d.kind==='table'){}else if(d.kind==='table_'){const um=[MAT.canvas,MAT.green,MAT.canvasR][d.c]||MAT.canvas;cyl(SB,MAT.dark,x,0,z,0.32,0.32,0.06,10);cyl(SB,MAT.dark,x,0,z,0.04,0.04,0.74,6);cyl(SB,MAT.dark,x,0.74,z,0.42,0.42,0.04,14);
       for(const s of [-1,1])sbox(SB,MAT.dark,x+s*0.62,0.23,z,0.34,0.46,0.34);cyl(SB,MAT.dark,x,0.78,z,0.025,0.025,1.6,6);SB.add(um,xf(new THREE.ConeGeometry(1.05,0.42,10),x,2.55,z));}
     else if(d.kind==='girl'){sbox(SB,MAT.granS,x,0,z,1.1,0.12,1.1);const gg=personGeometry({gender:'f',skin:0,hair:0,hairStyle:'preso',top:0,topStyle:'vestido',pants:0,build:'B',shirt:0,shoeStyle:'tênis',height:.95,mass:.85},1);
       for(const a of ['color','skinIndex','skinWeight'])if(gg.getAttribute(a))gg.deleteAttribute(a);SB.add(MAT.bronze,xf(gg,0,0,0,-Math.PI/2,0,0,0.74,0.74,0.74).translate(x,0.12,z));}
@@ -4333,6 +4333,13 @@ function openElevator(){const sp=INT.active,g=sp&&sp.gb;if(!g)return;if(g.homeTi
   m.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{const raw=b.dataset.f;if(raw==='x')return toast('🔒 Andares de moradores são particulares');if(raw!=='heli'&&(raw[0]==='h'||raw[0]==='v')){const fl=parseInt(raw.slice(1)),own=raw[0]==='h',oid=own?null:raw.split(':')[1],nb=own?null:(NEIGH[g.homeTier]||[]).find(x=>x.id===oid);rideElevator(g,cur,fl,{home:own,guest:!own,ownerName:nb&&nb.name});return;}const f=raw==='heli'?'heli':+raw;if(f===cur)return;const no=gbAccess(g,f);if(no)return modal('🛑','Acesso restrito','<p class="quote">'+no+'</p>',[{t:'↩ Voltar',fn:openElevator}]);rideElevator(g,cur,f);});}
 function rideElevator(g,from,to,hm){closeModal();if(to===g.F.floors&&g.type==='torre'&&!openNow({kind:'lounge'}))return closedNotice({kind:'lounge',title:'O Sky Lounge'});enterInterior({kind:'cabin',title:'Elevador · '+g.addr,gb:g,from,to,hm,exit:g.front,key:'cab'+g.F.seed,noFx:1});}
 /* ---- MORADIA: cada nível de casa tem um prédio; cada jogador mora num andar só dele ---- */
+function buildCafeTables(){ // mesas ao ar livre (Stone St): nenhuma fica na frente de uma portaria de moradia ou de um lugar especial
+  const doors=RESID.filter(Boolean).map(g=>g.front).concat(Object.values(SPECIAL).map(s_=>s_.front)).filter(Boolean),R2=(TILE*1.2)**2; // portarias de moradia e lugares especiais
+  for(let i=decor.length-1;i>=0;i--){const d=decor[i];if(d.kind!=='table')continue;const x=d.gx*TILE,y=d.gy*TILE;if(doors.some(f=>(f[0]-x)**2+(f[1]-y)**2<R2))decor.splice(i,1);}
+  const B=new Batch();for(const d of decor){if(d.kind!=='table')continue;const x=d.gx*TS,z=d.gy*TS,um=[MAT.canvas,MAT.green,MAT.canvasR][d.c]||MAT.canvas;
+    cyl(B,MAT.dark,x,0,z,0.32,0.32,0.06,10);cyl(B,MAT.dark,x,0,z,0.04,0.04,0.74,6);cyl(B,MAT.dark,x,0.74,z,0.42,0.42,0.04,14);
+    for(const s_ of [-1,1])sbox(B,MAT.dark,x+s_*0.62,0.23,z,0.34,0.46,0.34);cyl(B,MAT.dark,x,0.78,z,0.025,0.025,1.6,6);B.add(um,xf(new THREE.ConeGeometry(1.05,0.42,10),x,2.55,z));}
+  B.build(cityGroup);buildSolids();}
 function setupResidences(){RESID.length=0;const c=[WORLD.cxA,WORLD.cyA],dist=g=>Math.hypot(g.F.gx+g.F.w/2-c[0],g.F.gy+g.F.h/2-c[1]);
   const pool=GB.filter(g=>!g.L&&(g.type==='resid'||g.type==='torre')).sort((a,b)=>dist(a)-dist(b)),used=new Set(),take=f=>{const g=pool.find(x=>!used.has(x)&&f(x));if(g)used.add(g);return g;};
   RESID[1]=GB.find(g=>g.F===HOME_F)||take(g=>g.type==='resid');if(RESID[1])used.add(RESID[1]);
@@ -4525,21 +4532,20 @@ function busy(kind){const h=nowHour(),bell=(c,w)=>Math.exp(-((h-c)*(h-c))/(2*w*w
   if(kind==='restaurant')return Math.min(1,0.15+bell(12.8,1)+bell(20,1.3)*0.9);if(kind==='lounge')return Math.min(1,0.2+bell(21.5,1.6));if(kind==='store')return Math.min(1,0.25+bell(8.5,1)*0.6+bell(12.5,1.2)*0.6+bell(18,1.2)*0.7);
   if(kind==='office'||kind==='ofloor')return h<8||h>19?0.1:h<9.5||h>17.5?0.5:1;if(kind==='nyse')return h<9||h>16.5?0.25:1;if(kind==='museu')return Math.min(1,0.2+bell(14,2.2));if(kind==='igreja')return Math.min(1,0.2+bell(8,1.2)*0.5+bell(18,1.5)*0.5);return 0.6;}
 /* ---- interações próprias ---- */
-function homeExtras(B,W,D,t){const I=imat(),own=INT.active&&!INT.active.guest;if(!own)return;
-  // TV com o jornal (em todas as casas)
-  const tvx=-W/2+0.06,tvz=D/2-2.9;fScreen(B,tvx+0.05,1.45,tvz,Math.PI/2,1.5,0.85,newsMat());
-  prop(tvx+1.1,tvz,'📺','TV','Jornal, mercado e um tempo de descanso',()=>{const top=FEED.slice(0,4).map(f=>'<div class="lrow"><span class="small">'+esc(f.h)+'</span></div>').join('')||'<p class="small">Sem novidades hoje.</p>';
+function homeExtras(B,W,D,t){const I=imat(),own=INT.active&&!INT.active.guest,P=INT.hl;if(!own||!P)return;
+  // TV com o jornal: parede esquerda, entre a cama e o banheiro
+  fScreen(B,-W/2+0.11,1.45,P.tvz,Math.PI/2,1.5,0.85,newsMat());
+  prop(-W/2+1.2,P.tvz,'📺','TV','Jornal, mercado e um tempo de descanso',()=>{const top=FEED.slice(0,4).map(f=>'<div class="lrow"><span class="small">'+esc(f.h)+'</span></div>').join('')||'<p class="small">Sem novidades hoje.</p>';
     modal('📺','Jornal de Wall Street','<p class="small">Juros '+S.market.rate.toFixed(1)+'% · economia '+S.market.cycle+'</p>'+top,[{t:'🛋️ Assistir um pouco',d:S.tv===S.day?'Já assistiu hoje':'⚡+3 · ~30 min',dis:S.tv===S.day,fn:()=>{S.tv=S.day;S.energy=Math.min(S.energy+3,120);dayAcc+=DAY_SEC/32;closeModal();refreshHUD();toast('📺 Um pouco de descanso. ⚡+3');}},{t:'Fechar',fn:closeModal}]);},1.3);
-  // cozinha (as casas pequenas ganham uma bancada)
-  if(t<2){const kx=W/2-1.1,kz=0.4;B.add(I.kitchen,xf(new THREE.BoxGeometry(0.7,0.92,1.6),kx+0.4,0.46,kz));B.add(I.counter,xf(new THREE.BoxGeometry(0.75,0.05,1.65),kx+0.4,0.94,kz));obst(kx+0.4,kz,0.7,1.6);}
-  const kx=t<2?W/2-1.3:W/2-2,kz=t<2?0.4:-D/2+1.4;
-  prop(kx,kz,'🍳','Cozinha','Cozinhar sai mais barato que comer fora',()=>{const n=S.cook&&S.cook.d===S.day?S.cook.n:0;modal('🍳','Cozinhar em casa','<p class="small">Ingredientes de mercado, sem taxa de serviço. Até 2 refeições por dia.</p>',[
+  // cozinha: bancada na parede direita, perto da porta
+  {const kl=t<2?1.6:2.6,kx=W/2-0.42,kz=D/2-0.35-kl/2;B.add(I.kitchen,xf(new THREE.BoxGeometry(0.7,0.92,kl),kx,0.46,kz));B.add(I.counter,xf(new THREE.BoxGeometry(0.75,0.05,kl+0.05),kx,0.94,kz));obst(kx,kz,0.7,kl);
+  prop(W/2-1.3,kz,'🍳','Cozinha','Cozinhar sai mais barato que comer fora',()=>{const n=S.cook&&S.cook.d===S.day?S.cook.n:0;modal('🍳','Cozinhar em casa','<p class="small">Ingredientes de mercado, sem taxa de serviço. Até 2 refeições por dia.</p>',[
       {t:'🍝 Massa ao sugo · $6',d:n>=2?'Já cozinhou 2× hoje':'⚡+9 · ~40 min',dis:n>=2||S.cash<6,fn:()=>{S.cash-=6;S.energy=Math.min(S.energy+9,120);S.cook={d:S.day,n:n+1};dayAcc+=DAY_SEC/24;closeModal();refreshHUD();toast('🍝 Ficou ótimo. ⚡+9');}},
-      {t:'🥗 Salada com frango · $9',d:n>=2?'Já cozinhou 2× hoje':'⚡+12 · ~40 min',dis:n>=2||S.cash<9,fn:()=>{S.cash-=9;S.energy=Math.min(S.energy+12,120);S.cook={d:S.day,n:n+1};dayAcc+=DAY_SEC/24;closeModal();refreshHUD();toast('🥗 Leve e caprichado. ⚡+12');}},{t:'Fechar',fn:closeModal}]);},1.2);
-  // banheiro: banho dá um brilho no estilo do dia
-  const bx=-W/2+0.7,bz=0.2+(t>=1?-1.2:0);B.add(I.glass,xf(new THREE.BoxGeometry(1.0,2.1,1.0),bx,1.05,bz));B.add(I.metal,xf(new THREE.CylinderGeometry(0.1,0.1,0.04,10),bx,2.0,bz));obst(bx,bz,1.0,1.0);
-  prop(bx+1.0,bz,'🚿','Banho','Arrumado(a) para o dia: estilo +5 hoje',()=>{if(S.fresh===S.day)return toast('🚿 Você já está arrumado(a) hoje.');S.fresh=S.day;dayAcc+=DAY_SEC/64;toast('🚿 Banho tomado · estilo +5 hoje ('+lookScore()+'/100)');refreshHUD();},1.1);
-  prop(0,-D/2+0.9,'🌆','Janela','Olhar a cidade',()=>{const h=nowHour(),n=h>=19.3||h<6.3;if(S.view===S.day)return toast(n?'🌃 As luzes de Manhattan continuam lá.':'🌆 A cidade segue no ritmo de sempre.');S.view=S.day;S.energy=Math.min(S.energy+2,120);refreshHUD();toast((n?'🌃 Manhattan acesa. ':'🌆 Que vista. ')+'⚡+2');},1.4);}
+      {t:'🥗 Salada com frango · $9',d:n>=2?'Já cozinhou 2× hoje':'⚡+12 · ~40 min',dis:n>=2||S.cash<9,fn:()=>{S.cash-=9;S.energy=Math.min(S.energy+12,120);S.cook={d:S.day,n:n+1};dayAcc+=DAY_SEC/24;closeModal();refreshHUD();toast('🥗 Leve e caprichado. ⚡+12');}},{t:'Fechar',fn:closeModal}]);},1.2);}
+  // banheiro: box no canto da frente, à esquerda
+  {const bx=-W/2+0.62,bz=D/2-0.62;B.add(I.glass,xf(new THREE.BoxGeometry(1.0,2.1,1.0),bx,1.05,bz));B.add(I.metal,xf(new THREE.CylinderGeometry(0.1,0.1,0.04,10),bx,2.0,bz));obst(bx,bz,1.0,1.0);
+  prop(-W/2+1.65,D/2-0.85,'🚿','Banho','Arrumado(a) para o dia: estilo +5 hoje',()=>{if(S.fresh===S.day)return toast('🚿 Você já está arrumado(a) hoje.');S.fresh=S.day;dayAcc+=DAY_SEC/64;toast('🚿 Banho tomado · estilo +5 hoje ('+lookScore()+'/100)');refreshHUD();},1.1);}
+  prop(-W/2+2.9,-D/2+0.9,'🌆','Janela','Olhar a cidade',()=>{const h=nowHour(),n=h>=19.3||h<6.3;if(S.view===S.day)return toast(n?'🌃 As luzes de Manhattan continuam lá.':'🌆 A cidade segue no ritmo de sempre.');S.view=S.day;S.energy=Math.min(S.energy+2,120);refreshHUD();toast((n?'🌃 Manhattan acesa. ':'🌆 Que vista. ')+'⚡+2');},1.4);}
 function officeExtras(B,W,D,co){const mx=-W/2+3.4,mz=-D/2+2.8;
   for(let i=0;i<3;i++)for(const sd of [-1,1])addSitSpot(mx-1.1+i*1.1,mz+sd*1.05,sd<0?0:Math.PI);
   const {c,g}=makeCanvas(512,288);g.fillStyle='#0e1624';g.fillRect(0,0,512,288);g.fillStyle='#d1a64a';g.font='bold 30px system-ui,sans-serif';g.fillText(co.name.slice(0,26),18,44);
@@ -4633,30 +4639,36 @@ function buildRivalLobby(B,spec){const I=imat(),r=spec.rv;const W=12,D=9;buildRo
 /* ---- casa: muda com o nível do imóvel ---- */
 const HOME_SIZE=[[7,6],[10,8],[14,10],[18,13],[24,16]];
 function buildHome(B,spec){if(spec&&spec.guest){buildHome0(B,spec);INT.props=INT.props.filter(p=>p.txt==='Elevador');prop(0,0,'🏠','Apartamento de '+spec.ownerName,'Você está de visita',()=>toast('🏠 Casa de '+spec.ownerName),1.6);return;}buildHome0(B,spec);}
-function buildHome0(B,spec){const I=imat(),a=S.assets||{},guest=!!(spec&&spec.guest),t=spec&&spec.gb&&spec.gb.homeTier!=null?spec.gb.homeTier:a.home||0,lv=guest?1:a.decor||0;const [W,D]=HOME_SIZE[t];buildRoom(B,W,D,t>=2?I.wood:I.carpet,{wall:t===2?I.brick:I.wall,H:t>=3?4.2:3.1,elev:!!(spec&&spec.gb)});
-  // cama
-  const bx=-W/2+1.4,bz=-D/2+1.6;B.add(I.deskDark,xf(new THREE.BoxGeometry(1.7,0.45,2.1),bx,0.225,bz));B.add(I.bed,xf(new THREE.BoxGeometry(1.6,0.2,2.0),bx,0.55,bz));B.add(I.blanket,xf(new THREE.BoxGeometry(1.62,0.06,1.2),bx,0.66,bz+0.35));
+/* Planta da casa (todas as categorias): fundo = janela com a cama à esquerda e a escrivaninha à direita;
+   parede direita = closet no meio e cozinha perto da porta; parede esquerda = TV no meio e banheiro no canto da porta.
+   Nada se sobrepõe e cada coisa tocável fica a ~1 m da outra (verificado em todas as categorias). */
+function buildHome0(B,spec){const I=imat(),a=S.assets||{},guest=!!(spec&&spec.guest),t=spec&&spec.gb&&spec.gb.homeTier!=null?spec.gb.homeTier:a.home||0,lv=guest?1:a.decor||0;const [W,D]=HOME_SIZE[t];
+  buildRoom(B,W,D,t>=2?I.wood:I.carpet,{wall:t===2?I.brick:I.wall,H:t>=3?4.2:3.1,elev:!!(spec&&spec.gb),noArt:true,noClock:true});
+  const L=-W/2,R=W/2,Bk=-D/2,F=D/2,bedZ1=Bk+2.4,tvz=(bedZ1+(F-1.12))/2;INT.hl={tvz};
+  // cama (cabeceira na janela)
+  const bx=L+1.3,bz=Bk+1.35;B.add(I.deskDark,xf(new THREE.BoxGeometry(1.7,0.45,2.1),bx,0.225,bz));B.add(I.bed,xf(new THREE.BoxGeometry(1.6,0.2,2.0),bx,0.55,bz));B.add(I.blanket,xf(new THREE.BoxGeometry(1.62,0.06,1.2),bx,0.66,bz+0.35));
   B.add(I.bed,xf(new THREE.BoxGeometry(1.4,0.14,0.35),bx,0.7,bz-0.75));B.add(I.deskDark,xf(new THREE.BoxGeometry(1.8,1.0,0.12),bx,0.7,bz-1.08));obst(bx,bz,1.7,2.1);
-  prop(bx+1.4,bz+0.2,'🛏️','Dormir','Passa para o próximo dia e recupera energia',sleepHome,1.6);
-  // closet
-  B.add(I.deskDark,xf(new THREE.BoxGeometry(1.6,2.2,0.6),W/2-0.4,1.1,-D/2+1.4,Math.PI/2));obst(W/2-0.4,-D/2+1.4,0.6,1.6);prop(W/2-1.3,-D/2+1.4,'👔','Closet','Trocar de roupa e visual',()=>openMenu('perso'));
-  // notebook / escrivaninha
-  fDesk(B,W/2-1.6,D/2-2.4,Math.PI/2);prop(W/2-2.6,D/2-2.4,'💻','Notebook','Fazer freela de casa (⚡30)',()=>{tx('Freela','freela');const pay=actFreelance();if(pay){toast('💻 Freela feito em casa · +'+money(pay));refreshHUD();}});
-  // tablet de imóveis (corretor)
-  {const tx=W/2-1.2,tz=-D/2+(t>=2?2.6:3.0);B.add(I.black,xf(new THREE.BoxGeometry(0.3,0.02,0.2),tx,0.79,tz));B.add(I.deskDark,xf(new THREE.BoxGeometry(0.7,0.04,1.0),tx,0.76,tz));B.add(I.metal,xf(new THREE.CylinderGeometry(0.05,0.05,0.74,6),tx,0.37,tz));obst(tx,tz,0.7,1.0);
-  prop(tx-0.9,tz,'🏠','Tablet de imóveis','Mudar de casa · reformar e decorar',openHomeShop,1.4);}
+  prop(bx+1.35,bz+0.6,'🛏️','Dormir','Passa para o próximo dia e recupera energia',sleepHome,1.6);
+  // escrivaninha com o notebook e o tablet de imóveis, de frente para a janela (as metas ficam na estante e no 🎯)
+  const dx=R-2.4,dz=Bk+0.55;fDesk(B,dx,dz,0);B.add(I.black,xf(new THREE.BoxGeometry(0.26,0.02,0.18),dx+0.5,0.785,dz+0.12));
+  prop(dx-0.4,Bk+1.35,'💻','Notebook','Fazer freela de casa (⚡30)',()=>{tx('Freela','freela');const pay=actFreelance();if(pay){toast('💻 Freela feito em casa · +'+money(pay));refreshHUD();}},1.2);
+  prop(dx+0.45,Bk+1.35,'🏠','Tablet de imóveis','Mudar de casa · reformar e decorar',openHomeShop,1.0);
+  // estante de cursos no canto do fundo, à direita
+  B.add(I.deskDark,xf(new THREE.BoxGeometry(0.4,1.5,1.1),R-0.25,0.75,Bk+0.9));obst(R-0.25,Bk+0.9,0.4,1.1);prop(R-0.95,Bk+1.55,'📚','Estante','Cursos, treinamentos, metas e seu painel',openSede,1.0);
+  // closet na parede direita
+  const cz=t<2?(Bk+1.55+(F-0.35-1.6))/2:0;B.add(I.deskDark,xf(new THREE.BoxGeometry(1.6,2.2,0.6),R-0.4,1.1,cz,Math.PI/2));obst(R-0.4,cz,0.6,1.6);prop(R-1.25,cz,'👔','Closet','Trocar de roupa e visual',()=>openMenu('perso'),1.2);
+  // garagem: ao lado do elevador
+  prop(1.05,F-0.55,'🚗','Garagem',GARAGE[t]+' vaga(s) · '+(S.assets.cars||[]).length+' carro(s)',()=>{const ex=INT.active.exit;exitInterior();enterInterior({kind:'garage',title:'Garagem',exit:ex});},1.0);
   INT.bed={x:bx,z:bz};homeExtras(B,W,D,t);
-  // home office: estante de cursos e quadro de metas (o que antes ficava na sede)
-  B.add(I.deskDark,xf(new THREE.BoxGeometry(0.4,1.5,1.1),-W/2+0.25,0.75,0.4));prop(-W/2+1.1,0.4,'📚','Estante','Cursos, treinamentos e seu painel',openSede,1.2);
-  B.add(I.wall,xf(new THREE.BoxGeometry(1.4,0.9,0.05),0.6,1.7,-D/2+0.04));prop(0.6,-D/2+0.9,'📋','Quadro de metas','Objetivos da fase',openObjectives,1.1);
-  prop(-W/2+0.9,D/2-1.2,'🚗','Garagem',GARAGE[t]+' vaga(s) · '+(S.assets.cars||[]).length+' carro(s)',()=>{const ex=INT.active.exit;exitInterior();enterInterior({kind:'garage',title:'Garagem',exit:ex});},1.3);
-  if(t>=1)fSofa(B,-W/2+1.3,D/2-2.6,Math.PI/2,2.4);if(t>=1){B.add(I.black,xf(new THREE.BoxGeometry(1.6,0.9,0.06),-W/2+0.05+2.8,1.3,D/2-0.06));}
-  if(t>=2){fShelf(B,0,-D/2+0.35,0,2.6);B.add(I.kitchen,xf(new THREE.BoxGeometry(3,0.95,0.7),W/2-2,0.475,-D/2+0.4));B.add(I.counter,xf(new THREE.BoxGeometry(3.05,0.05,0.75),W/2-2,0.97,-D/2+0.4));obst(W/2-2,-D/2+0.4,3,0.7);}
-  if(t>=3){B.add(I.gold,xf(new THREE.CylinderGeometry(0.35,0.35,0.02,20),0,3.6,0));B.add(I.black,xf(new THREE.BoxGeometry(1.6,1.0,0.8),W/2-3,0.5,0.5));obst(W/2-3,0.5,1.6,0.8);} // piano
-  if(t>=4){B.add(I.water,xf(new THREE.BoxGeometry(5,0.1,2.4),-W/2+4.5,0.05,-D/2+3.6));obst(-W/2+4.5,-D/2+3.6,5,2.4);} // piscina interna
-  for(let i=0;i<lv*2+(t>=2?2:0);i++)fPlant(B,(i%2?W/2-0.7:-W/2+0.7),-D/2+3+i*1.2,1.1+lv*0.1);
-  if(lv>=1)B.add(I.rug,xf(new THREE.BoxGeometry(3,0.01,2),0,0.01,D/2-3));
-  if(lv>=2)for(let i=0;i<lv;i++){const pm=std({color:[0x8a3a2a,0x2a4a6a,0xc9a24a][i%3],roughness:.6});INT.mats.push(pm);B.add(pm,xf(new THREE.BoxGeometry(1.2,0.9,0.04),-W/2+0.03,1.7,-1+i*1.8,Math.PI/2));}}
+  // sofá de frente para a TV (casas maiores)
+  if(t>=1)fSofa(B,L+2.75,tvz,-Math.PI/2,2.2);
+  if(t>=3){B.add(I.gold,xf(new THREE.CylinderGeometry(0.35,0.35,0.02,20),0,3.6,0));B.add(I.black,xf(new THREE.BoxGeometry(1.6,1.0,0.8),R-3.2,0.5,0.6));obst(R-3.2,0.6,1.6,0.8);} // piano
+  if(t>=4){B.add(I.water,xf(new THREE.BoxGeometry(5,0.1,2.4),L+5.2,0.05,Bk+3.8));obst(L+5.2,Bk+3.8,5,2.4);} // piscina interna
+  // decoração: tapete, quadros na parede da porta e plantas só onde houver espaço
+  if(lv>=1)B.add(I.rug,xf(new THREE.BoxGeometry(Math.min(3,W*0.35),0.01,2),0.3,0.01,Math.min(0.6,D*0.1)));
+  if(lv>=2)for(let i=0;i<Math.min(lv-1,2);i++){const ax=(i?1:-1)*W/4,pm=std({color:[0x8a3a2a,0x2a4a6a][i],roughness:.6});INT.mats.push(pm);B.add(I.gold,xf(new THREE.BoxGeometry(1.34,1.0,0.04),ax,1.75,F-0.03));B.add(pm,xf(new THREE.PlaneGeometry(1.2,0.86),ax,1.75,F-0.06,Math.PI));}
+  const want=lv*2+(t>=2?2:0),spots=[[L+2.6,Bk+0.45],[R-0.45,F-0.45],[L+0.45,Bk+2.85],[R-0.45,Bk+1.9],[-1.2,F-0.45],[L+0.45,F-1.6],[R-0.45,Bk+3.4],[L+3.5,Bk+0.45]];let n=0;
+  for(const [x,z] of spots){if(n>=want)break;if(Math.abs(x)>W/2-0.3||Math.abs(z)>D/2-0.3)continue;if(INT.obst.some(o=>x+0.3>o.x0&&x-0.3<o.x1&&z+0.3>o.z0&&z-0.3<o.z1))continue;if(INT.props.some(pp=>Math.hypot(pp.x-x,pp.z-z)<0.7))continue;fPlant(B,x,z,1.1+lv*0.1);n++;}}
 function contactsLife(){for(const c of contacts){if(c.rel<22||!chance(0.14))continue;const f=c.name.split(' ')[0];
     if(c.kind==='investor'||c.kind==='trader'){ensureMk();const s=pick(STOCKS.filter(x=>x.t!=='NX500'));const good=chance(0.6);S.mk.tips[s.t]={k:good?0.01:-0.009,until:S.day+2};inbox(f,(good?'Compra '+s.t+' antes de quinta. Confia.':'Sai da '+s.t+'. Notícia ruim chegando.'),c.ico);}
     else if(c.kind==='client'&&companies.some(x=>!(x.build>0))){const pay=Math.round((300+S.skills.negotiation*8)*Math.pow(S.phase,1.5));S.cash+=pay;repUp('market',0.3);inbox(f,'Fechei um pedido com a sua empresa: +'+money(pay)+'.',c.ico);log('🤝 '+c.name+' trouxe um pedido: +'+money(pay));}
@@ -6175,7 +6187,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
 
 /* ============================ BOOT ============================ */
 async function boot(){
-  normalizeAvatar();genWorld();paintGround();initScene();setupSpecialPlaces();setupCareerPlaces();setupBuildingsInside();setupResidences();setupInput();
+  normalizeAvatar();genWorld();paintGround();initScene();setupSpecialPlaces();setupCareerPlaces();setupBuildingsInside();setupResidences();buildCafeTables();setupInput();
   newGame('Visitante');rebuildHero();paintMiniBase(); // o distrito aparece vivo atrás das telas
   requestAnimationFrame(t=>{last=t;frame(t);});window.__townReady=true; // 3D pronto: o aviso de falha não dispara durante o login
   const t0=performance.now();await MP.init();await new Promise(r=>setTimeout(r,Math.max(0,1700-(performance.now()-t0))));
@@ -6183,7 +6195,7 @@ async function boot(){
   if(!MP.on)await showAuth('login',MP.sb?'':'Sem conexão com o servidor. Confira a internet e tente de novo.');
   await enterAccount();
   window.__townReady=true;
-  window.__game={get rinfo(){return renderer&&renderer.info.render;},get snd(){return SND;},get heroMeshRef(){return heroMesh;},get preview(){return preview;},setPrevAngle(v){previewAngle=v;},get programs(){return renderer&&renderer.info.programs;},AVATAR,rebuildHero,get ROUTE(){return ROUTE;},solidAt,bodyFree,setWaypoint,clearWaypoint,openBigMap,closeBigMap,goTo,get S(){return S;},get hero(){return hero;},get companies(){return companies;},get buildings(){return buildings;},canBuild,foundCompany,tryPlace,startPlacing,BUILD,get placing(){return placing;},renderer:()=>renderer,camera:()=>camera,CAM,openMenu,closeMenu,TILE,TS,M,PX,WORLD:()=>WORLD,STATS:()=>renderer.info.render,setDayAcc:v=>{dayAcc=v;},scheduleShiftX:()=>scheduleShift(),contactsX:()=>contacts,addAgenda,CARSX:()=>CARS,heroFree,WP:()=>WAYPOINT,actHire,genPerson,enterInterior,exitInterior,get SPECIAL(){return SPECIAL;},get PCAR(){return PCAR;},get INT(){return INT;},CROWD,setTod:v=>{tod=v;},sede:()=>sede,bFront,doInteract,get interact(){return interactTarget;},trafficStep:updateTraffic,crowdStep:updateCrowd,openBank,RESID,enterHome,mySpace,get REMOTES(){return REMOTES;},get joy(){return joy;},GB,gbEnter,openElevator,get HEROY(){return HEROY;},laneRoute,LANES,INTERS,GROUPS,lightState,get lightT(){return lightT;},get tut(){return S.tut;},freelaX:()=>{const p=actFreelance();refreshHUD();return p;},openOS,talkToPedestrian,sleepHome,workers:()=>workers,findFreeSpot,openPhone,get XMAS(){return XMAS;},xmasOn,xmasSnow,get mes(){return S.mes;},custTarget,dailyReport,spawnCustomer,openCompany,openRival,get rivals(){return rivals;},fireEvent,openShop,openSite,openSede,openContactX:c=>openContact(c),get contacts(){return contacts;},openContact,actImproveOps:co=>actImproveOps(co),actExpand:co=>actExpand(co),expandCost};}
+  window.__game={get rinfo(){return renderer&&renderer.info.render;},get snd(){return SND;},get heroMeshRef(){return heroMesh;},get preview(){return preview;},setPrevAngle(v){previewAngle=v;},get programs(){return renderer&&renderer.info.programs;},AVATAR,rebuildHero,get ROUTE(){return ROUTE;},solidAt,bodyFree,setWaypoint,clearWaypoint,openBigMap,closeBigMap,goTo,get S(){return S;},get hero(){return hero;},get companies(){return companies;},get buildings(){return buildings;},canBuild,foundCompany,tryPlace,startPlacing,BUILD,get placing(){return placing;},renderer:()=>renderer,camera:()=>camera,CAM,openMenu,closeMenu,TILE,TS,M,PX,WORLD:()=>WORLD,STATS:()=>renderer.info.render,setDayAcc:v=>{dayAcc=v;},scheduleShiftX:()=>scheduleShift(),contactsX:()=>contacts,addAgenda,CARSX:()=>CARS,heroFree,WP:()=>WAYPOINT,actHire,genPerson,enterInterior,exitInterior,get SPECIAL(){return SPECIAL;},get PCAR(){return PCAR;},get INT(){return INT;},CROWD,setTod:v=>{tod=v;},sede:()=>sede,bFront,doInteract,get interact(){return interactTarget;},trafficStep:updateTraffic,crowdStep:updateCrowd,openBank,RESID,enterHome,mySpace,get REMOTES(){return REMOTES;},get joy(){return joy;},GB,gbEnter,openElevator,get HEROY(){return HEROY;},laneRoute,LANES,INTERS,GROUPS,lightState,get lightT(){return lightT;},get tut(){return S.tut;},freelaX:()=>{const p=actFreelance();refreshHUD();return p;},openOS,talkToPedestrian,sleepHome,workers:()=>workers,findFreeSpot,openPhone,get XMAS(){return XMAS;},xmasOn,xmasSnow,get mes(){return S.mes;},decorX:()=>decor,custTarget,dailyReport,spawnCustomer,openCompany,openRival,get rivals(){return rivals;},fireEvent,openShop,openSite,openSede,openContactX:c=>openContact(c),get contacts(){return contacts;},openContact,actImproveOps:co=>actImproveOps(co),actExpand:co=>actExpand(co),expandCost};}
 boot().catch(e=>{console.error(e);window.__fail('Erro ao iniciar: '+(e&&e.message||e));});
 </script>
 </body>
