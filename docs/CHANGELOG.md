@@ -2,6 +2,25 @@
 
 Registro de versões da documentação de pré-produção. Segue versionamento semântico de documento (Major.Minor).
 
+## 2.26.0 — 2026-11-29
+- **feat(town): primeiro mês guiado.** Depois dos primeiros passos, o mesmo cartão 🎓 continua com 7 metas até a fase 2. Elas seguem o caminho que o simulador mostra que funciona e se cumprem sozinhas; as já cumpridas são puladas.
+  1. Conhecer o gerente do banco na praça, com rota até ele.
+  2. Otimizar a operação da loja: +$150.
+  3. Fechar um contrato com o cliente corporativo. Pede relação 25, e o cartão mostra o andamento.
+  4. Ampliar a loja: +$400.
+  5. Ter 3 funcionários: +$300.
+  6. Chegar a $10k de patrimônio: +$500.
+  7. Fase 2: +$1.000 e a tela "Primeiro mês concluído".
+  - Cada meta vem com uma mensagem do mentor explicando o porquê.
+  - **Cartão:** mostra "Primeiro mês"; "Pular" e recolher continuam funcionando.
+  - **Saves:** os que já estão na fase 2 não veem o primeiro mês; quem pula o guia com empresa aberta começa direto nele.
+  - **Pagamentos:** os bônus ficam fora do bloco de economia simulado, cerca de $2,35k ao longo do mês.
+- **fix(town): contatos na praça.** Num jogo novo, a praça em frente à Bolsa estava vazia, embora o "Como jogar" prometesse os contatos.
+  - **Os 5 contatos voltaram:** investidora, gerente do banco, mentor, cliente corporativo e headhunter. O mentor da praça é o próprio Graham Ashby do celular.
+  - **Saves antigos:** também recebem os contatos que faltam.
+  - **Anel dourado:** aparece no chão embaixo de cada contato. Antes o marcador existia no código, mas nunca era desenhado.
+- **fix(town):** o guia só avança e só mostra o encerramento depois que a janela aberta fecha. Assim não engole a tela de nova fase nem uma conversa.
+
 ## 2.25.0 — 2026-11-29
 - **feat(town): Natal em Wall Street.** Fica ativo de 1º de dezembro a 6 de janeiro pela data do jogo; no menu, antes de jogar, vale a data real. Tudo é montado uma vez e só liga e desliga.
   - **Árvore em frente à Bolsa:** cerca de 17 m, 5 camadas, 360 luzes que piscam, estrela girando, presentes e cerca dourada. Ela é sólida (não dá para atravessar).

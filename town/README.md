@@ -62,6 +62,10 @@ história real; a **Bolsa** abre o pregão (Mercado) e o **23 Wall** abre o banc
    pronta no dia seguinte) → dormir em casa → contratar o 1º funcionário (presente de $500). Rota no
    GPS e brilho dourado no botão certo em cada passo. Dá para recolher (–) ou pular. O estado vai no
    save, por servidor; saves antigos que já passaram do começo não veem o guia.
+   Em seguida vem o **primeiro mês** (mesmo cartão, 7 metas até a fase 2, seguindo o caminho que o simulador mostra que
+   funciona): conhecer o gerente do banco na praça → otimizar a operação (+$150) → fechar um contrato com o cliente
+   corporativo (relação 25) → ampliar a loja (+$400) → ter 3 funcionários (+$300) → chegar a $10k (+$500) → fase 2
+   (+$1.000 e a tela "Primeiro mês concluído"). Dá para pular. Saves na fase 2 ou depois não veem o primeiro mês.
 1. **Sobrevivência:** você começa com **$3k**. Caminhe até a ⭐ **Sede** para fazer **freelas**
    (gasta ⚡ energia, que renova todo dia), cursos e **banco** (empréstimo com juros que sobem na
    recessão e com a alavancagem; caixa negativo por 5 dias = falência).
@@ -73,8 +77,9 @@ história real; a **Bolsa** abre o pregão (Mercado) e o **23 Wall** abre o banc
 4. **Concorrentes vivos:** os prédios de **bandeira vermelha** são concorrentes. Tiram receita do
    seu setor, roubam talentos, fazem guerra de preço, quebram e surgem. Na fase 2+ dá para
    **comprá-los** (o prédio e a equipe viram seus).
-5. **Networking diegético:** as pessoas com **anel dourado** na praça são contatos (investidora,
-   banqueiro, mentor, cliente, headhunter). Vá até elas, converse, suba a relação e destrave
+5. **Networking diegético:** as pessoas com **anel dourado** na praça em frente à Bolsa são contatos (investidora,
+   banqueiro, mentor, cliente, headhunter). O mentor da praça é o mesmo Graham Ashby do celular. Eles existem desde o
+   primeiro dia e também entram em saves antigos. Vá até elas, converse, suba a relação e destrave
    aportes, juros menores, contratos e talentos estrela. Elas **lembram** do que vocês fizeram.
 6. **Eventos com escolhas:** greve, escândalo, contrato com a prefeitura, pedido de aumento (quem
    tem o pedido recusado pode sair e **abrir uma concorrente**), incêndio, guerra de preço…
