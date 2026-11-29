@@ -156,7 +156,8 @@ menu ou painel aberto.
 - **Entrar nos prédios:** sua casa, suas empresas e concorrentes têm interior 3D. Nas suas empresas, a equipe trabalha
   sentada nas mesas (digitando) ou circula; fale com cada funcionário (elogiar, aumento de 10%, demitir). Recepção/RH e a
   mesa do CEO abrem a gestão; a mesa de reunião otimiza a operação; a copa faz um café com a equipe (1×/dia).
-  Em casa: notebook = freela, cama = dormir, closet e tablet de imóveis.
+  Em casa (mesma planta em todas as categorias): cama e escrivaninha com notebook (freela) e tablet de imóveis na janela,
+  estante de cursos no canto, closet e cozinha na parede direita, TV e banheiro na esquerda, garagem ao lado do elevador.
 - **Casa:** nas *Residências Pearl St* (🏠). 5 níveis (quitinete alugada → penthouse de $15M) + 3 níveis de reforma.
   Dá ⚡ extra todo dia e reputação; dentro: cama (dormir = próximo dia), closet (visual), notebook (freela), tablet de imóveis.
 - **Carro:** na *Manhattan Motors* (🚗), showroom com 6 modelos girando (sedã usado $9k → limusine $4M). Dirija pelas ruas
