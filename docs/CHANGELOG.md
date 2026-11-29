@@ -2,6 +2,16 @@
 
 Registro de versões da documentação de pré-produção. Segue versionamento semântico de documento (Major.Minor).
 
+## 2.23.0 — 2026-11-29
+- **feat(town): interface mais limpa, com o celular como central única.**
+  - **Botão 📱 direto no topo**, ao lado do mapa, com o contador de novidades: mensagens, conversas, ofertas de empresa e chat.
+  - **Barra ▦ só com o que é do mundo:** Construir, Empresas, Casa e Carro, em vez de 8 itens. Mercado, Banco, Amigos e Celular, que duplicavam o celular, saíram.
+  - **Celular com 12 apps**, cada um abrindo sozinho, sem a faixa de 10 abas do AuvraOS. O **‹** no título de qualquer app volta para a tela do celular. Os botões "↩ Celular", que caíam na Agenda, saíram.
+  - **Apps novos no celular:** 🌐 Online (quem está jogando, chat e ranking), 📊 Patrimônio (o antigo "Indicadores") e 🦈 Mercado.
+  - **Ofertas de compra e venda de empresas** foram para o Mercado. O app Online só avisa que há ofertas.
+  - **Menu principal sem "Indicadores":** o conteúdo virou o app Patrimônio, dentro do jogo.
+- **Guia dos primeiros passos:** o passo "Leia a mensagem" agora aponta o 📱 do topo.
+
 ## 2.22.0 — 2026-11-29
 - **feat(town): primeiros 10 minutos guiados.** Num jogo novo, o mentor fictício Graham Ashby escreve no celular e um cartão pequeno 🎓 no canto (recolhível, com "Pular guia") mostra o passo atual.
   - **9 passos que se completam sozinhos** quando a ação acontece de verdade no mundo, sem botão "próximo"; passos já cumpridos são pulados:

@@ -103,10 +103,10 @@ menu ou painel aberto.
   - **🌅 Pôr do sol (17:20–19:45):** voo ao pôr do sol sobre o Hudson ($650, ⭐+1). A balsa ao entardecer dá ⚡+6 e ⭐+0,3.
 - **Portas de verdade:** você caminha até a porta, ela se abre e você entra; ao sair, ela se abre e fecha atrás de você.
 - **Logos das empresas da bolsa:** originais, no estilo de cada setor (as marcas são fictícias).
-- **Celular = central de apps:** Agenda, Mensagens, Contatos, Amigos, **J.P. Halloway & Co.** (banco: conta, extrato, futuros, investimentos, crédito), Investir, **Rydr** (corridas), Vagas e Notícias. As datas são de calendário (o dia 1 é a data em que você começou).
+- **Celular = central única de apps** (botão 📱 no topo, com o contador de novidades): Agenda, Mensagens, Contatos, Amigos, **Online** (quem está jogando, chat e ranking), **J.P. Halloway & Co.** (banco: conta, extrato, futuros, investimentos, crédito), **Patrimônio** (gráfico, empresas, ranking), Investir, **Mercado** (concorrentes, empresas de amigos e ofertas de compra e venda), **Rydr** (corridas), Vagas e Notícias. Cada app abre sozinho e o **‹** no título volta para a tela do celular. As datas são de calendário (o dia 1 é a data em que você começou).
 - **Rydr** (no lugar do táxi): RydrX, Comfort e Black (este dá ⭐ +0,3), tarifa dinâmica 1,3× no rush (8–9:30 e 17–19:30), motorista com nota e avaliação/gorjeta no fim da corrida.
 - **Bolsa:** 21 ações fictícias inspiradas nas gigantes (Aurora Devices, Seekr, Parcelo, Circlet, Harbor Pay, Fizzco, Berkwell, J.P. Halloway, Rydr…) mais o fundo NX 500.
-- **App do banco** (botão Banco ou 🏛️ no celular, e no caixa eletrônico do 23 Wall):
+- **App do banco** (🏛️ no celular e no caixa eletrônico do 23 Wall):
   - **Saldo:** conta, investimentos, dívida e patrimônio.
   - **Extrato:** cada entrada e saída com categoria, hora e saldo.
   - **Futuros:** o que cai no fechamento das 23h (aluguel/condomínio e contas, juros, alvarás, resultado de cada empresa e salário se fizer o turno), com a projeção de 7 dias e um alerta de saldo negativo.
@@ -188,8 +188,9 @@ menu ou painel aberto.
   que mexem nos preços, trazem pedidos, publicam matérias e dão conselhos.
 - **Frota variada:** sedãs, SUVs, hatches, cupês, picapes, vans, limusines, caminhões, ônibus e táxis.
 - **Noite visível:** céu com brilho da cidade, luar mais forte e poças de luz quente sob os postes.
-- **HUD mínimo:** caixa e energia no canto, relógio + 🗺 mapa + ▦ ações + ☰ menu no outro, minimapa redondo. A barra de
-  ferramentas só aparece ao tocar em ▦; a missão aparece por alguns segundos quando muda (toque no caixa para revê-la).
+- **HUD mínimo:** caixa e energia no canto, relógio + 🗺 mapa + 📱 celular + ▦ ações + ☰ menu no outro, minimapa redondo.
+  A barra ▦ só aparece ao tocar e tem só o que é do mundo: Construir, Empresas, Casa e Carro. Banco, Mercado, Amigos e o
+  resto moram no 📱. A missão fica no 🎯.
 - **Entrar nos prédios:** os marcos da Wall Street viraram lugares.
   - **Torres** (1, 14, 40 e 60 Wall St): saguão com recepção e placa histórica, **elevador** com painel de andares, escritórios de empresas fictícias (networking na recepção), lajes para alugar e **Sky Lounge** na cobertura (com traje elegante).
   - **70 Pine:** residencial, com apartamento modelo e cobertura à venda (só com hora marcada).
@@ -220,7 +221,7 @@ menu ou painel aberto.
   **não gastam**. Com menos de ⚡15 você fica exausto e anda devagar; comer recupera um pouco.
 - **Dormir é parte do jogo:** a energia só volta inteira se você **dormir em casa** (🏠 → Dormir). Virou a noite na
   rua? A energia recupera só um pouco (+35) e o bônus da casa não entra. Crescer exige trabalhar, voltar e descansar.
-- **📱 AuvraOS (ferramenta Celular):** Agenda (toque para marcar o destino), Mensagens, Vagas e Notícias.
+- **📱 AuvraOS (botão 📱 no topo):** Agenda (toque para marcar o destino), Mensagens, Vagas e Notícias.
 - **Empregos pela cidade (💼 no mapa):** barista, entregador de bike, assistente jurídico, analista júnior (fase 1),
   corretor e operador de pregão (fase 2), consultor (fase 3). Entrevista com a chefia, turnos diários na agenda e
   mini-jogos de toque (pedidos do café, entrega cronometrada pelo mapa real, achar números errados, pregão ao vivo,
@@ -248,8 +249,8 @@ A tela inicial é a **escolha de servidor**: cada cidade é um servidor, com mun
 O **personagem é o mesmo** em todas as cidades, mas cada servidor tem **uma vida própria que começa do zero**. O save local e o da nuvem são separados por servidor (`saves.server`).
 
 Os atalhos ficam numa barra no rodapé:
-**Jogar / Continuar**, **Novo jogo**, **Personagem**, **Amigos**, **Indicadores**, **Ajustes** e
-**Como jogar**. Indicadores reúne patrimônio, caixa, dívida, lucro por dia, ranking e a tabela das empresas.
+**Jogar / Continuar**, **Novo jogo**, **Personagem**, **Amigos**, **Ajustes** e **Como jogar**. Os indicadores
+(patrimônio, caixa, dívida, lucro por dia, ranking e a tabela das empresas) moram no app 📊 Patrimônio do celular.
 Ajustes reúne qualidade gráfica, câmera, ciclo dia/noite, trânsito, tela cheia, instalação e save.
 
 ## Interface e personagens
