@@ -188,6 +188,8 @@ menu ou painel aberto.
   que mexem nos preços, trazem pedidos, publicam matérias e dão conselhos.
 - **Frota variada:** sedãs, SUVs, hatches, cupês, picapes, vans, limusines, caminhões, ônibus e táxis.
 - **Noite visível:** céu com brilho da cidade, luar mais forte e poças de luz quente sob os postes.
+- **Três formatos de tela:** o 📱 é um **aparelho na mão** no lado direito (hora, bateria, a última mensagem e 12 apps com ícones de traço), e a rua continua visível. Apps, Empresas, Patrimônio, Mercado, Banco e Metas abrem como **painel lateral** (✕ para fechar, ‹ para voltar ao celular). Entrevistas e decisões são um **cartão central** pequeno, com uma única ação dourada.
+- **Regras visuais:** um só traço de ícone; dourado só para dinheiro e para a ação principal; títulos em sans e texto com no mínimo 12 px; números sem caixas em volta.
 - **HUD mínimo:** caixa e energia no canto, relógio + 🗺 mapa + 📱 celular + ▦ ações + ☰ menu no outro, minimapa redondo.
   A barra ▦ só aparece ao tocar e tem só o que é do mundo: Construir, Empresas, Casa e Carro. Banco, Mercado, Amigos e o
   resto moram no 📱. A missão fica no 🎯.

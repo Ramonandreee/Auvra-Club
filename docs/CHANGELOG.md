@@ -2,6 +2,14 @@
 
 Registro de versões da documentação de pré-produção. Segue versionamento semântico de documento (Major.Minor).
 
+## 2.24.0 — 2026-11-29
+- **feat(town): novo visual, com três formatos de tela.** Implementa o antes e depois aprovado.
+  - **Celular na mão:** o 📱 virou um aparelho no lado direito da tela, com hora, bateria (a sua energia), data por extenso, a última mensagem não lida e os 12 apps com ícones de traço dourado no lugar dos emoji. A rua continua visível; toca fora para guardar.
+  - **Painel lateral:** apps do celular, Empresas, Patrimônio, Mercado, Banco, Investir, Contatos, Amigos, Online e Metas abrem à direita, com ✕ para fechar e ‹ para voltar ao celular. Os botões "Fechar" saíram desses painéis.
+  - **Patrimônio:** o patrimônio aparece grande em dourado, com o ganho desde o início e a posição no ranking. Abaixo vêm 4 números sem caixas, o gráfico em área com início e hoje marcados e as empresas em linhas tocáveis que abrem a empresa. Empresas (▦) usa a mesma linha.
+  - **Entrevista como cartão de decisão:** quem é, os 4 dados com o estado ("✓ confirmada", "falta perguntar"), só as perguntas que ainda dá para fazer e 4 botões. Só "Contratar por $X/dia" é dourado. Antes eram 8 botões grandes.
+  - **Regras visuais:** títulos de janela em sans e creme (o dourado fica para dinheiro e para a ação principal); números sem borda; texto mínimo de 12 px nos rótulos, legendas, etiquetas e barra de ações.
+
 ## 2.23.0 — 2026-11-29
 - **feat(town): interface mais limpa, com o celular como central única.**
   - **Botão 📱 direto no topo**, ao lado do mapa, com o contador de novidades: mensagens, conversas, ofertas de empresa e chat.
