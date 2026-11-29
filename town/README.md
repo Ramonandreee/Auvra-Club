@@ -54,6 +54,14 @@ história real; a **Bolsa** abre o pregão (Mercado) e o **23 Wall** abre o banc
 
 ## O loop
 
+0. **Primeiros passos (os 10 primeiros minutos):** num jogo novo, o mentor fictício **Graham Ashby**
+   escreve no celular e um cartão pequeno 🎓 no canto mostra o passo atual. São 9 passos, e cada um
+   se completa sozinho quando a ação acontece no mundo (não há botão "próximo"): dar uma volta → entrar
+   na Sede → 1º freela (o mentor indica um cliente: +$400) → ler a mensagem no celular → juntar $3,8k
+   (loja de $3,5k + reserva) → puxar conversa com alguém na rua → fundar a empresa (a obra da 1ª fica
+   pronta no dia seguinte) → dormir em casa → contratar o 1º funcionário (presente de $500). Rota no
+   GPS e brilho dourado no botão certo em cada passo. Dá para recolher (–) ou pular. O estado vai no
+   save, por servidor; saves antigos que já passaram do começo não veem o guia.
 1. **Sobrevivência:** você começa com **$3k**. Caminhe até a ⭐ **Sede** para fazer **freelas**
    (gasta ⚡ energia, que renova todo dia), cursos e **banco** (empréstimo com juros que sobem na
    recessão e com a alavancagem; caixa negativo por 5 dias = falência).

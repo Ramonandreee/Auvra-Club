@@ -2,6 +2,22 @@
 
 Registro de versões da documentação de pré-produção. Segue versionamento semântico de documento (Major.Minor).
 
+## 2.22.0 — 2026-11-29
+- **feat(town): primeiros 10 minutos guiados.** Num jogo novo, o mentor fictício Graham Ashby escreve no celular e um cartão pequeno 🎓 no canto (recolhível, com "Pular guia") mostra o passo atual.
+  - **9 passos que se completam sozinhos** quando a ação acontece de verdade no mundo, sem botão "próximo"; passos já cumpridos são pulados:
+    1. Dar uma volta (12 m).
+    2. Entrar na Sede.
+    3. Fazer o 1º freela. O mentor indica um cliente: +$400.
+    4. Ler a mensagem no 📱.
+    5. Juntar $3,8k: a loja de $3,5k mais uma reserva para os primeiros dias.
+    6. Puxar conversa com alguém na rua.
+    7. Fundar a empresa. A obra da 1ª empresa fica pronta no dia seguinte.
+    8. Dormir em casa.
+    9. Contratar o 1º funcionário. Ao final, presente de $500 e a meta da fase 2 no 🎯.
+  - **Rota e brilho:** cada passo traça a rota no GPS uma vez (botão 📍 Caminho para refazer) e faz brilhar em dourado o botão certo (▦ → Celular → Mensagens; ▦ → Construir → Varejo).
+  - **Save:** o estado vai no save, por servidor. Saves antigos que já passaram do começo não veem o guia.
+- **docs:** "Como jogar" e `town/README.md` explicam o guia.
+
 ## 2.21.1 — 2026-11-29
 - **fix(town): som discreto no celular.**
   - O ronco grave contínuo (trânsito e zumbido em ruído marrom) distorcia no alto-falante do celular e soava como vento. Agora um filtro corta tudo abaixo de 140 Hz, e o trânsito é um chiado leve que só aparece com carros por perto.
