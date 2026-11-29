@@ -56,8 +56,8 @@ história real; a **Bolsa** abre o pregão (Mercado) e o **23 Wall** abre o banc
 
 0. **Primeiros passos (os 10 primeiros minutos):** num jogo novo, o mentor fictício **Graham Ashby**
    escreve no celular e um cartão pequeno 🎓 no canto mostra o passo atual. São 9 passos, e cada um
-   se completa sozinho quando a ação acontece no mundo (não há botão "próximo"): dar uma volta → entrar
-   na Sede → 1º freela (o mentor indica um cliente: +$400) → ler a mensagem no celular → juntar $3,8k
+   se completa sozinho quando a ação acontece no mundo (não há botão "próximo"): dar uma volta → ir para
+   casa → 1º freela no notebook (o mentor indica um cliente: +$400) → ler a mensagem no celular → juntar $3,8k
    (loja de $3,5k + reserva) → puxar conversa com alguém na rua → fundar a empresa (a obra da 1ª fica
    pronta no dia seguinte) → dormir em casa → contratar o 1º funcionário (presente de $500). Rota no
    GPS e brilho dourado no botão certo em cada passo. Dá para recolher (–) ou pular. O estado vai no
@@ -66,7 +66,7 @@ história real; a **Bolsa** abre o pregão (Mercado) e o **23 Wall** abre o banc
    funciona): conhecer o gerente do banco na praça → otimizar a operação (+$150) → fechar um contrato com o cliente
    corporativo (relação 25) → ampliar a loja (+$400) → ter 3 funcionários (+$300) → chegar a $10k (+$500) → fase 2
    (+$1.000 e a tela "Primeiro mês concluído"). Dá para pular. Saves na fase 2 ou depois não veem o primeiro mês.
-1. **Sobrevivência:** você começa com **$3k**. Caminhe até a ⭐ **Sede** para fazer **freelas**
+1. **Sobrevivência:** você começa com **$3k**. Faça **freelas** no notebook de casa 🏠
    (gasta ⚡ energia, que renova todo dia), cursos e **banco** (empréstimo com juros que sobem na
    recessão e com a alavancagem; caixa negativo por 5 dias = falência).
 2. **Fundar:** 🔨 Construir → escolha o setor → o terreno livre mais próximo fica marcado; ande
@@ -153,10 +153,10 @@ menu ou painel aberto.
   - **Prédios de bairro:** cerca de 60 novos quarteirões ocupados (vidro no lado oeste, sobrados de tijolo no Seaport), todos com porta: comércios, torres e residenciais.
   - **Desbloqueio:** os bairros novos abrem na fase 4 e 5.
   - **Save:** um save antigo é migrado automaticamente, e tudo volta ao mesmo lugar.
-- **Entrar nos prédios:** sede, suas empresas e concorrentes têm interior 3D. Nas suas empresas, a equipe trabalha
+- **Entrar nos prédios:** sua casa, suas empresas e concorrentes têm interior 3D. Nas suas empresas, a equipe trabalha
   sentada nas mesas (digitando) ou circula; fale com cada funcionário (elogiar, aumento de 10%, demitir). Recepção/RH e a
   mesa do CEO abrem a gestão; a mesa de reunião otimiza a operação; a copa faz um café com a equipe (1×/dia).
-  Na sede: computador = freela, estante = cursos, telefone = banco, quadro = metas.
+  Em casa: notebook = freela, cama = dormir, closet e tablet de imóveis.
 - **Casa:** nas *Residências Pearl St* (🏠). 5 níveis (quitinete alugada → penthouse de $15M) + 3 níveis de reforma.
   Dá ⚡ extra todo dia e reputação; dentro: cama (dormir = próximo dia), closet (visual), notebook (freela), tablet de imóveis.
 - **Carro:** na *Manhattan Motors* (🚗), showroom com 6 modelos girando (sedã usado $9k → limusine $4M). Dirija pelas ruas
@@ -225,7 +225,7 @@ menu ou painel aberto.
   pelas ruas de carro), com setas no chão, linha azul no minimapa/mapa e instrução de curva
   ("Em 30 m, vire à esquerda na Wall St"), distância e horário de chegada. Desviou? Recalcula sozinho.
 - **Mapa novo:** arte vetorial (quarteirões, prédios, marcos, faixas, árvores, rio), nomes das ruas, arrastar e
-  aproximar (pinça ou ＋/－), atalhos "Ir para" (casa, sede, trabalho, carros, restaurante, compromisso) e filtros.
+  aproximar (pinça ou ＋/－), atalhos "Ir para" (casa, trabalho, carros, restaurante, compromisso) e filtros.
 
 ## Carreira e agenda (a jogabilidade que é só nossa)
 

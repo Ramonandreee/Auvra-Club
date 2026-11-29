@@ -2,6 +2,16 @@
 
 Registro de versões da documentação de pré-produção. Segue versionamento semântico de documento (Major.Minor).
 
+## 2.27.2 — 2026-11-29
+- **fix(town): o guia mandava para uma Sede que não existe mais.** Desde que o home office foi para a casa, a Sede não é mais um prédio, mas o passo 2 do guia ainda levava o jogador até um ponto vazio. Um usuário ficou preso nesse passo.
+  - Passo 2: "Vá para a sua casa", com rota até a portaria. Entrar no prédio conclui o passo.
+  - Passo 3: o primeiro freela é no notebook de casa. O texto muda conforme o lugar: na rua, no saguão ("pegue o elevador") ou no apartamento.
+  - Passo 5: os freelas seguintes também são em casa.
+- **fix(town): o marcador do guia não some mais ao chegar perto.** Ele mostra "Você chegou · toque no botão dourado" e fica até o passo ser cumprido. Antes, quem chegava a 4,5 m perdia o marcador sem ter achado a porta.
+  - Quem abre o jogo no meio do guia ganha a rota do passo atual de novo.
+  - Corrigido um erro quando a rota era criada já em cima do destino.
+- **textos:** a meta, a dica da fase 1, Empresas vazio e o README apontam o notebook de casa no lugar da Sede.
+
 ## 2.27.1 — 2026-11-29
 - **fix(town): braços junto ao corpo ao andar.** A animação vem de um esqueleto com os braços abertos. O braço inteiro (ombro, cotovelo, mão e dedos) agora gira para perto do tronco (`MOCAP_ARM_IN`), com valores separados para parado, andando e correndo.
   - Medidos no corpo padrão: andando, o braço abre ~10° (antes ~19°) e a mão fica ~11 cm para fora da coxa (antes ~20 cm). Correndo, o cotovelo abre ~30° (antes ~48°).
