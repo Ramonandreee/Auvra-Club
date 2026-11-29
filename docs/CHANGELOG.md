@@ -2,6 +2,15 @@
 
 Registro de versões da documentação de pré-produção. Segue versionamento semântico de documento (Major.Minor).
 
+## 2.25.0 — 2026-11-29
+- **feat(town): Natal em Wall Street.** Fica ativo de 1º de dezembro a 6 de janeiro pela data do jogo; no menu, antes de jogar, vale a data real. Tudo é montado uma vez e só liga e desliga.
+  - **Árvore em frente à Bolsa:** cerca de 17 m, 5 camadas, 360 luzes que piscam, estrela girando, presentes e cerca dourada. Ela é sólida (não dá para atravessar).
+  - **Ruas:** cordões de luz atravessando as ruas a cada ~32 m, com até 3.400 lâmpadas quentes, vermelhas e verdes, e guirlandas com laço vermelho em todos os postes.
+  - **Neve em ~38% dos dias:** flocos caindo em volta da câmera, só na rua.
+  - **Sinos perto da árvore:** o refrão de "Jingle Bells" (1857, domínio público), baixinho e posicionado no espaço, a cada 40 a 60 segundos.
+  - **Mentor:** avisa quando as luzes acendem e escreve na véspera de Natal. As notícias registram os dias de neve.
+  - **Vendas de fim de ano:** cada loja de Varejo aberta rende um extra diário (cerca de $50 a $100 no começo) que aparece no extrato. O bônus fica fora do bloco de economia simulado.
+
 ## 2.24.0 — 2026-11-29
 - **feat(town): novo visual, com três formatos de tela.** Implementa o antes e depois aprovado.
   - **Celular na mão:** o 📱 virou um aparelho no lado direito da tela, com hora, bateria (a sua energia), data por extenso, a última mensagem não lida e os 12 apps com ícones de traço dourado no lugar dos emoji. A rua continua visível; toca fora para guardar.
