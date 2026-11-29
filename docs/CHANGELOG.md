@@ -2,6 +2,25 @@
 
 Registro de versões da documentação de pré-produção. Segue versionamento semântico de documento (Major.Minor).
 
+## 2.21.0 — 2026-11-29
+- **feat(town): som da cidade.** O jogo deixa de ser mudo. Tudo é sintetizado em tempo real com a Web Audio API, sem arquivos de áudio (`sndUpdate`, `sfx*`).
+  - **Ambiente que segue o lugar e a hora:**
+    - Trânsito (mais alto com carros por perto) e zumbido da cidade.
+    - Multidão (mais pessoas, mais murmúrio; à noite diminui).
+    - Vento no alto, nos terraços e no helicóptero.
+    - Água e gaivotas na orla; pássaros nos parques de dia.
+    - Tom de cada interior: conversa e talheres no restaurante, pregão na Bolsa, escritório, igreja, museu e casa.
+  - **Vozes posicionadas** (esquerda/direita e distância pela câmera):
+    - Motor do carro mais próximo, com rotação pela velocidade.
+    - Buzinas, incluindo quando você para no meio da rua com um carro chegando.
+    - Sirenes à noite.
+  - **Sinos:** abertura (9:30) e fechamento (16:00) da Bolsa vindo do prédio, e a Trinity ao meio-dia e às 18h.
+  - **Passos no ritmo da passada:** pedra na rua, grama no parque, madeira em casa e no restaurante, mármore nos saguões.
+  - **Efeitos:** portas deslizando, "ding" do elevador, sino de abertura ao tocar, caixa registradora ao pagar, moedas ao receber, notificação de mensagem, toques na interface.
+  - **Passeios:** motor do Rydr e do seu carro, rotor do helicóptero e motor e apito da balsa.
+  - **Música gerada:** acordes de jazz suaves no menu, na cobertura, no lounge, no restaurante e nas lojas.
+- **Ajustes:** Som (liga/desliga), Volume e Música. No iPhone o áudio libera no primeiro toque e silencia com o app em segundo plano.
+
 ## 2.20.1 — 2026-11-28
 - **fix(town): postura natural ao andar e correr.**
   - **Causa:** o alinhamento por osso usava a direção "osso → filho". Na coluna do MakeHuman essa direção é inclinada mesmo com o tronco reto, o que jogava o peito à frente e os ombros para trás.
