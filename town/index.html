@@ -3514,13 +3514,13 @@ function drawArrows(){ensureArrows();if(!ROUTE||INT.active){arrowMesh.count=0;re
     while(want<=walked+l&&n<48&&want<90){const k=(want-walked)/l;_av.set(a[0]+(b[0]-a[0])*k,0.18,a[1]+(b[1]-a[1])*k);_aq.setFromEuler(_ae.set(0,yaw,0));const fade=1-want/90;_as.setScalar(0.75+0.25*fade);
       _am.compose(_av,_aq,_as);arrowMesh.setMatrixAt(n++,_am);want+=gap;}walked+=l;}
   arrowMesh.count=n;arrowMesh.instanceMatrix.needsUpdate=true;}
-function setWaypoint(x,y,label){WAYPOINT={x,y,label};if(!wpMesh){wpMesh=new THREE.Group();const beam=new THREE.Mesh(new THREE.CylinderGeometry(0.35,0.35,60,12,1,true),new THREE.MeshBasicMaterial({color:0x48a8ff,transparent:true,opacity:.25,depthWrite:false,side:THREE.DoubleSide}));beam.position.y=30;wpMesh.add(beam);
+function setWaypoint(x,y,label,tut){WAYPOINT={x,y,label,tut:tut?1:0};if(!wpMesh){wpMesh=new THREE.Group();const beam=new THREE.Mesh(new THREE.CylinderGeometry(0.35,0.35,60,12,1,true),new THREE.MeshBasicMaterial({color:0x48a8ff,transparent:true,opacity:.25,depthWrite:false,side:THREE.DoubleSide}));beam.position.y=30;wpMesh.add(beam);
   const ring=new THREE.Mesh(new THREE.RingGeometry(1.1,1.5,32),new THREE.MeshBasicMaterial({color:0x48a8ff,transparent:true,opacity:.85,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.y=0.2;wpMesh.add(ring);dynGroup.add(wpMesh);}
   wpMesh.visible=true;wpMesh.position.set(M(x),0,M(y));computeRoute();routeT=0;toast('📍 Rota traçada: '+label);updateGuide(0,true);}
 function clearWaypoint(){WAYPOINT=null;ROUTE=null;if(wpMesh)wpMesh.visible=false;if(arrowMesh)arrowMesh.count=0;const gd=document.getElementById('guide');if(gd)gd.classList.remove('on');}
 function fmtDist(d){return d>=1000?(d/1000).toFixed(1).replace('.',',')+' km':(Math.round(d/5)*5)+' m';}
 function updateGuide(dt,force){const gd=document.getElementById('guide');if(!gd)return;if(!WAYPOINT||!started||menuOpen||INT.active){gd.classList.remove('on');if(arrowMesh)arrowMesh.count=0;return;}
-  const d=Math.hypot(M(WAYPOINT.x-hero.x),M(WAYPOINT.y-hero.y));if(d<4.5){toast('📍 Você chegou: '+WAYPOINT.label);clearWaypoint();return;}
+  const d=Math.hypot(M(WAYPOINT.x-hero.x),M(WAYPOINT.y-hero.y));if(WAYPOINT.tut){if(d<4.5){if(!WAYPOINT.arr){WAYPOINT.arr=1;toast('📍 Você chegou: '+WAYPOINT.label+' · toque no botão dourado');}gd.classList.remove('on');if(arrowMesh)arrowMesh.count=0;return;}if(d>9)WAYPOINT.arr=0;}else if(d<4.5){toast('📍 Você chegou: '+WAYPOINT.label);clearWaypoint();return;}
   routeT-=dt||0;const off=routeTrack();if(force||routeT<=0||(ROUTE&&(off>5||ROUTE.mode!==routeMode()))){computeRoute();routeT=ROUTE?2.5:4;} // sem rota possível: tenta de novo só a cada 4 s (nunca a cada quadro)
   drawArrows();if(wpMesh)wpMesh.children[1].scale.setScalar(1+0.15*Math.sin(performance.now()*0.005));
   guideT-=dt||0;if(guideT>0&&!force)return;guideT=0.25;
@@ -5398,7 +5398,7 @@ function openContact(c){const ok=S.day!==c.last;const rl=c.rel>=60?'aliado(a)':c
   talkingTo=workers.find(w=>w.contact===c)??null;
 }
 function openTeam(){side();const tot=totalStaff();
-  modal('🏢','Suas empresas — '+tot+'/'+staffCap()+' funcionários',companies.length?companies.map(coRow).join(''):'<div class="dim">Sem empresas. Use 🔨 Construir (ou faça freelas na ⭐ Sede para juntar caixa).</div>',[{t:'↩ Fechar',fn:closeModal}]);
+  modal('🏢','Suas empresas — '+tot+'/'+staffCap()+' funcionários',companies.length?companies.map(coRow).join(''):'<div class="dim">Sem empresas. Use 🔨 Construir (ou faça freelas no notebook de casa 🏠 para juntar caixa).</div>',[{t:'↩ Fechar',fn:closeModal}]);
   bindCoRows();}
 function coRow(c){const n=NICHE[c.niche],pf=coProfit(c)*stakeOf(c),st=c.build>0?'em obras · '+c.build+' dia(s)':c.employees.length+(c.employees.length===1?' pessoa':' pessoas');
   return '<button class="corow" data-co="'+c.id+'"><i>'+icon('store')+'</i><span class="t">'+esc(c.name)+'<span>'+n.name+' · '+st+'</span></span><span class="v">'+money(coValue(c))+'<span class="'+(pf>=0?'up':'down')+'">'+(pf>=0?'+':'')+money(pf)+'/dia</span></span>'+icon('chev')+'</button>';}
@@ -5449,8 +5449,8 @@ function currentObjective(){const p=S.phase,net=netWorth();const np=PHASES.find(
   const objs=[{lab:'Empresas',cur:companies.length,max:Math.max(companies.length,p+1)},{lab:'Funcionários',cur:totalStaff(),max:staffCap()}];
   if(np)objs.push({lab:'Patrimônio → '+np.name,cur:Math.max(0,Math.min(net,np.net)),max:np.net,money:true});
   const cheapest=NICHES[0].cost;
-  const quest=!companies.length?(S.cash<cheapest?'Faça freelas na Sede e junte '+money(cheapest):'Funde sua 1ª empresa em Construir'):np?('Chegue à fase “'+np.name+'” ('+money(np.net)+')'):'Construa seu legado — você chegou ao topo';
-  const tip=['','Caminhe até a ⭐ Sede para freelas e banco. Converse com as pessoas de anel dourado na praça: elas abrem portas.','Expanda as empresas antes de contratar — funcionário só se paga com escala. Concorrentes viram alvos de M&A.','IPO liberado: capta caixa, mas você dilui e fica exposto a aquisição hostil de amigos.','Seu distrito é grande: sinergia entre setores da mesma família multiplica receita.','Você chegou ao topo. Agora é defender o trono.'][p];
+  const quest=!companies.length?(S.cash<cheapest?'Faça freelas no notebook de casa e junte '+money(cheapest):'Funde sua 1ª empresa em Construir'):np?('Chegue à fase “'+np.name+'” ('+money(np.net)+')'):'Construa seu legado — você chegou ao topo';
+  const tip=['','Faça freelas no notebook de casa 🏠; o banco fica no 📱 e no 23 Wall. Converse com as pessoas de anel dourado na praça em frente à Bolsa: elas abrem portas.','Expanda as empresas antes de contratar — funcionário só se paga com escala. Concorrentes viram alvos de M&A.','IPO liberado: capta caixa, mas você dilui e fica exposto a aquisição hostil de amigos.','Seu distrito é grande: sinergia entre setores da mesma família multiplica receita.','Você chegou ao topo. Agora é defender o trono.'][p];
   return {quest,objs,tip};}
 
 
@@ -5473,15 +5473,15 @@ function showQuest(){const b=document.getElementById('questBox');if(!b)return;co
    passos já cumpridos são pulados. O estado vai no save (S.tut), então cada servidor tem o seu guia. */
 const MENTOR='Graham Ashby',TUT_TIP=400,TUT_GOAL=NICHES[0].cost+300; // 2 freelas depois da indicação sempre bastam (energia: 3 × ⚡30)
 const inKind=()=>INT.active&&INT.active.kind;
-function tutSedeW(){if(!sede)return null;const f=bFront(sede);return [f[0],f[1],'Sua Sede'];}
+const inHomeBldg=()=>!!(INT.active&&(INT.active.kind==='home'||(INT.active.gb&&INT.active.gb===homeBldg())));
 function tutHomeW(){const h=SPECIAL.home;return h?[h.front[0],h.front[1],'Sua casa']:null;}
 function tutCoW(){const c=companies[0];if(!c||!c.b)return null;const f=bFront(c.b);return [f[0],f[1],c.name];}
 const TUT=[
   {t:'Dê uma volta',d:()=>isTouch?'Arraste o analógico (à esquerda) para andar e arraste a tela para olhar em volta.':'Ande com WASD ou as setas e arraste a tela para olhar em volta.',ok:T=>T.walk>=12},
-  {t:'Entre na sua Sede',d:()=>'O coworking da ⭐ fica aqui perto. Chegue na porta e toque no botão dourado.',w:tutSedeW,ok:T=>inKind()==='sede'||S.stats.freelas>T.f0},
-  {t:'Faça seu 1º freela',d:()=>inKind()==='sede'?'Use o computador 💻 no fundo da sala. Gasta ⚡30 de energia.':inKind()==='home'?'Use o notebook 💻 da sua casa. Gasta ⚡30 de energia.':'Freela se faz no computador da Sede (⭐) ou no notebook de casa.',w:tutSedeW,ok:T=>S.stats.freelas>T.f0,done:tutPayMentor},
+  {t:'Vá para a sua casa',d:()=>'Sua quitinete fica num prédio residencial (🏠 no mapa). Siga a seta azul e, na portaria, toque em Entrar.',w:tutHomeW,ok:T=>inHomeBldg()||S.stats.freelas>T.f0},
+  {t:'Faça seu 1º freela',d:()=>inKind()==='home'?'Use o notebook 💻 da sua casa. Gasta ⚡30 de energia.':inHomeBldg()?'Pegue o elevador até o seu andar e use o notebook 💻.':'Freela se faz no notebook 💻 de casa. Siga a seta azul até o prédio.',w:tutHomeW,ok:T=>S.stats.freelas>T.f0,done:tutPayMentor},
   {t:'Leia a mensagem',d:()=>'O mentor te escreveu. Toque no 📱 lá em cima, depois em ✉️ Mensagens.',glow:1,ok:T=>T.b.msg},
-  {t:'Junte '+money(TUT_GOAL),d:()=>'A loja de Varejo custa '+money(NICHES[0].cost)+' e sobra uma reserva para os primeiros dias. Faça mais freelas'+(inKind()==='sede'?' neste computador.':inKind()==='home'?' no notebook.':' na Sede (⭐).'),w:tutSedeW,ok:()=>S.cash>=TUT_GOAL||companies.length>0},
+  {t:'Junte '+money(TUT_GOAL),d:()=>'A loja de Varejo custa '+money(NICHES[0].cost)+' e sobra uma reserva para os primeiros dias. Faça mais freelas'+(inKind()==='home'?' no notebook.':' no notebook de casa (🏠).'),w:tutHomeW,ok:()=>S.cash>=TUT_GOAL||companies.length>0},
   {t:'Puxe conversa',d:()=>'Quem anda na calçada pode virar contato: cliente, investidor, mentor. Chegue perto de alguém e toque em Abordar.',ok:T=>T.b.talk},
   {t:'Funde sua empresa',d:()=>INT.active?'Saia do prédio. Depois: ▦ → 🔨 Construir → 🛍️ Varejo e confirme num terreno verde.':'Toque em ▦ → 🔨 Construir, escolha 🛍️ Varejo e confirme num terreno verde.',glow:2,ok:()=>companies.length>0},
   {t:'Durma em casa',d:()=>inKind()==='home'?'Toque na cama 🛏️: o dia passa e a energia volta.':'A obra fica pronta amanhã. Vá para casa (🏠), suba ao seu andar e durma.',w:tutHomeW,ok:()=>companies.some(c=>!(c.build>0))},
@@ -5519,7 +5519,7 @@ function tutPayMentor(){tx('Indicação do mentor','presente');S.cash+=TUT_TIP;r
 function tutFound(co){if(!(S.tut&&!S.tut.done&&started)||companies.length!==1||!(co.build>1))return;co.build=1;
   inbox(MENTOR,'Parabéns pela '+co.name+'! Liguei para uma construtora amiga e a obra fica pronta amanhã. Vá para casa e descanse.','🎓');}
 function tutStart(){if(started&&S.tut&&S.tut.done&&!S.mes&&(S.phase||1)<2&&companies.length)S.mes=mesNew();
-  const G=guide(),on=tutOn();document.getElementById('hud').classList.toggle('tut',on);if(!on)return;const T=G.T;T.wait=0;tutLast=null;document.getElementById('tutK').textContent=G.k;
+  const G=guide(),on=tutOn();document.getElementById('hud').classList.toggle('tut',on);if(!on)return;const T=G.T;T.wait=0;T.wp=null;tutLast=null; // ao abrir o jogo, a rota do passo atual é traçada de novodocument.getElementById('tutK').textContent=G.k;
   tutMinSet(!!T.min);
   if(!T.hi&&T===S.tut){T.hi=1;setTimeout(()=>{if(S.tut===T&&tutOn())inbox(MENTOR,'Bem-vindo(a) a Wall Street, '+S.name+'. Sou Graham Ashby: já vi muita gente começar do zero nesta rua. Vou te passar os primeiros passos por aqui. Comece andando um pouco e sinta o lugar.','🎓');},2500);}
   tutRender();}
@@ -5529,7 +5529,7 @@ function tutTick(dt){if(!tutOn()||menuOpen)return;const G=guide(),T=G.T;
   const now=performance.now();if(now<tutAcc||T.wait)return;tutAcc=now+350;
   const st=G.L[T.i];if(!st)return G.fin();
   if(st.ok(T)){if(!modalOpen())tutAdvance();return;}
-  if(st.w&&!INT.active&&T.wp!==T.i&&!WAYPOINT&&!(PCAR&&PCAR.driving)){const w=st.w();if(w){T.wp=T.i;setWaypoint(w[0],w[1],w[2]);WAYPOINT.tut=1;}}
+  if(st.w&&!INT.active&&T.wp!==T.i&&!WAYPOINT&&!(PCAR&&PCAR.driving)){const w=st.w();if(w){T.wp=T.i;setWaypoint(w[0],w[1],w[2],1);}}
   tutGlowUpdate(st);tutRender();}
 function tutAdvance(){const G=guide(),T=G.T,st=G.L[T.i];if(st.done)st.done(T);T.i++;if(WAYPOINT&&WAYPOINT.tut)clearWaypoint();tutGlow(null);sfxDing();
   const c=document.getElementById('tutCard');c.classList.add('ok');T.wait=1;tutRender(true);
@@ -5550,7 +5550,7 @@ function tutFinish(){const T=S.tut;if(!T||T.done)return;if(modalOpen())return vo
   S.mes=mesNew();setTimeout(()=>{if(guide())tutStart();},400);
   modal('🎉','Primeiros passos concluídos','<p>Você fez freelas, juntou caixa, fundou a sua primeira empresa e contratou o primeiro funcionário.</p><p>O mentor mandou <b style="color:var(--gold)">'+money(gift)+'</b> de presente de inauguração.</p><p class="small">Agora começa o <b>primeiro mês</b>: o mentor vai te levar até a fase <b>'+np.name+'</b> ('+money(np.net)+' de patrimônio), no mesmo cartão do canto.</p>',[{t:'Bora crescer',fn:closeModal}]);saveLocal();}
 function tutSkip(){const G=guide();if(!G)return;const mes=G.T===S.mes;modal('🎓',mes?'Pular o primeiro mês?':'Pular o guia?','<p>'+(mes?'As metas continuam no 🎯.':'As metas continuam no 🎯 e a ajuda fica em Menu → Como jogar.')+'</p>',[{t:mes?'Pular o primeiro mês':'Pular guia',fn:()=>{closeModal();const T=G.T;T.done=1;T.skip=1;tutGlow(null);if(WAYPOINT&&WAYPOINT.tut)clearWaypoint();document.getElementById('hud').classList.remove('tut');if(!mes&&companies.length&&!S.mes)S.mes=mesNew();if(guide())tutStart();saveLocal();toast(mes?'Primeiro mês encerrado':'Guia encerrado');}},{t:'Continuar',fn:closeModal}]);}
-function tutGo(){const G=guide(),st=G&&G.L[G.T.i],w=st&&st.w&&st.w();if(!w)return;if(INT.active)return toast('Saia do prédio primeiro');setWaypoint(w[0],w[1],w[2]);WAYPOINT.tut=1;}
+function tutGo(){const G=guide(),st=G&&G.L[G.T.i],w=st&&st.w&&st.w();if(!w)return;if(INT.active)return toast('Saia do prédio primeiro');setWaypoint(w[0],w[1],w[2],1);}
 function tutMinSet(v){const c=document.getElementById('tutCard'),b=document.getElementById('tutMin');c.classList.toggle('min',v);b.textContent=v?'+':'–';b.setAttribute('aria-label',v?'Abrir':'Recolher');}
 function tutMin(){const v=!document.getElementById('tutCard').classList.contains('min');tutMinSet(v);const G=guide();if(G)G.T.min=v;}
 function toggleTools(on){const h=document.getElementById('hud'),v=on===undefined?!h.classList.contains('tools'):on;h.classList.toggle('tools',v);document.getElementById('toolsBtn').classList.toggle('on',v);clearTimeout(toggleTools._t);if(v)toggleTools._t=setTimeout(()=>toggleTools(false),9000);}
