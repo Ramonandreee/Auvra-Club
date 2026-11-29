@@ -193,6 +193,9 @@ menu ou painel aberto.
   que mexem nos preços, trazem pedidos, publicam matérias e dão conselhos.
 - **Frota variada:** sedãs, SUVs, hatches, cupês, picapes, vans, limusines, caminhões, ônibus e táxis.
 - **Noite visível:** céu com brilho da cidade, luar mais forte e poças de luz quente sob os postes.
+- **Empresa viva:**
+  - **Clientes:** chegam pela calçada, entram pela porta da sua empresa, ficam um tempo lá dentro e saem. A quantidade segue a receita e o horário: loja cheia no almoço e no fim da tarde, fechada à noite; escritório só com visitas.
+  - **Fechamento do dia:** chega pelo 📱 com quantos clientes cada empresa atendeu, quanto vendeu, o lucro e os alertas (operação baixa, funcionário insatisfeito, sem equipe). Só o fechamento mais recente fica na caixa.
 - **Natal em Wall Street (1º de dezembro a 6 de janeiro, pela data do jogo):**
   - **Na rua:** árvore de ~17 m iluminada em frente à Bolsa, com estrela, presentes e cerca. Cordões de luz cruzam as ruas, os postes têm guirlandas e alguns dias têm neve.
   - **Som:** sinos de "Jingle Bells" (domínio público) perto da árvore.
