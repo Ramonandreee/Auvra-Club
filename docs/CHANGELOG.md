@@ -2,6 +2,12 @@
 
 Registro de versões da documentação de pré-produção. Segue versionamento semântico de documento (Major.Minor).
 
+## 2.27.1 — 2026-11-29
+- **fix(town): braços junto ao corpo ao andar.** A animação vem de um esqueleto com os braços abertos. O braço inteiro (ombro, cotovelo, mão e dedos) agora gira para perto do tronco (`MOCAP_ARM_IN`), com valores separados para parado, andando e correndo.
+  - Medidos no corpo padrão: andando, o braço abre ~10° (antes ~19°) e a mão fica ~11 cm para fora da coxa (antes ~20 cm). Correndo, o cotovelo abre ~30° (antes ~48°).
+  - Ombros largos abriam mais o braço e agora são compensados. Corpos com mais massa ou quadril largo recebem um pouco menos de fechamento, para a mão não entrar no quadril.
+- **test hooks:** `__game` expõe telas para a varredura visual (empresa, concorrente, evento, loja, obra, painel da sede e contato).
+
 ## 2.27.0 — 2026-11-29
 - **feat(town): empresa viva.**
   - **Clientes de verdade na calçada:** chegam a pé, entram pela porta da sua empresa, ficam de 5 a 15 s dentro (somem da rua) e saem por outro lado.

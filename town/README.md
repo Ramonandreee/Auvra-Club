@@ -278,7 +278,7 @@ Ajustes reúne qualidade gráfica, câmera, ciclo dia/noite, trânsito, tela che
 - **Limite por qualidade:** só as pessoas mais próximas usam o modelo realista (3 em Baixa, 6 em Média, 10 em Alta). Dá para desligar em **Ajustes → Personagens realistas**.
 - **Editor:** "Modelo realista" (Automático ou um dos 5). No automático, a pessoa segue gênero, tom de pele e cabelo grisalho.
 - **Editor (tela cheia):** no modelo realista valem a pessoa, o tom de pele, o corte e a cor do cabelo, a íris, as cores da roupa, o rosto (morphs: largura, maxilar, nariz, olhos) e o corpo (massa, ombros, quadril). As cores são aplicadas no shader (`tintMat`) e o cabelo vem de `models/hair/` (`realStyle`).
-- **Movimento:** captura de movimento real (Quaternius, CC0): andar, andar formal, trotar, correr, parado, conversando e sentado, misturados pela velocidade (`realMocap`).
+- **Movimento:** captura de movimento real (Quaternius, CC0): andar, andar formal, trotar, correr, parado, conversando e sentado, misturados pela velocidade (`realMocap`). A base de origem tem pernas e braços abertos: as pernas fecham por movimento (`MOCAP_LEG_IN`) e o braço inteiro gira para junto do tronco (`MOCAP_ARM_IN`, ~10° andando), compensando ombros largos e deixando mais espaço em corpos mais largos.
 - **Roupa:** cada pessoa tem duas versões. A **casual** (camiseta, calça e tênis) é a roupa padrão de início; a **social** (terno ou tailleur) aparece quando você veste um traje social no guarda-roupa.
 
 
