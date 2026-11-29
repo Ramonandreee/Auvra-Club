@@ -515,6 +515,7 @@
   .kpi .v{font-size:17px!important;font-weight:700!important}
   .sec{color:var(--dim)!important;font-size:12px!important;letter-spacing:.4px!important;margin:16px 0 6px!important}
   .tag,.mbtn span,.tl,.phi em{font-size:12px!important}
+  .tool{width:auto!important;min-width:58px;padding:0 10px!important}.tl{white-space:nowrap}
   .lrow{font-size:14px;border-bottom:1px solid rgba(255,255,255,.07)!important}
   .mx{margin-left:auto;width:36px;height:36px;min-height:0!important;border-radius:10px;background:var(--surface);border:1px solid var(--line);color:var(--cream);display:grid;place-content:center;cursor:pointer;flex:none}
   .mx .icon{width:16px;height:16px}
@@ -529,21 +530,21 @@
   .scrim.phscrim{background:linear-gradient(90deg,#04070b00 40%,#04070b8c 70%,#04070bc0)!important}
   .modal.phonedev{inset:auto!important;right:calc(var(--sr) + 22px)!important;top:calc(var(--st) + 8px)!important;left:auto!important;bottom:auto!important;width:252px!important;height:min(374px,calc(100 * var(--uh) - var(--st) - var(--sb) - 16px))!important;max-height:none!important;margin:0!important;padding:7px!important;transform:none!important;background:#06090d!important;border:0!important;border-radius:34px!important;box-shadow:0 14px 40px #000a,inset 0 0 0 1.5px #3a4655!important;overflow:visible!important}
   .modal.phonedev .mb{height:100%;padding:0;margin:0}
-  .pscr{height:100%;border-radius:28px;background:radial-gradient(120% 70% at 50% 0%,#1d2b3c,#0d141d 62%);padding:10px 12px 14px;position:relative;overflow:auto;scrollbar-width:none}
+  .pscr{height:100%;border-radius:28px;background:radial-gradient(120% 70% at 50% 0%,#1d2b3c,#0d141d 62%);padding:10px 12px 18px;position:relative;overflow:hidden;display:flex;flex-direction:column}
   .pisl{position:absolute;left:50%;top:9px;transform:translateX(-50%);width:66px;height:18px;border-radius:10px;background:#000}
-  .psb{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;height:18px;padding:0 4px}
+  .psb{flex:none;display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;height:18px;padding:0 4px}
   .psb svg{width:30px;height:12px}
-  .pday{font-size:12px;color:var(--dim);margin:6px 0 5px}
-  .pntf{display:flex;gap:9px;align-items:center;width:100%;min-height:0!important;background:rgba(240,243,247,.09);border:0;border-radius:14px;padding:6px 10px;color:var(--cream);text-align:left;cursor:pointer}
+  .pday{font-size:12px;color:var(--dim);margin:6px 0 5px;flex:none}
+  .pntf{flex:none;display:flex;gap:9px;align-items:center;width:100%;min-height:0!important;background:rgba(240,243,247,.09);border:0;border-radius:14px;padding:6px 10px;color:var(--cream);text-align:left;cursor:pointer}
   .pav{flex:none;width:30px;height:30px;border-radius:50%;background:#2c3a4b;display:grid;place-content:center;font-size:12px;font-weight:700;color:var(--gold)}
   .pntf>span:last-child{font-size:12px;line-height:1.3;min-width:0}
   .pntf b{display:block}.pntf i{font-style:normal;color:var(--dim);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 2px;margin-top:7px}
-  .modal.phonedev .phapp{min-height:0!important;gap:3px!important;padding:3px 0!important;font-size:12px!important;font-weight:500!important;white-space:nowrap}
-  .modal.phonedev .phi{width:38px!important;height:38px!important;border-radius:12px!important;background:#1f2c3b!important;border:0!important;box-shadow:inset 0 0 0 1px #34445a!important;color:var(--gold)}
+  .pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:2px;margin-top:6px;flex:1;min-height:0;container-type:size}
+  .modal.phonedev .phapp{min-height:0!important;height:100%;justify-content:center;gap:2px!important;padding:0!important;font-size:12px!important;font-weight:500!important;white-space:nowrap}
+  .modal.phonedev .phi{width:38px!important;height:38px!important;width:min(38px,calc(25cqh - 20px))!important;height:min(38px,calc(25cqh - 20px))!important;flex:none;border-radius:12px!important;background:#1f2c3b!important;border:0!important;box-shadow:inset 0 0 0 1px #34445a!important;color:var(--gold)}
   .modal.phonedev .phi .icon{width:21px;height:21px}
   .modal.phonedev .phi em{top:-4px!important;right:-6px!important}
-  .phome{position:sticky;bottom:-10px;margin:8px auto 0;width:84px;height:4px;border-radius:2px;background:#f0f3f7aa}
+  .phome{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);width:84px;height:4px;border-radius:2px;background:#f0f3f7aa}
   /* Patrimônio */
   .bigv{font-size:40px;font-weight:800;color:var(--gold);letter-spacing:-.02em;line-height:1}
   .bigs{font-size:13px;color:var(--dim);margin-top:5px}
@@ -3013,7 +3014,7 @@ function rebuildPools(){const q=QUAL[SETTINGS.quality];
 function updateCrowd(dt){for(const c of CROWD){if(c.look>0&&!c.stop){c.look-=dt;c.mesh.rotation.y=turnToward(c.mesh.rotation.y,Math.atan2(M(hero.x)-c.mesh.position.x,M(hero.y)-c.mesh.position.z),dt);animPerson(c.mesh,0,dt);continue;}if(c.stop){if(!modalOpen())c.stop=false;else{c.mesh.rotation.y=turnToward(c.mesh.rotation.y,Math.atan2(M(hero.x)-c.mesh.position.x,M(hero.y)-c.mesh.position.z),dt);animPerson(c.mesh,0,dt,true);continue;}}crowdMove(c,dt);}}
 let poolT=0;
 function updateNPCs(dt){poolT-=dt;const tx=hero?hero.x:WORLD.cxA*TILE,ty=hero?hero.y:WORLD.cyA*TILE;
-  if(poolT<=0){poolT=0.35;const want=workers.map(w=>({w,d:Math.hypot(w.x-tx,w.y-ty)-(w.contact?4000:0)})).sort((a,b)=>a.d-b.d).slice(0,NPC_POOL.length).map(o=>o.w);const ws=new Set(want);
+  if(poolT<=0){poolT=0.35;const want=workers.filter(w=>!w.hidden).map(w=>({w,d:Math.hypot(w.x-tx,w.y-ty)-(w.contact?4000:0)})).sort((a,b)=>a.d-b.d).slice(0,NPC_POOL.length).map(o=>o.w);const ws=new Set(want);
     for(const p of NPC_POOL)if(p.w&&!ws.has(p.w)){p.w=null;}const used=new Set(NPC_POOL.filter(p=>p.w).map(p=>p.w));
     for(const w of want){if(used.has(w))continue;const p=NPC_POOL.find(pp=>!pp.w);if(!p)break;p.w=w;setPersonLook(p.mesh,workerLook(w));}
     for(const p of NPC_POOL){p.mesh.visible=!!p.w;if(p.ring)p.ring.visible=!!(p.w&&p.w.contact);if(p.icon){p.icon.visible=!!(p.w&&p.w.contact);if(p.icon.visible)p.icon.material.map=emojiTex(p.w.contact.ico);}
@@ -3239,10 +3240,45 @@ function updateHero(dt){if(SLEEPFX)return;if(hero&&hero.ride)return;if(RUN&&!(jo
   animPerson(heroMesh,dt>0?travelled/dt:0,dt,!!talkingTo);
   heroRing.position.set(heroMesh.position.x,0.06,heroMesh.position.z);heroRing.visible=started&&!menuOpen&&!INT.active;}
 function updateWorkers(dt){for(const w of workers){if(w===talkingTo)continue;const dx=w.tx-w.x,dy=w.ty-w.y,d=Math.hypot(dx,dy);
-  if(d<3){w.moving=false;if(w.pause>0){w.pause-=dt;}else if(Math.random()<0.03){pickTarget(w);w.pause=0.4+Math.random()*2.6;}}
+  if(w.hidden)continue;
+  if(d<3){w.moving=false;if(w.cust)continue;if(w.pause>0){w.pause-=dt;}else if(Math.random()<0.03){pickTarget(w);w.pause=0.4+Math.random()*2.6;}}
   else{const nx=w.x+dx/d*w.spd*dt,ny=w.y+dy/d*w.spd*dt,mx=M(nx),mz=M(ny);
-    if(solidAt(mx,mz)||(hero&&!INT.active&&Math.hypot(M(hero.x)-mx,M(hero.y)-mz)<0.75)){w.moving=false;w.block=(w.block||0)+dt;if(w.block>1.2){w.block=0;pickTarget(w);}}
+    if(solidAt(mx,mz)||(hero&&!INT.active&&Math.hypot(M(hero.x)-mx,M(hero.y)-mz)<0.75)){w.moving=false;w.block=(w.block||0)+dt;if(w.block>1.2){w.block=0;if(w.cust)w.stuck=1;else pickTarget(w);}}
     else{w.block=0;w.moving=true;w.x=nx;w.y=ny;}}}}
+
+/* ============================ EMPRESA VIVA ============================
+   Clientes chegam pela calçada, entram pela porta da sua empresa, ficam um tempo lá dentro e saem, no ritmo da receita
+   e do horário (loja cheia no almoço e no fim da tarde; escritório só com visitas). Só perto do jogador, sem save.
+   No fim do dia, o fechamento de cada empresa chega pelo 📱 (só o mais recente fica na caixa). */
+const CUST_HOURS={retail:[8,21],media:[9,20]};
+function custTarget(co){if(co.build>0||!co.b)return 0;const h=nowHour(),hr=CUST_HOURS[co.niche]||[9,18];if(h<hr[0]||h>=hr[1])return 0;
+  const shop=NICHE[co.niche].spr==='cafe',rev=Math.max(0,coRevenue(co)),peak=busy(shop?'store':'office');
+  return Math.max(shop?1:0,Math.min(shop?7:3,Math.round((shop?rev/28:rev/90)*peak)));}
+function custSpot(fx,fy,face,lo,hi){for(let k=0;k<8;k++){const along=(Math.random()<.5?-1:1)*(lo+Math.random()*(hi-lo))*TILE,out=(0.35+Math.random()*0.6)*TILE;
+    const x=face==='e'?fx+out:face==='w'?fx-out:fx+along,y=face==='s'?fy+out:face==='n'?fy-out:fy+along;
+    if(walkable(x,y)&&!solidAt(M(x),M(y)))return [x,y];}return null;}
+function spawnCustomer(co){const [fx,fy]=bFront(co.b),f=co.b.face||'s',a=custSpot(fx,fy,f,4,8),b=custSpot(fx,fy,f,5,9);if(!a||!b)return;
+  workers.push({x:a[0],y:a[1],tx:fx,ty:fy,spd:PX(1.1+Math.random()*0.45),home:{cx:fx,cy:fy,face:f},co:null,cust:co,phase:'in',leave:b,life:0,ph:Math.random()*6,moving:false,face:1,pause:0,seed:(Math.random()*1e9)|0,heading:0});}
+let custT=0;
+function updateCustomers(dt){if(!started||!hero)return;
+  for(let i=workers.length-1;i>=0;i--){const w=workers[i];if(!w.cust)continue;w.life+=dt;
+    if(!companies.includes(w.cust)||w.life>150){workers.splice(i,1);continue;}
+    if(w.hidden){w.inside-=dt;if(w.inside<=0){w.hidden=false;w.phase='out';w.stuck=0;w.tx=w.leave[0];w.ty=w.leave[1];}continue;}
+    const d=Math.hypot(w.tx-w.x,w.ty-w.y);
+    if(w.phase==='in'&&(d<TILE*0.4||w.stuck)){w.hidden=true;w.moving=false;w.x=w.tx;w.y=w.ty;w.inside=5+Math.random()*10;w.cust.visits=(w.cust.visits||0)+1;}
+    else if(w.phase==='out'&&(d<TILE*0.5||w.stuck))workers.splice(i,1);}
+  custT-=dt;if(custT>0||INT.active)return;custT=1.1;
+  for(const co of companies){if(!co.b||co.build>0)continue;const [fx,fy]=bFront(co.b);if(Math.hypot(fx-hero.x,fy-hero.y)>TILE*32)continue;
+    if(workers.filter(w=>w.cust===co).length<custTarget(co)&&Math.random()<0.55)spawnCustomer(co);}}
+const TICKET={retail:24,media:60,saas:420,logi:300,fintech:380,ai:900,health:160,energy:1200};
+function dailyReport(){if(!started||!companies.length)return;const lines=[];
+  for(const co of companies){if(co.build>0){lines.push(co.name+': obra em andamento, pronta em '+co.build+' dia(s).');continue;}
+    const st=stakeOf(co),rev=Math.round(coRevenue(co)*st),prof=Math.round(coProfit(co)*st),n=Math.max(1,Math.round(rev/(TICKET[co.niche]||100))),shop=NICHE[co.niche].spr==='cafe';
+    const sad=co.employees.filter(e=>(e.happy||60)<35),al=[];
+    if(co.ops<50)al.push('operação em '+Math.round(co.ops)+'%: vale otimizar');if(sad.length)al.push(sad[0].name.split(' ')[0]+(sad.length>1?' e mais '+(sad.length-1):'')+' insatisfeito(a)');
+    if(!co.employees.length)al.push('sem equipe');
+    lines.push(co.name+': '+(shop?'atendeu ~'+n+' clientes':'faturou com ~'+n+' cliente(s)')+', vendeu '+money(rev)+', lucro '+(prof>=0?'+':'')+money(prof)+'.'+(al.length?' ⚠ '+al.join('; ')+'.':''));}
+  S.inbox=S.inbox.filter(m=>m.kind!=='rep');inbox('Fechamento do dia',lines.join(' · '),'📊');if(S.inbox[0])S.inbox[0].kind='rep';}
 let interactTarget=null;
 function landmarkFront(L){const cx=(L.gx+L.w/2)*TILE,cy=(L.gy+L.h/2)*TILE;const f=L.face;
   if(f==='s')return [cx,(L.gy+L.h+0.8)*TILE];if(f==='n')return [cx,(L.gy-0.8)*TILE];if(f==='e')return [(L.gx+L.w+0.8)*TILE,cy];return [(L.gx-0.8)*TILE,cy];}
@@ -4987,7 +5023,7 @@ async function logout(){try{saveLocal();await MP.saveCloud();await MP.sb.auth.si
 /* ============================ LAÇO ============================ */
 const DAY_SEC=900; /* 1 dia de jogo (07:00–23:00) = 15 min reais; 1 hora ≈ 56 s */let lastShadow=0,last=performance.now(),dayAcc=0,menuOpen=true,lastPhase=0;const HIST=[];
 function modalOpen(){return !!document.getElementById('scrim');}
-function afterDay3d(){careerDaily();if(started&&lookScore()>=72){repUp('public',lookScore()>=90?.5:.25);}stocksDaily();contactsLife();if(SLEPT)S.energy+=homeEnergy();else if(started)toast('😴 Você virou a noite fora de casa — energia baixa. Durma em casa para recuperar tudo.');SLEPT=false;xmasDaily();HIST.push({d:S.day,n:Math.round(netWorth()),c:Math.round(S.cash)});if(HIST.length>400)HIST.splice(0,HIST.length-400);
+function afterDay3d(){careerDaily();if(started&&lookScore()>=72){repUp('public',lookScore()>=90?.5:.25);}stocksDaily();contactsLife();if(SLEPT)S.energy+=homeEnergy();else if(started)toast('😴 Você virou a noite fora de casa — energia baixa. Durma em casa para recuperar tudo.');SLEPT=false;xmasDaily();dailyReport();HIST.push({d:S.day,n:Math.round(netWorth()),c:Math.round(S.cash)});if(HIST.length>400)HIST.splice(0,HIST.length-400);
   if(S.phase!==lastPhase){lastPhase=S.phase;paintGround();paintMiniBase();if(placing){paintOverlay();}}}
 function frame(now){const dt=Math.min((now-last)/1000,0.05);last=now;
   try{
@@ -4997,7 +5033,7 @@ function frame(now){const dt=Math.min((now-last)/1000,0.05);last=now;
     if(started){const dtx=document.getElementById('dayTxt'),tt=dateOf(S.day)+' · '+fmtHour(nowHour())+(timeScale()<1?' ⏱':'');if(dtx&&dtx.dataset.t!==tt){dtx.dataset.t=tt;dtx.textContent=tt;}}
     tod=SETTINGS.cycle?nowHour()/24:0.45;
     const dp=document.getElementById('dayProg');if(dp)dp.style.width=(dayAcc/DAY_SEC*100)+'%';
-    if(INT.active){updateSleep(dt);updateHero(dt);updateInterior(dt);updateTicker(dt);}else{updateDelivery();updateFame(dt);updateWorkers(dt);updateDriving(dt);updateTaxi(dt);updateHero(dt);updateTraffic(dt);updateCrowd(dt);updateNPCs(dt);updateSteam(dt);syncBuildings();updateGhost();}updateCamera(dt);updateLighting();updateInteract();updateGuide(dt);tutTick(dt);updateXmas(dt);
+    if(INT.active){updateSleep(dt);updateHero(dt);updateInterior(dt);updateTicker(dt);}else{updateDelivery();updateFame(dt);updateWorkers(dt);updateDriving(dt);updateTaxi(dt);updateHero(dt);updateTraffic(dt);updateCrowd(dt);updateNPCs(dt);updateSteam(dt);syncBuildings();updateGhost();}updateCamera(dt);updateLighting();updateInteract();updateGuide(dt);tutTick(dt);updateXmas(dt);updateCustomers(dt);
     if(started){updateRemotes(dt);if(MP.on)MP.posTick(dt);updateRide(dt);updateCabin(dt);}
     if(started&&now-(frame.saved||0)>30000){frame.saved=now;saveLocal();frame.n=(frame.n||0)+1;if(frame.n%2===0)MP.saveCloud();}
     if(SETTINGS.quality==='media'&&CAM.mode!=='menu'&&now-lastShadow>=125){sun.shadow.needsUpdate=true;lastShadow=now;}
@@ -6142,7 +6178,7 @@ async function boot(){
   if(!MP.on)await showAuth('login',MP.sb?'':'Sem conexão com o servidor. Confira a internet e tente de novo.');
   await enterAccount();
   window.__townReady=true;
-  window.__game={get rinfo(){return renderer&&renderer.info.render;},get snd(){return SND;},get heroMeshRef(){return heroMesh;},get preview(){return preview;},setPrevAngle(v){previewAngle=v;},get programs(){return renderer&&renderer.info.programs;},AVATAR,rebuildHero,get ROUTE(){return ROUTE;},solidAt,bodyFree,setWaypoint,clearWaypoint,openBigMap,closeBigMap,goTo,get S(){return S;},get hero(){return hero;},get companies(){return companies;},get buildings(){return buildings;},canBuild,foundCompany,tryPlace,startPlacing,BUILD,get placing(){return placing;},renderer:()=>renderer,camera:()=>camera,CAM,openMenu,closeMenu,TILE,TS,M,PX,WORLD:()=>WORLD,STATS:()=>renderer.info.render,setDayAcc:v=>{dayAcc=v;},scheduleShiftX:()=>scheduleShift(),contactsX:()=>contacts,addAgenda,CARSX:()=>CARS,heroFree,WP:()=>WAYPOINT,actHire,genPerson,enterInterior,exitInterior,get SPECIAL(){return SPECIAL;},get PCAR(){return PCAR;},get INT(){return INT;},CROWD,setTod:v=>{tod=v;},sede:()=>sede,bFront,doInteract,get interact(){return interactTarget;},trafficStep:updateTraffic,crowdStep:updateCrowd,openBank,RESID,enterHome,mySpace,get REMOTES(){return REMOTES;},get joy(){return joy;},GB,gbEnter,openElevator,get HEROY(){return HEROY;},laneRoute,LANES,INTERS,GROUPS,lightState,get lightT(){return lightT;},get tut(){return S.tut;},freelaX:()=>{const p=actFreelance();refreshHUD();return p;},openOS,talkToPedestrian,sleepHome,workers:()=>workers,findFreeSpot,openPhone,get XMAS(){return XMAS;},xmasOn,xmasSnow,get mes(){return S.mes;},get contacts(){return contacts;},openContact,actImproveOps:co=>actImproveOps(co),actExpand:co=>actExpand(co),expandCost};}
+  window.__game={get rinfo(){return renderer&&renderer.info.render;},get snd(){return SND;},get heroMeshRef(){return heroMesh;},get preview(){return preview;},setPrevAngle(v){previewAngle=v;},get programs(){return renderer&&renderer.info.programs;},AVATAR,rebuildHero,get ROUTE(){return ROUTE;},solidAt,bodyFree,setWaypoint,clearWaypoint,openBigMap,closeBigMap,goTo,get S(){return S;},get hero(){return hero;},get companies(){return companies;},get buildings(){return buildings;},canBuild,foundCompany,tryPlace,startPlacing,BUILD,get placing(){return placing;},renderer:()=>renderer,camera:()=>camera,CAM,openMenu,closeMenu,TILE,TS,M,PX,WORLD:()=>WORLD,STATS:()=>renderer.info.render,setDayAcc:v=>{dayAcc=v;},scheduleShiftX:()=>scheduleShift(),contactsX:()=>contacts,addAgenda,CARSX:()=>CARS,heroFree,WP:()=>WAYPOINT,actHire,genPerson,enterInterior,exitInterior,get SPECIAL(){return SPECIAL;},get PCAR(){return PCAR;},get INT(){return INT;},CROWD,setTod:v=>{tod=v;},sede:()=>sede,bFront,doInteract,get interact(){return interactTarget;},trafficStep:updateTraffic,crowdStep:updateCrowd,openBank,RESID,enterHome,mySpace,get REMOTES(){return REMOTES;},get joy(){return joy;},GB,gbEnter,openElevator,get HEROY(){return HEROY;},laneRoute,LANES,INTERS,GROUPS,lightState,get lightT(){return lightT;},get tut(){return S.tut;},freelaX:()=>{const p=actFreelance();refreshHUD();return p;},openOS,talkToPedestrian,sleepHome,workers:()=>workers,findFreeSpot,openPhone,get XMAS(){return XMAS;},xmasOn,xmasSnow,get mes(){return S.mes;},custTarget,dailyReport,spawnCustomer,get contacts(){return contacts;},openContact,actImproveOps:co=>actImproveOps(co),actExpand:co=>actExpand(co),expandCost};}
 boot().catch(e=>{console.error(e);window.__fail('Erro ao iniciar: '+(e&&e.message||e));});
 </script>
 </body>

@@ -2,6 +2,18 @@
 
 Registro de versões da documentação de pré-produção. Segue versionamento semântico de documento (Major.Minor).
 
+## 2.27.0 — 2026-11-29
+- **feat(town): empresa viva.**
+  - **Clientes de verdade na calçada:** chegam a pé, entram pela porta da sua empresa, ficam de 5 a 15 s dentro (somem da rua) e saem por outro lado.
+    - Quantos aparecem ao mesmo tempo depende da receita e do horário: lojas até 7, das 8h às 21h, mais cheias no almoço e no fim da tarde; escritórios até 3 visitas, das 9h às 18h.
+    - Só aparecem a até ~130 m do jogador e não vão para o save.
+  - **Fechamento do dia no 📱:** cada empresa informa clientes atendidos (estimados pelo tíquete médio do setor), vendas e lucro, mais os alertas de operação abaixo de 50%, funcionário insatisfeito e empresa sem equipe. Só o fechamento mais recente fica na caixa, para não lotar as mensagens.
+- **fix(town): barra ▦ com nomes sobrepostos.** Com o texto mínimo de 12 px, "Construir" e "Empresas" passavam da largura fixa de 58 px do botão. Agora o botão cresce com o nome.
+- **fix(town): celular do jogo em telas mais baixas.** No iPhone com o jogo girado, a grade de apps não cabia e rolava por dentro, e a barrinha branca ficava no meio dos ícones.
+  - A grade agora divide a altura disponível em 4 linhas e os ícones encolhem se for preciso.
+  - A barrinha fica fixa embaixo, e nada rola.
+  - Conferido na horizontal (844×390), em pé girado (390×844) e numa tela baixa (740×340).
+
 ## 2.26.0 — 2026-11-29
 - **feat(town): primeiro mês guiado.** Depois dos primeiros passos, o mesmo cartão 🎓 continua com 7 metas até a fase 2. Elas seguem o caminho que o simulador mostra que funciona e se cumprem sozinhas; as já cumpridas são puladas.
   1. Conhecer o gerente do banco na praça, com rota até ele.
