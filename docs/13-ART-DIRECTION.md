@@ -118,6 +118,19 @@ Nuvens volumétricas, nascer/pôr do sol, lua, estrelas, mudança de luz ao long
 ### 4.10 Efeitos (sem exagero)
 Bloom discreto, motion blur configurável, DOF, SSR, partículas (dust/smoke/rain), heat haze, lens dirt e lens flare discretos.
 
+## 4.1 Referências de personagem (v1, nov/2026)
+Folhas geradas no ChatGPT pelo dono do projeto. São o **alvo visual** dos personagens do jogo web: o artista ou o Claude ajusta o modelo do MakeHuman para se aproximar delas. Não são assets do jogo. Ficam em [`art/personagens/`](art/personagens/):
+
+| Arquivo | O que define |
+|---|---|
+| `01-executivo-folha.jpg` | Executivo de referência: terno grafite slim, camisa branca, gravata marinho; proporções; linha do cabelo |
+| `02-executiva-folha.jpg` | Executiva: tailleur grafite, blusa off-white, saia lápis, coque baixo |
+| `03-diversidade.jpg` | 6 pessoas: tons de pele, idades e cabelos variados com a mesma roupa social |
+| `04-roupas-por-fase.jpg` | Guarda-roupa por fase: casual → social → terno → alfaiataria → luxo (masculino e feminino) |
+| `05-acessorios.jpg` | Acessórios isolados (base para modelos 3D dos acessórios) |
+
+**Fluxo ChatGPT + Claude:** o ChatGPT gera imagens, texturas e conceitos (sem marcas reais, fundo neutro). O Claude integra no jogo (código, 3D, iluminação, tingimento) e valida no celular. As texturas de tecido do jogo (`town/models/tex/`) saíram desse fluxo.
+
 ## 5. Mundo como UI (diegese) & Multiplayer-ready
 - HUD minimalista; informação contextual; menus inteligentes; transições cinematográficas (alinha com [doc 09](09-UX-UI.md)).
 - Design **preparado para multiplayer**: nomes de jogadores, indicadores, listas eficientes, chat, convites, guildas, empresas, mercado — componentizados e escaláveis desde já ([doc 10](10-TECHNICAL-ARCHITECTURE.md) §6).

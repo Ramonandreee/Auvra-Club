@@ -1260,7 +1260,7 @@ function stripeTex(col){const {c,g}=makeCanvas(64,8);for(let i=0;i<8;i++){g.fill
 
 const PAL={skin:[0xf1cdb0,0xe2b893,0xcf9e74,0xb07a50,0x8d5c3a,0x5f3c25],hair:[0x15100c,0x2e2014,0x4d3520,0x7a5530,0xb08a50,0x9a9690,0x6a2a1a],
   shirt:[0xe9edf2,0x8fa8c8,0x23262c,0xf2e6d8,0xd9c8d6,0x6a2a34],
-  top:[0x1e2533,0x2b2f38,0x101215,0x3b4a62,0x5a2a2a,0x2f4a3a,0x6b5a48,0xd8d2c4,0x7a8a9a,0x8a3a5a],pants:[0x1a1d22,0x2a2d33,0x3a3226,0x1f2a3a,0x5a5248,0xc8c0b0,0x2c3a52,0x46597a],
+  top:[0x1e2533,0x2b2f38,0x101215,0x3b4a62,0x5a2a2a,0x2f4a3a,0x6b5a48,0xd8d2c4,0x7a8a9a,0x8a3a5a,0x55585f,0x9a6a3e,0x4a3426],pants:[0x1a1d22,0x2a2d33,0x3a3226,0x1f2a3a,0x5a5248,0xc8c0b0,0x2c3a52,0x46597a,0x4d5057,0xb8a48a],
   };
 function paint(g,hex){const c=new THREE.Color(hex);const n=g.attributes.position.count;const a=new Float32Array(n*3);for(let i=0;i<n;i++){a[i*3]=c.r;a[i*3+1]=c.g;a[i*3+2]=c.b;}g.setAttribute('color',new THREE.BufferAttribute(a,3));return g;}
 function shade(hex,k){const c=new THREE.Color(hex);c.multiplyScalar(k);return c.getHex();}
@@ -2298,7 +2298,8 @@ function realBudget(){return SETTINGS.realistic===false?0:SETTINGS.quality==='ba
 function realLoad(key){mocapLoad();if(REAL.assets[key]||REAL.loading[key]||REAL.failed[key])return;REAL.loading[key]=1;REAL.loader=REAL.loader||new GLTFLoader();
   REAL.loader.load('models/'+key+'.glb',gl=>{const sc=gl.scene;sc.updateMatrixWorld(true);
     sc.traverse(o=>{if(!o.isMesh)return;const m=o.material,cut=/hair|brow|lash|short0|long0|bob|ponytail|braid/i.test(m.name);
-      m.transparent=false;m.alphaTest=cut?.38:0;m.depthWrite=true;m.side=cut?THREE.DoubleSide:THREE.FrontSide;m.envMapIntensity=.45;
+      m.transparent=false;m.alphaTest=cut?(QUAL[SETTINGS.quality].aa?.16:.38):0;m.alphaToCoverage=cut&&!!QUAL[SETTINGS.quality].aa;m.depthWrite=true;m.side=cut?THREE.DoubleSide:THREE.FrontSide;m.envMapIntensity=.45;
+      {const fk=fabOn()&&!cut?fabKind(m.name||''):null;if(fk&&!m.normalMap){m.normalMap=fabTex(fk,true);m.normalScale.set(fk==='couro'?.55:.45,fk==='couro'?.55:.45);m.needsUpdate=true;}}
       if(/pants|wool|trouser/i.test(m.name)){m.polygonOffset=true;m.polygonOffsetFactor=-2;m.polygonOffsetUnits=-4;}
       if(/\.body$/.test(m.name))m.roughness=.6;else if(!cut&&!/low-poly/.test(m.name))m.roughness=Math.max(m.roughness??.8,.74);m.metalness=0;o.castShadow=false;o.frustumCulled=false;});
     // dados de repouso (iguais em todos os clones)
@@ -2332,10 +2333,15 @@ function texLum(tex,maxL){if(!tex||!tex.image)return .5;maxL=maxL??2;let C=TINT_
 function texAvg(tex){if(!tex||!tex.image)return new THREE.Color(.5,.4,.35);if(AVG_KEYS.has(tex))return AVG_KEYS.get(tex);const c=new THREE.Color(.5,.4,.35);try{const {g}=makeCanvas(32,32);g.drawImage(tex.image,0,0,32,32);const px=g.getImageData(0,0,32,32).data;let r=0,gg=0,b=0,n=0;
   const lin=v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4);};for(let i=0;i<px.length;i+=4){if(px[i+3]<128)continue;r+=lin(px[i]);gg+=lin(px[i+1]);b+=lin(px[i+2]);n++;}if(n)c.setRGB(r/n,gg/n,b/n);}catch(e){}AVG_KEYS.set(tex,c);return c;}
 // recolor no shader: a luminância da textura vira a cor escolhida (preserva partes claras como camisa/branco do olho)
-function tintMat(m,col,keep0,keep1,target,fixedGain){const t=m.clone();const lum=texLum(m.map,keep0<1?keep0:2);const U={uTint:{value:new THREE.Color(col)},uGain:{value:fixedGain||Math.min(16,(target||.85)/Math.max(.03,lum))},uK:{value:new THREE.Vector2(keep0,keep1)}};t.userData.tint={col:U.uTint.value,U};
+const FAB={},FAB_REP={la:7,malha:9,couro:5};
+function fabTex(k,normal,rep){const id=k+(normal?'_n':'')+'@'+(rep||FAB_REP[k]);if(FAB[id])return FAB[id];const t=new THREE.TextureLoader().load('models/tex/'+k+(normal?'_n':'')+'.jpg');
+  t.wrapS=t.wrapT=THREE.RepeatWrapping;const r=rep||FAB_REP[k];t.repeat.set(r,r);t.colorSpace=THREE.NoColorSpace;t.anisotropy=4;return FAB[id]=t;}
+const fabOn=()=>SETTINGS.quality!=='baixa';
+function fabKind(nm){return /suit|pants|wool|trouser|skirt/i.test(nm)?'la':/shirt|t-shirt|tshirt|tucked|crude|sweater|blouse/i.test(nm)?'malha':/shoe|stiletto|boot|heel/i.test(nm)?'couro':null;}
+function tintMat(m,col,keep0,keep1,target,fixedGain){const t=m.clone();const lum=texLum(m.map,keep0<1?keep0:2);const fk=fabOn()?fabKind(m.name||''):null;const U={uTint:{value:new THREE.Color(col)},uGain:{value:fixedGain||Math.min(16,(target||.85)/Math.max(.03,lum))},uK:{value:new THREE.Vector2(keep0,keep1)},uDet:{value:fk?fabTex(fk):null},uDetR:{value:fk?FAB_REP[fk]:1},uDetS:{value:fk?(fk==='couro'?.35:.55):0}};t.userData.tint={col:U.uTint.value,U};
   t.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);
-    sh.fragmentShader='uniform vec3 uTint;uniform float uGain;uniform vec2 uK;\n'+sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n{float l=dot(diffuseColor.rgb,vec3(.299,.587,.114));float keep=smoothstep(uK.x,uK.y,l);diffuseColor.rgb=mix(clamp(vec3(l*uGain)*uTint,0.,1.),diffuseColor.rgb,keep);}');};
-  t.customProgramCacheKey=()=>'tint';return t;}
+    sh.fragmentShader='uniform vec3 uTint;uniform float uGain;uniform vec2 uK;'+(fk?'uniform sampler2D uDet;uniform float uDetR;uniform float uDetS;':'')+'\n'+sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n{float l=dot(diffuseColor.rgb,vec3(.299,.587,.114));float keep=smoothstep(uK.x,uK.y,l);diffuseColor.rgb=mix(clamp(vec3(l*uGain)*uTint,0.,1.),diffuseColor.rgb,keep);'+(fk?'diffuseColor.rgb*=mix(1.,texture2D(uDet,vMapUv*uDetR).r*2.,uDetS*(1.-keep));':'')+'}');};
+  t.customProgramCacheKey=()=>'tint'+(fk||'');return t;}
 // couro cabeludo na cor do cabelo: o cabelo do MakeHuman é feito de "cartões" com transparência; sem isso a pele aparece entre os fios
 function scalpMat(m,info,col,amt){const t=m.clone();const U={uScC:{value:new THREE.Color(col)},uScA:{value:amt},uScT:{value:info.top},uScZ:{value:info.cz}};t.userData.scalp=U;
   t.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);
@@ -2345,13 +2351,13 @@ function scalpMat(m,info,col,amt){const t=m.clone();const U={uScC:{value:new THR
 // cortes: malhas CC0 do MakeHuman (models/hair). "coque" = cabelo puxado (short02) + coque modelado na nuca.
 const EYE_TEX={};function eyeTex(k,cb){if(EYE_TEX[k]){if(EYE_TEX[k].image)cb(EYE_TEX[k]);else EYE_TEX[k].cbs.push(cb);return;}const t=new THREE.TextureLoader().load('models/eyes/'+k+'.jpg',()=>{for(const f of t.cbs)f(t);t.cbs=[];});t.cbs=[cb];t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;EYE_TEX[k]=t;}
 const REAL_HAIR={curto:'short02',raspado:'short04',degradê:'short04',médio:{m:'short03',f:'bob02'},repartido:'short01',ondulado:'toigo_curled_under_bob',cacheado:'afro01',
-  longo:'long01',coque:'short02',preso:'ponytail01',franja:'toigo_blunt_bob_with_bangs',careca:null};
+  longo:'long01',coque:{m:'short02',f:'ponytail01'},preso:'ponytail01',franja:'toigo_blunt_bob_with_bangs',careca:null};
 const SCALP_AMT={careca:0,raspado:.9,degradê:.95};
-const HAIR_TRIM={médio:1}; // corta a franja que caía sobre os olhos
+const HAIR_TRIM={médio:1,coque:'tail'}; // corta a franja que caía sobre os olhos
 const HAIRA={assets:{},loading:{},failed:{}};
 function hairLoad(name,cb){if(HAIRA.assets[name])return cb(HAIRA.assets[name]);if(HAIRA.failed[name])return;(HAIRA.loading[name]=HAIRA.loading[name]||[]).push(cb);if(HAIRA.loading[name].length>1)return;
   REAL.loader=REAL.loader||new GLTFLoader();REAL.loader.load('models/hair/'+name+'.glb',gl=>{let mesh=null;gl.scene.traverse(o=>{if(o.isSkinnedMesh&&!mesh)mesh=o;});
-    if(mesh){const m=mesh.material;m.transparent=false;m.alphaTest=.3;m.side=THREE.DoubleSide;m.depthWrite=true;m.roughness=.62;m.metalness=0;}HAIRA.assets[name]=mesh;const L=HAIRA.loading[name];HAIRA.loading[name]=null;for(const f of L)f(mesh);},
+    if(mesh){const m=mesh.material;m.transparent=false;m.alphaTest=QUAL[SETTINGS.quality].aa?.14:.3;m.alphaToCoverage=!!QUAL[SETTINGS.quality].aa;m.side=THREE.DoubleSide;m.depthWrite=true;m.roughness=.62;m.metalness=0;}HAIRA.assets[name]=mesh;const L=HAIRA.loading[name];HAIRA.loading[name]=null;for(const f of L)f(mesh);},
     undefined,()=>{HAIRA.failed[name]=1;});}
 // dados da cabeça (espaço do modelo): topo, centro, frente — para couro cabeludo e acessórios
 function realHeadInfo(a){if(a.head)return a.head;let body=null;a.scene.traverse(o=>{if(o.isMesh&&/\.body$/.test(o.material.name||''))body=o;});const hy=a.headY,P_=body?body.geometry.attributes.position:null;
@@ -2365,11 +2371,12 @@ function realBoneAttach(r,boneName,obj){const i=r.a.rest.findIndex(x=>x.name===b
   const inv=rs.world.clone().invert();obj.position.sub(rs.wpos).applyQuaternion(inv);obj.quaternion.premultiply(inv);bone.add(obj);r.accs.push(obj);}
 function realSurfZ(a,x,y,tol){let z=-1e9;a.scene.traverse(o=>{if(!o.isMesh||/hair|short0|long0|bob|ponytail|braid|afro|eyebrow|eyelash|low-poly/i.test(o.material.name||''))return;const P_=o.geometry.attributes.position;
   for(let i=0;i<P_.count;i++){if(Math.abs(P_.getY(i)-y)<tol&&Math.abs(P_.getX(i)-x)<tol)z=Math.max(z,P_.getZ(i));}});return z>-1e8?z:null;}
-const ACC_M={};function accMat(k,col,rough,metal){return ACC_M[k]||(ACC_M[k]=new THREE.MeshStandardMaterial({color:col,roughness:rough??.6,metalness:metal??0,envMapIntensity:.6}));}
+const ACC_M={};function accMat(k,col,rough,metal){if(ACC_M[k])return ACC_M[k];const m=new THREE.MeshStandardMaterial({color:col,roughness:rough??.6,metalness:metal??0,envMapIntensity:.6});
+  if(fabOn()&&/^(bag|pasta|exot|scarf)$/.test(k)){const kk=k==='scarf'?'malha':'couro';m.map=fabTex(kk,false,2);m.map.colorSpace=THREE.NoColorSpace;m.normalMap=fabTex(kk,true,2);m.normalScale.set(.7,.7);m.color.multiplyScalar(1.95);}return ACC_M[k]=m;}
 function realAccessories(r,L){for(const o of r.accs||[])o.parent&&o.parent.remove(o);r.accs=[];r.hang=[];const H=realHeadInfo(r.a),a=r.a,wp=n=>{const i=a.rest.findIndex(x=>x.name===n);return i<0?new THREE.Vector3():a.rest[i].wpos.clone();};
   const mk=(geo,mat,x,y,z,rx,ry,rz)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.set(rx||0,ry||0,rz||0);m.updateMatrix();m.castShadow=false;return m;};
   const has=x=>L.acc===x||L.jewel===x,eyeY=H.top-.105,fz=H.front;
-  if(L.hairStyle==='coque'){const hc=new THREE.Color(L.hair??0x3a2a1e);realBoneAttach(r,'head',mk(new THREE.SphereGeometry(.045,14,10),accMat('bun'+hc.getHex(),hc.clone().multiplyScalar(.85),.55),0,H.top-.045,H.cz-.085));}
+  if(L.hairStyle==='coque'){const hc=new THREE.Color(L.hair??0x3a2a1e),bun=mk(new THREE.SphereGeometry(.05,16,12),accMat('bun'+hc.getHex(),hc.clone().multiplyScalar(.8),.6),0,H.top-.115,H.cz-.1);bun.scale.set(1.1,.9,.85);realBoneAttach(r,'head',bun);}
   if(L.acc==='glasses'||L.acc==='aviator'){const av=L.acc==='aviator',fr=accMat(av?'gold':'frame',av?0xc9a24a:0x2a221c,.35,av?1:0),ln=accMat('lens'+av,av?0x15191f:0xb8c8d0,.08,.3),ex=.032,lz=fz+.004;
     for(const s of [-1,1]){const rim=mk(new THREE.TorusGeometry(.0175,.0018,6,20),fr,s*ex,eyeY-.002,lz,0,0,0);rim.scale.set(1.12,av?1:.82,1);realBoneAttach(r,'head',rim);
       const lens=mk(new THREE.CircleGeometry(.017,18),ln,s*ex,eyeY-.002,lz-.0005);lens.scale.set(1.12,av?1:.82,1);realBoneAttach(r,'head',lens);
@@ -2425,7 +2432,11 @@ function scalpMask(body,hair,H){const g=body.geometry,P_=g.attributes.position,N
   const eyeY=H.top-.105;for(let i=0;i<N;i++){const y=P_.getY(i),z=P_.getZ(i);if(y<H.top-.24)continue;
     const front=sstep(H.cz,H.cz+.06,z),reg=front*sstep(eyeY+.035,eyeY+.05,y)+(1-front)*sstep(H.top-.21,H.top-.18,y);if(reg<=0)continue;
     body.getVertexPosition(i,v);let d2=1;for(let k=0;k<hp.length;k+=3){const dx=hp[k]-v.x,dy=hp[k+1]-v.y,dz=hp[k+2]-v.z,q=dx*dx+dy*dy+dz*dz;if(q<d2)d2=q;}
-    out[i]=reg*(1-sstep(.011,.02,Math.sqrt(d2)));}
+    out[i]=reg*(1-sstep(.008,.026,Math.sqrt(d2)));}
+  // suaviza a máscara pelos vizinhos da malha (3 passadas): a borda deixa de seguir os triângulos e a linha do cabelo fica natural, sem serrilhado
+  const I=g.index&&g.index.array;if(I){const nb=new Map();const add=(a,b)=>{if(out[a]>0||out[b]>0){(nb.get(a)||nb.set(a,[]).get(a)).push(b);}};
+    for(let t=0;t<I.length;t+=3){const a=I[t],b=I[t+1],c=I[t+2];add(a,b);add(b,a);add(b,c);add(c,b);add(a,c);add(c,a);}
+    for(let pass=0;pass<3;pass++){const cp=out.slice();for(const [v,L_] of nb){let sum=cp[v]*2,n=2;for(const u of L_){sum+=cp[u];n++;}out[v]=sum/n;}}}
   return out;}
 function setScalp(o,mask){const g=o.geometry;const a=g.getAttribute('scalpM');if(a&&a.array.length===mask.length){a.array.set(mask);a.needsUpdate=true;}else g.setAttribute('scalpM',new THREE.BufferAttribute(mask,1));}
 function realStyle(g){const d=g.userData,r=d.real;if(!r)return;const L=d.look,player=!!L.name,a=r.a,H=realHeadInfo(a);
@@ -2459,7 +2470,8 @@ function realStyle(g){const d=g.userData,r=d.real;if(!r)return;const L=d.look,pl
       if(m.userData.k!==k){m.userData.k=k;eyeTex(k,t=>{m.map=t;m.needsUpdate=true;});}o.material=m;}
     else if(/shirt|t-shirt|tshirt|crude|tucked/i.test(nm)){const m=tinted('t',()=>tintMat(base,L.top??0xe9edf2,2,3,.8));m.userData.tint.col.set(L.top??0xe9edf2);o.material=m;}
     else if(/pants|wool/i.test(nm)){const m=tinted('t',()=>tintMat(base,L.pants??0x2b2f36,2,3,.8));m.userData.tint.col.set(L.pants??0x2b2f36);o.material=m;}
-    else if(/suit/i.test(nm)){const m=tinted('t',()=>tintMat(base,L.top??0x2b2f36,.5,.68,.8));m.userData.tint.col.set(L.top??0x2b2f36);o.material=m;}
+    else if(/suit/i.test(nm)){const m=tinted('t',()=>tintMat(base,L.top??0x2b2f36,.5,.68,1.15));m.userData.tint.col.set(L.top??0x2b2f36);o.material=m;}
+    else if(/shoe|stiletto|boot|heel/i.test(nm)&&REAL_FORMAL.includes(L.topStyle)){const m=tinted('sh',()=>tintMat(base,0x16130f,2,3,.55));o.material=m;}
     else if(/hair|short0|long0|bob|ponytail|braid|afro/i.test(nm))o.visible=false;});
   realAccessories(r,player?L:{});
   if(!player)return;
@@ -2473,7 +2485,7 @@ function realStyle(g){const d=g.userData,r=d.real;if(!r)return;const L=d.look,pl
       for(let i=0;i<P_.count;i++)if(P_.getY(i)>y1-.05){zs+=P_.getZ(i);n++;}const cy=y1-.1,cz=n?zs/n:0;
       for(let i=0;i<P_.count;i++){const y=P_.getY(i),w=sstep(cy-.2,cy-.06,y),k=1+(.04+hw)*w;P_.setX(i,P_.getX(i)*k);P_.setZ(i,cz+(P_.getZ(i)-cz)*(1+(.04+hw*.5)*w));if(y>cy)P_.setY(i,cy+(y-cy)*(1+.05*w));}
       P_.needsUpdate=true;
-      if(HAIR_TRIM[hair]&&geo.index){const I=geo.index.array,keep=[],cut=v=>P_.getY(v)<y1-.085&&P_.getZ(v)>cz+.04&&Math.abs(P_.getX(v))<.078;
+      if(HAIR_TRIM[hair]&&geo.index){const I=geo.index.array,keep=[],cut=HAIR_TRIM[hair]==='tail'?(v=>P_.getY(v)<y1-.13&&P_.getZ(v)<cz-.035):(v=>P_.getY(v)<y1-.085&&P_.getZ(v)>cz+.04&&Math.abs(P_.getX(v))<.078);
         for(let t=0;t<I.length;t+=3){if(cut(I[t])||cut(I[t+1])||cut(I[t+2]))continue;keep.push(I[t],I[t+1],I[t+2]);}geo.setIndex(keep);}
       geo.computeBoundingSphere();
       const m=new THREE.SkinnedMesh(geo,tintMat(src.material,d.look.hair??0x3a2a1e,2,3,.9));m.frustumCulled=false;m.userData.name=want+(HAIR_TRIM[hair]?'~t':'');m.userData.hw=hw;
@@ -3183,11 +3195,12 @@ function previewFace(){
 }
 const previewScene=new THREE.Scene(), previewCamera=new THREE.PerspectiveCamera(35,1,.05,20);
 previewScene.background=new THREE.Color(0x192431);
-previewScene.add(new THREE.HemisphereLight(0xf8f2e8,0x637898,2.15));
-const portraitKey=new THREE.DirectionalLight(0xffe0b5,2.2);
-portraitKey.position.set(-2,3,4);previewScene.add(portraitKey);
-const portraitFill=new THREE.DirectionalLight(0xc0deff,1.25);
-portraitFill.position.set(3,2,1);previewScene.add(portraitFill);
+previewScene.add(new THREE.HemisphereLight(0xf4efe6,0x4a5566,1.25));
+const portraitKey=new THREE.DirectionalLight(0xfff0dc,2.9);
+portraitKey.position.set(-1.6,2.6,3.4);previewScene.add(portraitKey);
+const portraitFill=new THREE.DirectionalLight(0xd6e4ff,.75);
+portraitFill.position.set(3,1.2,1.5);previewScene.add(portraitFill);
+const portraitRim=new THREE.DirectionalLight(0xfff6ea,2.2);portraitRim.position.set(.6,2.4,-3.2);previewScene.add(portraitRim);
 const previewFloor=new THREE.Mesh(new THREE.CircleGeometry(.83,36),new THREE.MeshBasicMaterial({color:0x243140}));
 previewFloor.rotation.x=-Math.PI/2;previewFloor.position.y=-.012;previewScene.add(previewFloor);
 
@@ -6133,7 +6146,7 @@ function chipRow(key,label,vals,isColor,labels){if(key==='gender'&&!AVATAR.gende
   }).join('')+'</div>';
 }
 const PHASE_OUTFITS=[
-  ['casual',6,1,'tênis'], ['social',7,2,'sapato'], ['terno',3,3,'sapato'],
+  ['casual',6,1,'tênis'], ['social',7,9,'sapato'], ['terno',10,8,'sapato'],
   ['alfaiataria',0,0,'sapato'], ['luxo',1,2,'sapato']
 ];
 function avatarOptions(){
