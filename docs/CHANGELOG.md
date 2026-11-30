@@ -2,6 +2,12 @@
 
 Registro de versões da documentação de pré-produção. Segue versionamento semântico de documento (Major.Minor).
 
+## 2.29.2 — 2026-11-30
+- **fix(town): o GPS não cobre mais a data e a hora.**
+  - O cartão de navegação era centralizado na tela e ficava por cima do painel de data e hora.
+  - Agora ele ocupa só o espaço livre da barra do topo: entre dinheiro e energia (ou o cartão do guia) e o painel de data e hora.
+  - Quando não há espaço suficiente, como com o celular em pé, desce para uma segunda linha, centralizada, sem tapar nada.
+
 ## 2.29.1 — 2026-11-30
 - **fix(town): topo da tela sem borrão no iPhone (app instalado, em pé).**
   - Causa: com `apple-mobile-web-app-status-bar-style: black-translucent` o app desenha por baixo da barra de status, e o iOS 26+ borra ~110 px do topo. A faixa sólida da v51 só deixava a barra opaca; o borrão continuava.
