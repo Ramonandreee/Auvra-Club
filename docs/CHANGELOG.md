@@ -2,6 +2,14 @@
 
 Registro de versões da documentação de pré-produção. Segue versionamento semântico de documento (Major.Minor).
 
+## 2.32.1 — 2026-11-30
+- **feat(town): pele realista feita com o ChatGPT.**
+  - **Rosto em alta resolução:** a pele da cabeça das pessoas "Clássico" (m1) e "Clássica" (f1) foi refeita no ChatGPT sobre o mesmo mapa UV, com poros, variação natural de cor e lábios definidos.
+    - Conferida ponto a ponto: olhos, nariz, boca e orelhas a no máximo 2 px do original.
+    - A fenda dos olhos volta ao original, porque a pintura de íris avermelhava as pálpebras.
+    - A textura fica em 2048 px (cerca de 260 KB) e só é carregada para o personagem do jogador.
+  - **Poros:** relevo de pele, gerado no ChatGPT e tornado sem emenda, em todos os personagens realistas. Fica desligado na qualidade baixa.
+
 ## 2.32.0 — 2026-11-30
 - **feat(town): personagem realista mais perto das referências do ChatGPT.**
   - **Referências:** 5 folhas de personagem geradas no ChatGPT viram o alvo visual, em `docs/art/personagens/` e na seção 4.1 do docs/13.

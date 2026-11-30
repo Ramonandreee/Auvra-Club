@@ -2299,6 +2299,7 @@ function realLoad(key){mocapLoad();if(REAL.assets[key]||REAL.loading[key]||REAL.
   REAL.loader.load('models/'+key+'.glb',gl=>{const sc=gl.scene;sc.updateMatrixWorld(true);
     sc.traverse(o=>{if(!o.isMesh)return;const m=o.material,cut=/hair|brow|lash|short0|long0|bob|ponytail|braid/i.test(m.name);
       m.transparent=false;m.alphaTest=cut?(QUAL[SETTINGS.quality].aa?.16:.38):0;m.alphaToCoverage=cut&&!!QUAL[SETTINGS.quality].aa;m.depthWrite=true;m.side=cut?THREE.DoubleSide:THREE.FrontSide;m.envMapIntensity=.45;
+      if(fabOn()&&/\.body$/.test(m.name)&&!m.normalMap){m.normalMap=fabTex('pele',true);m.normalScale.set(.22,.22);m.needsUpdate=true;}
       {const fk=fabOn()&&!cut?fabKind(m.name||''):null;if(fk&&!m.normalMap){m.normalMap=fabTex(fk,true);m.normalScale.set(fk==='couro'?.55:.45,fk==='couro'?.55:.45);m.needsUpdate=true;}}
       if(/pants|wool|trouser/i.test(m.name)){m.polygonOffset=true;m.polygonOffsetFactor=-2;m.polygonOffsetUnits=-4;}
       if(/\.body$/.test(m.name))m.roughness=.6;else if(!cut&&!/low-poly/.test(m.name))m.roughness=Math.max(m.roughness??.8,.74);m.metalness=0;o.castShadow=false;o.frustumCulled=false;});
@@ -2333,7 +2334,11 @@ function texLum(tex,maxL){if(!tex||!tex.image)return .5;maxL=maxL??2;let C=TINT_
 function texAvg(tex){if(!tex||!tex.image)return new THREE.Color(.5,.4,.35);if(AVG_KEYS.has(tex))return AVG_KEYS.get(tex);const c=new THREE.Color(.5,.4,.35);try{const {g}=makeCanvas(32,32);g.drawImage(tex.image,0,0,32,32);const px=g.getImageData(0,0,32,32).data;let r=0,gg=0,b=0,n=0;
   const lin=v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4);};for(let i=0;i<px.length;i+=4){if(px[i+3]<128)continue;r+=lin(px[i]);gg+=lin(px[i+1]);b+=lin(px[i+2]);n++;}if(n)c.setRGB(r/n,gg/n,b/n);}catch(e){}AVG_KEYS.set(tex,c);return c;}
 // recolor no shader: a luminância da textura vira a cor escolhida (preserva partes claras como camisa/branco do olho)
-const FAB={},FAB_REP={la:7,malha:9,couro:5};
+const FAB={},FAB_REP={la:7,malha:9,couro:5,pele:38};
+// pele em 2048 px com o rosto refeito no ChatGPT (mesmo mapa UV, conferido ponto a ponto); só no personagem do jogador
+const SKIN_HD={m1:1,f1:1},SKIN_T={},SKIN_CB={};
+function skinHD(id,cb){if(!SKIN_HD[id]||!fabOn())return null;const t=SKIN_T[id];if(t&&t.image)return t;(SKIN_CB[id]=SKIN_CB[id]||[]).push(cb);if(t)return null;
+  const n=SKIN_T[id]=new THREE.TextureLoader().load('models/skin/'+id+'.jpg',()=>{const L=SKIN_CB[id]||[];SKIN_CB[id]=[];for(const f of L)try{f();}catch(e){}});n.flipY=false;n.colorSpace=THREE.SRGBColorSpace;n.anisotropy=4;return null;}
 function fabTex(k,normal,rep){const id=k+(normal?'_n':'')+'@'+(rep||FAB_REP[k]);if(FAB[id])return FAB[id];const t=new THREE.TextureLoader().load('models/tex/'+k+(normal?'_n':'')+'.jpg');
   t.wrapS=t.wrapT=THREE.RepeatWrapping;const r=rep||FAB_REP[k];t.repeat.set(r,r);t.colorSpace=THREE.NoColorSpace;t.anisotropy=4;return FAB[id]=t;}
 const fabOn=()=>SETTINGS.quality!=='baixa';
@@ -2461,6 +2466,7 @@ function realStyle(g){const d=g.userData,r=d.real;if(!r)return;const L=d.look,pl
       if(!o.userData.ownGeo){o.geometry=o.geometry.clone();o.userData.ownGeo=1;setScalp(o,new Float32Array(o.geometry.attributes.position.count));}
       // tom de pele: a textura é levada à cor média escolhida (6 tons distintos em qualquer pessoa)
       if(!o.userData.skinMat)o.userData.skinMat=scalpMat(base,H,hc,.92);const m=o.userData.skinMat,avg=texAvg(base.map),tgt=new THREE.Color(L.skin??PAL.skin[1]);
+      {const hd=skinHD(r.key.slice(0,2),()=>{if(g.userData.real===r)realStyle(g);});if(hd&&m.map!==hd){m.map=hd;m.needsUpdate=true;}}
       m.color.setRGB(cl(tgt.r/Math.max(.02,avg.r),.15,2.6),cl(tgt.g/Math.max(.02,avg.g),.15,2.6),cl(tgt.b/Math.max(.02,avg.b),.15,2.6));
       m.userData.scalp.uScC.value.set(hc);m.userData.scalp.uScA.value=SCALP_AMT[hair]??.92;o.material=m;return;}
     if(!player)return;
