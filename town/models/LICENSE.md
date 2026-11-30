@@ -56,7 +56,10 @@ registramos os autores:
 Malhas de cabelo trocáveis (`m_*.glb`, `f_*.glb`), presas ao esqueleto no jogo: `short01–04`, `afro01`, `long01`, `ponytail01`, `bob02` (MakeHuman, CC0) e `toigo_curled_under_bob`, `toigo_blunt_bob_with_bangs` (MargaretToigo, CC0).
 
 ## Olhos (`eyes/`)
-Texturas de olho do MakeHuman (`brown`, `brownlight`, `green`, `blue`, `grey` → castanho, mel, verde, azul, cinza), CC0, reduzidas para 512 px.
+Texturas de olho do MakeHuman (`brown`, `brownlight`, `green`, `blue`, `grey` → castanho, mel, verde, azul, cinza), CC0, reduzidas para 512 px. A `castanho` foi refeita a partir da `mel`, com a íris escurecida para um castanho natural (a original era avermelhada).
+
+## Tecidos (`tex/`)
+`la` (sarja de lã), `malha` (malha de algodão) e `couro` (couro granulado). São texturas geradas para o projeto no gerador de imagens do ChatGPT, a pedido do dono do projeto, que detém os direitos de uso dessas imagens. Foram tornadas sem emenda e reduzidas para 512 px. `*_n.jpg` são os mapas de relevo derivados delas. Uso livre dentro do Auvra Club.
 
 ## Movimento (`anim.json`)
 Captura de movimento da **Universal Animation Library [Standard]**, de **Quaternius**, sob licença **CC0**: parado, andar, andar formal, trotar, correr, conversar, sentado e dirigindo. Foi convertida para o esqueleto dos nossos personagens (ver `tools/mocap/README.md`).

@@ -2,6 +2,22 @@
 
 Registro de versões da documentação de pré-produção. Segue versionamento semântico de documento (Major.Minor).
 
+## 2.32.0 — 2026-11-30
+- **feat(town): personagem realista mais perto das referências do ChatGPT.**
+  - **Referências:** 5 folhas de personagem geradas no ChatGPT viram o alvo visual, em `docs/art/personagens/` e na seção 4.1 do docs/13.
+  - **Tecidos:** sarja de lã, malha e couro geradas no ChatGPT, tornadas sem emenda, com mapa de relevo.
+    - Ternos, calças, camisas, sapatos, pastas e cachecol ganham relevo de tecido, inclusive nas pessoas da rua.
+    - As roupas do jogador ganham também a trama na cor escolhida.
+    - Fica desligado na qualidade baixa.
+  - **Olhos:** o castanho deixou de ser avermelhado e virou um castanho natural.
+  - **Cabelo, sobrancelhas e cílios:** bordas suavizadas (alpha-to-coverage) quando o antisserrilhado está ligado.
+  - **Linha do cabelo:** a máscara do couro cabeludo é suavizada pelos vizinhos da malha.
+  - **Coque feminino:** cabelo puxado para trás com coque baixo na nuca, como na referência. Antes era um corte curto com franja.
+  - **Sapatos:** couro escuro com roupa social (um modelo vinha com bota vermelha).
+  - **Luz de estúdio na tela Personagem:** luz principal quente, preenchimento suave e contraluz recortando a silhueta.
+  - **Novas cores:** grafite, caramelo e café (roupa); grafite e cáqui (calça).
+  - **Visual por fase:** "social" passa a usar camisa off-white com calça cáqui, e "terno" passa a ser terno grafite.
+
 ## 2.31.0 — 2026-11-30
 - **feat(town): acessórios bem visíveis no personagem realista.**
   - **Pastas e bolsas** (pasta de couro, pasta italiana, bolsa exótica) agora pendem pela gravidade. A cada quadro a orientação é refeita em pé, com alça, ao lado da perna, qualquer que seja a pose do braço. Antes ficavam tortas, atravessadas na perna.
