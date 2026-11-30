@@ -2,6 +2,14 @@
 
 Registro de versões da documentação de pré-produção. Segue versionamento semântico de documento (Major.Minor).
 
+## 2.28.1 — 2026-11-30
+- **chore(town): limpeza de sobras de versões antigas.**
+  - Saem a sala da Sede (`buildSedeRoom`), o gancho de reunião na Sede (`sedeMeetingHook`) e os ramos que entravam na Sede. A Sede não existe mais como prédio, e as reuniões com contatos só acontecem no restaurante ou no Federal Hall.
+  - Saem os atalhos Banco, Amigos e Ajustes do `onTool`, que não estão mais na barra ▦.
+  - Foram ~1,5 KB a menos.
+- **fix(town): as metas da fase voltam a ter acesso.** Com o quadro de metas fora de casa, o painel de objetivos tinha ficado sem caminho. Agora o cartão da missão (🎯) diz "toque para ver as metas" e abre o painel lateral com os objetivos da fase, as dicas e as notícias.
+- **docs:** o README não menciona mais reunião "na sua sede".
+
 ## 2.28.0 — 2026-11-30
 - **feat(town): telas antigas no visual novo.**
   - **Janela da empresa (painel lateral):** segue o modelo do Patrimônio.

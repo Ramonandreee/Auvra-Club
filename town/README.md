@@ -247,7 +247,7 @@ menu ou painel aberto.
   Até 3 perguntas revelam competência real, ambição/lealdade, sinais de alerta e pretensão; ofereça −10%, o pedido ou +10%.
   Talentos estrela têm proposta de concorrente com prazo.
 - **Assédio de concorrentes:** funcionário infeliz recebe proposta (📞); converse e cubra a oferta antes do prazo.
-- **Reuniões com contatos:** convites chegam pelo celular (The Exchange Grill, sua sede ou a escadaria do Federal Hall).
+- **Reuniões com contatos:** convites chegam pelo celular (The Exchange Grill ou a escadaria do Federal Hall).
   3 rodadas de argumentos (Números, Carisma, Visão, Histórico) — resultado por tipo de contato (aporte, renegociação de
   dívida, habilidades, contrato, talento estrela). Faltar ou fracassar fecha a porta por alguns dias.
 - **Garagem:** casas maiores têm mais vagas (1/1/2/4/6); comprar com vaga livre aumenta a coleção. Na garagem: escolher
