@@ -2,6 +2,17 @@
 
 Registro de versões da documentação de pré-produção. Segue versionamento semântico de documento (Major.Minor).
 
+## 2.30.1 — 2026-11-30
+- **fix(town): abertura fluida e com slogan.**
+  - O nome do servidor ("Wall Street") saiu da tela de abertura, porque teremos vários servidores. No lugar dele entra o slogan oficial: *"Você não administra um império. Você vive um."*
+  - A abertura agora tem entrada em etapas (logo, nome, slogan e barra fina de carregamento) no lugar do pulso infinito do logo. Com "reduzir movimento" ativado, não há animação.
+  - **Bug corrigido:** a abertura sumia antes de a conta terminar de carregar, e o jogador via o cenário cru por alguns segundos. Agora ela fica até o menu estar pronto e sai com um esmaecimento suave.
+  - Depois de entrar ou criar conta, a abertura volta com "Entrando…" enquanto o save carrega.
+  - Se a rede travar, ela se fecha sozinha em 20 s para não prender o jogador.
+- **fix(town): avisos sem sobreposição.**
+  - Avisos rápidos, como "Rota traçada", agora aparecem embaixo, no centro, na faixa livre entre o analógico e o botão de ação.
+  - Dicas aparecem logo acima dos avisos. Os dois têm largura limitada para nunca cobrir o topo, o GPS ou os cartões.
+
 ## 2.30.0 — 2026-11-30
 - **feat(town): apps do celular no visual novo.**
   - **Peças em comum:**
