@@ -2,6 +2,27 @@
 
 Registro de versões da documentação de pré-produção. Segue versionamento semântico de documento (Major.Minor).
 
+## 2.30.0 — 2026-11-30
+- **feat(town): apps do celular no visual novo.**
+  - **Peças em comum:**
+    - linha de app com ícone ou avatar de iniciais, título, subtítulo, valor à direita e seta;
+    - etiquetas de status: Ir, feito, perdido, seu emprego;
+    - estados vazios com ícone e explicação;
+    - cabeçalhos de seção.
+  - **Agenda:** compromissos agrupados em Hoje, Amanhã e datas. Só os pendentes traçam rota.
+  - **Mensagens:** avatar, prévia de 2 linhas, hora e ponto azul nas não lidas, agrupadas por dia.
+  - **Contatos:** avatar, barra de relação e botões redondos de ligar e de localizar.
+  - **Amigos e Online:** avatares com indicador de online, ranking com posição e botões Adicionar e Conversar.
+  - **Vagas:** separadas em "Seu emprego", "Abertas para você" e "Em breve", com o pagamento em destaque.
+  - **Notícias:** lista limpa por dia.
+  - **Investir:** a escolha de corretora usa as linhas novas.
+  - **Banco:** abas sem emoji.
+  - **Todos os painéis laterais:** títulos, seções, linhas e botões perdem o emoji do início e as linhas viram cartões arredondados.
+- **fix(town): trava da caminhada só para a frente.**
+  - Antes, passar o analógico da borda em qualquer direção travava o movimento na diagonal. Como a câmera acompanha a direção do movimento, o personagem andava em curva sozinho.
+  - Agora a trava só arma quando o analógico passa da borda para a frente (±37°) e segue exatamente reto.
+  - Um toque no analógico solta a trava, como antes.
+
 ## 2.29.3 — 2026-11-30
 - **fix(town): GPS discreto na lateral direita.**
   - O cartão de navegação saiu do centro da tela e virou um cartão pequeno à direita, logo abaixo do painel de data e hora (e do minimapa, quando ele aparece).

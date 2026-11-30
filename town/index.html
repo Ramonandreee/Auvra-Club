@@ -536,6 +536,29 @@ c();addEventListener('resize',c);})();</script>
   .scrim.sidescrim{background:linear-gradient(90deg,#04070b00 25%,#04070bb0)!important}
   .modal.side{inset:0 0 0 auto!important;margin:0!important;transform:none!important;height:auto!important;max-height:none!important;width:min(560px,calc(64 * var(--uw)))!important;border-radius:18px 0 0 18px!important;border-width:0 0 0 1px!important;background:rgba(11,16,23,.97)!important;padding:calc(var(--st) + 14px) calc(var(--sr) + 18px) calc(var(--sb) + 14px) 18px!important;box-shadow:-20px 0 40px #0007!important;overflow:auto}
   .modal.side .mact{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))!important}
+  /* apps do celular / painéis: linhas no visual novo */
+  .modal.side .lrow{background:rgba(240,243,247,.05);border:0!important;border-radius:12px;padding:8px 10px;margin-top:6px}
+  .modal.side .sec{text-transform:uppercase;font-size:11px!important;letter-spacing:.08em!important;font-weight:700}
+  .modal.side .seg button{font-size:12.5px;padding:7px 6px;border-radius:10px}
+  .psub{font-size:12.5px;color:var(--dim);margin:0 0 4px}
+  .prow{display:flex;align-items:center;gap:11px;background:rgba(240,243,247,.05);border-radius:12px;padding:8px 10px;margin-top:6px;min-height:54px;cursor:pointer;color:var(--cream)}
+  .prow.dim{opacity:.55}.prow.nolink{cursor:default}
+  .prow .t{flex:1;min-width:0;font-size:14px;line-height:1.25}.prow .t>b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .prow .t>span{display:block;font-size:12px;color:var(--dim);margin-top:1px}
+  .prow .pic{width:36px;height:36px;border-radius:10px;background:#1f2c3b;display:grid;place-content:center;color:var(--gold);flex:none}.prow .pic .icon{width:19px;height:19px}
+  .prow .pav{width:36px;height:36px;font-size:13px;position:relative}.prow .pav.on::after{content:'';position:absolute;right:-1px;bottom:-1px;width:10px;height:10px;border-radius:50%;background:#45c46a;border:2px solid #121821}
+  .prow .r{flex:none;text-align:right;font-size:12px;color:var(--dim);white-space:nowrap;line-height:1.3}.prow .r b{display:block;color:var(--gold);font-size:14px}
+  .prow>.icon{color:var(--dim);width:16px;height:16px;flex:none}
+  .prow .ib{flex:none;width:38px;height:38px;min-height:0!important;border-radius:50%;border:0;background:rgba(240,243,247,.09);color:var(--cream);display:grid;place-content:center;cursor:pointer;padding:0}.prow .ib .icon{width:17px;height:17px}
+  .prow .ib.txt{width:auto;padding:0 12px;border-radius:19px;font-size:12.5px;font-weight:700}
+  .prow.msg .t>span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.prow.msg.open .t>span{display:block}
+  .prow.unread .t>b::after{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#2f8fff;margin-left:6px;vertical-align:middle}
+  .prow .rk{width:36px;height:36px;flex:none;display:grid;place-content:center;font-weight:800;color:var(--dim)}.prow .rk.top{color:var(--gold)}
+  .st{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;background:rgba(240,243,247,.09);color:var(--dim)}
+  .st.go{background:#2f8fff;color:#fff}.st.ok{background:rgba(69,196,106,.16);color:#7fdc98}.st.miss{background:rgba(229,83,75,.15);color:#f08a82}.st.me{background:rgba(232,192,96,.18);color:var(--gold)}
+  .relb{display:block;height:4px;border-radius:2px;background:rgba(240,243,247,.1);margin-top:5px;max-width:150px;overflow:hidden}.relb i{display:block;height:100%;background:linear-gradient(90deg,#c89a3a,#f1cf7a)}
+  .pempty{text-align:center;padding:28px 14px;color:var(--dim);font-size:13px;line-height:1.45}.pempty i{width:54px;height:54px;border-radius:50%;background:#1f2c3b;color:var(--gold);display:grid;place-content:center;margin:0 auto 10px}.pempty i .icon{width:24px;height:24px}.pempty>b{display:block;color:var(--cream);font-size:15px;margin-bottom:4px}.pempty>br+b,.pempty b b{display:inline}
+  .pnews{display:flex;gap:10px;padding:9px 2px;border-bottom:1px solid rgba(255,255,255,.06);font-size:13.5px;line-height:1.35}.pnews time{flex:none;font-size:11px;color:var(--dim);width:38px;padding-top:2px}
   @media (max-width:560px){.modal.side{width:100%!important;border-radius:0!important}}
   /* celular na mão */
   .scrim.phscrim{background:linear-gradient(90deg,#04070b00 40%,#04070b8c 70%,#04070bc0)!important}
@@ -668,6 +691,7 @@ const ICONS={
   chat:'M4 4h16v12h-9l-5 4v-4H4z',agenda:'M4 6h16v15H4zM4 10h16M8 3v5M16 3v5',msg:'M4 5h16v11H9l-5 4z',
   contatos:'M3 6h18v12H3zM13 10h5M13 14h4M9 11.5a2 2 0 1 1-.01 0M5.5 16c.8-1.5 2-2 3.5-2s2.7.5 3.5 2',globe:'M12 3a9 9 0 1 0 .01 0M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18',
   chart:'M4 4v16h16M7.5 15l4-4.5 3 3L19 8',tag:'M3 12V4h8l10 10-8 8zM7.5 8h.01',bag:'M3 8h18v12H3zM9 8V5h6v3M3 13h18',
+  pin:'M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zm0-8.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',clock:'M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zm0 4v5l3 2',
   news:'M4 5h13v14a1 1 0 0 0 1 1H6a2 2 0 0 1-2-2zM17 9h3v10a1 1 0 0 1-2 0M7 9h7M7 13h7M7 16h4',chev:'m9 6 6 6-6 6',back:'m15 6-6 6 6 6',store:'M4 9h16l-1-4H5zM5 9v11h14V9M9 20v-6h6v6',check:'m4 12 5 5L20 6',close:'M6 6l12 12M18 6 6 18'
 };
 function icon(name){
@@ -3409,7 +3433,7 @@ function setupInput(){document.querySelectorAll('#speed button[data-s]').forEach
   const jb=document.getElementById('joy'),kn=document.getElementById('joyKnob');
   let lk=document.getElementById('joyLock');if(!lk){lk=document.createElement('div');lk.id='joyLock';lk.textContent='🔒';jb.appendChild(lk);}
   const jmove=(e)=>{const r=jb.getBoundingClientRect();let dx=(e.clientX-(r.left+r.width/2))/(r.width/2),dy=(e.clientY-(r.top+r.height/2))/(r.height/2);if(ROT){const t_=dx;dx=dy;dy=-t_;}const l=Math.hypot(dx,dy);
-    if(l>1.18){const ux=dx/l,uy=dy/l,R=Math.max(66,(jb.offsetWidth||116)/2+30);lk.style.transform='translate('+ux*R+'px,'+uy*R+'px)';lk.classList.add('show');joy.arm=l>1.3;joy.dir=[ux,uy];} // passou da borda (em qualquer direção): aparece a trava
+    if(l>1.18&&dy/l<-0.8){const R=Math.max(66,(jb.offsetWidth||116)/2+30);lk.style.transform='translate(0px,'+(-R)+'px)';lk.classList.add('show');joy.arm=l>1.3;joy.dir=[0,-1];} // passou da borda PARA A FRENTE (±37°): aparece a trava, que segue reto para a frente (nunca na diagonal: a câmera acompanharia e ele andaria em curva)
     else{lk.classList.remove('show');joy.arm=false;}lk.classList.toggle('arm',joy.arm);
     if(l>1){dx/=l;dy/=l;}joy.x=dx;joy.y=dy;kn.style.transform='translate('+dx*38+'px,'+dy*38+'px)';};
   window.joyUnlock=()=>{if(!joy.lock)return;joy.lock=false;joy.x=joy.y=0;kn.style.transform='';lk.classList.remove('on','show','arm');};
@@ -4115,7 +4139,7 @@ function analyst(t){const mk=ensureMk(),s=STOCKS.find(x=>x.t===t),h=mk.h[t],mom=
 // ---- app de investimentos (AuvraOS) ----
 function openInvest(){side();ensureMk();const inv=S.inv;
   if(!inv){modal('📈','Investir · escolha a corretora','<p class="small">Abra uma conta, deposite e compre ações das maiores empresas americanas listadas na Bolsa de Nova York. Cada corretora cobra de um jeito.</p>'+
-      BROKERS.map(b=>'<div class="lrow" data-br="'+b.id+'"><span>'+b.ico+' <b>'+b.n+'</b><br><span class="small">'+b.txt+'</span></span><span class="small">Abrir ›</span></div>').join(''),[{t:'↩ Fechar',fn:closeModal}]);
+      BROKERS.map(b=>prow({lead:picT(b.id==='halloway'||/& Co/.test(b.n)?'bank':'market'),t:b.n,d:b.txt,attr:' data-br="'+b.id+'"',chev:true})).join(''),[{t:'↩ Fechar',fn:closeModal}]);
     document.querySelectorAll('[data-br]').forEach(r=>r.onclick=()=>{S.inv={b:r.dataset.br,cash:0,pos:{},since:S.day,trades:0};log('📈 Conta aberta na '+brokerOf(r.dataset.br).n+'.');toast('📈 Conta aberta na '+brokerOf(r.dataset.br).n);openInvest();});return;}
   const b=brokerOf(inv.b),val=invValue();let cost=0,mv=0;for(const t in inv.pos){cost+=inv.pos[t].q*inv.pos[t].avg;mv+=inv.pos[t].q*priceNow(t);}
   const rows=STOCKS.map(s=>{const p=priceNow(s.t),d=p/S.mk.p[s.t]-1,pos=inv.pos[s.t];const c=d>=0?'var(--green)':'var(--red)';
@@ -4802,8 +4826,14 @@ const OS_APPS={agenda:['📅','Agenda'],msg:['✉️','Mensagens'],taxi:['🚗',
 function openOS(tab){osTab=tab||osTab;if(osTab==='msg'&&S.tut&&S.tut.b)S.tut.b.msg=1;
   let body='';
   if(osTab==='agenda'){const it=S.agenda.filter(a=>a.day>=S.day).sort((a,b)=>a.day-b.day||a.hour-b.hour);
-    body+='<p class="small">Agora: '+dateLong(S.day)+' · '+fmtHour(nowHour())+(timeScale()<1?' · ⏱ modo agenda (tempo mais lento)':'')+'</p>'+(it.length?it.map(a=>'<div class="lrow" data-wp="'+a.id+'"><span>'+(a.status==='done'?'✅':'📍')+' <b>'+esc(a.title)+'</b><br><span class="small">'+dateOf(a.day)+' · '+fmtHour(a.hour)+' · '+esc(a.place?a.place.name:'')+'</span></span><span class="small">'+(a.status==='pending'?'Ir ›':a.status==='done'?'feito':'perdido')+'</span></div>').join(''):'<p class="small">Nenhum compromisso. Arrume um emprego ou aceite convites de reunião.</p>');}
-  else if(osTab==='msg')body+=S.inbox.length?S.inbox.map(m=>{m.read=true;return '<div class="lrow"><span>'+m.ico+' <b>'+esc(m.from)+'</b><br><span class="small">'+esc(m.txt)+'</span></span><span class="small">'+dateOf(m.d)+'</span></div>';}).join(''):'<p class="small">Sem mensagens.</p>';
+    body+='<p class="psub">'+dayHuman(S.day)+' · '+fmtHour(nowHour())+(timeScale()<1?' · tempo mais lento (modo agenda)':'')+'</p>';
+    if(!it.length)body+=pEmpty('agenda','Agenda livre','Arrume um emprego em Vagas ou aceite convites de reunião.');
+    let lastD=null;for(const a of it){if(a.day!==lastD){lastD=a.day;body+='<div class="sec">'+(a.day===S.day?'Hoje':a.day===S.day+1?'Amanhã':dateOf(a.day))+'</div>';}
+      const st=a.status==='done'?'<span class="st ok">feito</span>':a.status==='pending'?'<span class="st go">Ir</span>':'<span class="st miss">perdido</span>';
+      body+=prow({lead:picT(a.status==='done'?'check':'clock'),t:esc(noEmoji(a.title)),d:fmtHour(a.hour)+(a.place?' · '+esc(a.place.name):''),r:st,cls:a.status==='pending'?'':'nolink',attr:' data-wp="'+a.id+'"'});}}
+  else if(osTab==='msg'){if(!S.inbox.length)body+=pEmpty('msg','Nenhuma mensagem','Quem você conhecer pela cidade vai escrever para cá.');
+    let lastD=null;body+=S.inbox.map(m=>{const un=!m.read;m.read=true;const sec=m.d!==lastD?(lastD=m.d,'<div class="sec">'+(m.d===S.day?'Hoje':m.d===S.day-1?'Ontem':dateOf(m.d))+'</div>'):'';
+      return sec+prow({lead:avT(m.from),t:esc(m.from),d:esc(m.txt),r:m.h||'',cls:'msg'+(un?' unread':'')});}).join('');}
   else if(osTab==='invest'){osTab='agenda';closeModal();openInvest();return;}
   else if(osTab==='amigos'){osTab='agenda';closeModal();openContacts();return;}
   else if(osTab==='rede'){osTab='agenda';closeModal();openNetwork();return;}
@@ -4811,13 +4841,17 @@ function openOS(tab){osTab=tab||osTab;if(osTab==='msg'&&S.tut&&S.tut.b)S.tut.b.m
   else if(osTab==='apps'){osTab='agenda';closeModal();openPhone();return;}
   else if(osTab==='taxi'&&!TAXI&&!INT.active&&!(PCAR&&PCAR.driving)){osTab='agenda';closeModal();openTaxiMap();return;}
   else if(osTab==='taxi')body+=taxiTab();
-  else if(osTab==='jobs')body+=JOBS.map(j=>{const sp=SPECIAL['job:'+j.id];const ok=S.phase>=j.phase;const mine=S.job&&S.job.id===j.id;return '<div class="lrow" data-job="'+j.id+'"><span>'+j.ico+' <b>'+esc(j.t)+'</b> · '+esc(j.co)+'<br><span class="small">'+money(jobPay(j,0))+'/turno · turno às '+fmtHour(j.hour)+' · '+(ok?esc(j.req):'🔒 fase '+j.phase+'+')+'</span></span><span class="small">'+(mine?'seu emprego':'ver no mapa ›')+'</span></div>';}).join('');
-  else body+=FEED.slice(0,14).map(f=>'<div class="small" style="padding:4px 0">'+dateOf(f.d)+' · '+esc(f.h)+'</div>').join('');
+  else if(osTab==='jobs'){const row=j=>{const ok=S.phase>=j.phase,mine=S.job&&S.job.id===j.id;
+      return prow({lead:picT('bag'),t:esc(j.t)+' · <span style="color:var(--dim);font-weight:400">'+esc(j.co)+'</span>',d:'Turno às '+fmtHour(j.hour)+' · '+(ok?esc(j.req):'libera na fase '+j.phase),r:mine?'<span class="st me">seu emprego</span>':'<b>'+money(jobPay(j,0))+'</b>por turno',cls:ok?'':'dim',attr:' data-job="'+j.id+'"',chev:ok&&!mine});};
+    const mine=JOBS.filter(j=>S.job&&S.job.id===j.id),open=JOBS.filter(j=>S.phase>=j.phase&&!mine.includes(j)),lock=JOBS.filter(j=>S.phase<j.phase);
+    body+='<p class="psub">Toque numa vaga para ver o caminho. A entrevista é lá, na hora do turno.</p>'+(mine.length?'<div class="sec">Seu emprego</div>'+mine.map(row).join(''):'')+(open.length?'<div class="sec">Abertas para você</div>'+open.map(row).join(''):'')+(lock.length?'<div class="sec">Em breve</div>'+lock.map(row).join(''):'');}
+  else{const F=FEED.slice(0,20);if(!F.length)body+=pEmpty('news','Nada por enquanto','As notícias da cidade e da sua empresa aparecem aqui.');
+    let lastD=null;body+=F.map(f=>{const sec=f.d!==lastD?(lastD=f.d,'<div class="sec">'+(f.d===S.day?'Hoje':f.d===S.day-1?'Ontem':dateOf(f.d))+'</div>'):'';return sec+'<div class="pnews"><p style="margin:0">'+esc(noEmoji(f.h))+'</p></div>';}).join('');}
   const ap=OS_APPS[osTab]||['📱','AuvraOS'];const m=modal(ap[0],ap[1],body,[{t:'↩ Fechar',fn:closeModal}]);
-  m.querySelectorAll('[data-wp]').forEach(r=>r.onclick=()=>{const a=S.agenda.find(x=>x.id===r.dataset.wp);if(a&&a.place){closeModal();setWaypoint(a.place.x,a.place.y,a.title);}});
+  m.querySelectorAll('[data-wp]').forEach(r=>r.onclick=()=>{const a=S.agenda.find(x=>x.id===r.dataset.wp);if(a&&a.place&&a.status==='pending'){closeModal();setWaypoint(a.place.x,a.place.y,a.title);}});
   {const D_=taxiDests();m.querySelectorAll('[data-taxi]').forEach(r=>r.onclick=()=>{const d=D_[+r.dataset.taxi],q=taxiQuote(d);modal('🚗','Rydr para '+esc(d.name),'<div class="kpis">'+kpi('Preço',money(q.price))+kpi('Distância',fmtDist(q.len))+kpi('Chegada','~'+fmtHour(q.arrive))+'</div><p class="small">O carro para na rua mais próxima. Entre nele e a corrida leva o tempo do trajeto no relógio do jogo.</p>',[{t:'🚗 Chamar e pagar '+money(q.price),dis:S.cash<q.price,fn:()=>callTaxi(d)},{t:'↩ Voltar',fn:()=>openOS('taxi')}]);});
     const tc=m.querySelector('[data-taxicancel]');if(tc)tc.onclick=()=>{cancelTaxi(true);openOS('taxi');};}
-  m.querySelectorAll('[data-job]').forEach(r=>r.onclick=()=>{const sp=SPECIAL['job:'+r.dataset.job];if(sp){closeModal();setWaypoint(sp.front[0],sp.front[1],sp.name);}});buildToolbar();}
+  m.querySelectorAll('[data-job]').forEach(r=>r.onclick=()=>{if(r.classList.contains('dim'))return toast('Essa vaga abre numa fase mais adiante');const sp=SPECIAL['job:'+r.dataset.job];if(sp){closeModal();setWaypoint(sp.front[0],sp.front[1],sp.name);}});buildToolbar();}
 /* ---- EMPREGOS pela cidade ---- */
 const JOBS=[
   {id:'barista',t:'Barista',co:'Stone Street Coffee',ico:'☕',phase:1,pay:110,hour:8,mg:'barista',req:'qualquer um começa aqui',need:0,style:'cafe',at:[33,37]},
@@ -5387,14 +5421,20 @@ let phoneCtx=false; // janela aberta a partir de um app do celular: o título ga
 let SIDE_NEXT=false;const side=()=>{SIDE_NEXT=true;}; // a próxima janela abre como painel lateral
 const CLOSE_RE=/^(↩\s*)?Fechar$/;
 function modal(ico,title,bodyHTML,actions){closeModal();const isSide=SIDE_NEXT||phoneCtx;SIDE_NEXT=false;if(isSide&&actions)actions=actions.filter(a=>!CLOSE_RE.test(String(a.t).trim()));if(typeof LAST_MODAL!=='undefined')LAST_MODAL={t:String(title).replace(/<[^>]+>/g,'').replace(/&[a-z#0-9]+;/g,''),at:performance.now()};const sc=document.createElement('div');sc.id='scrim';sc.className='scrim';
-  const m=document.createElement('div');m.className='modal panel';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-labelledby','modalTitle');m.innerHTML='<div class="mh" id="modalTitle">'+(phoneCtx?'<button class="phback" aria-label="Voltar ao celular">'+icon('back')+'</button>':'')+(title?(ico||'')+' '+title:'')+(isSide?'<button class="mx" aria-label="Fechar">'+icon('close')+'</button>':'')+'</div><div class="mb">'+bodyHTML+'</div>';{const bk=m.querySelector('.phback');if(bk)bk.onclick=e=>{e.stopPropagation();openPhone();};const mx=m.querySelector('.mx');if(mx)mx.onclick=e=>{e.stopPropagation();closeModal();};}
-  if(isSide){m.classList.add('side');sc.classList.add('sidescrim');}
-  const ab=document.createElement('div');ab.className='mact';if(actions&&!actions.length)ab.hidden=true;(actions||[{t:'Fechar',fn:closeModal}]).forEach(a=>{const btn=document.createElement('button');btn.className='mbtn'+(a.dis?' dis':'');btn.innerHTML='<b>'+a.t+'</b>'+(a.d?'<span>'+a.d+'</span>':'');btn.disabled=!!a.dis;if(!a.dis)btn.onclick=()=>a.fn&&a.fn();ab.appendChild(btn);});
+  const m=document.createElement('div');m.className='modal panel';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-labelledby','modalTitle');m.innerHTML='<div class="mh" id="modalTitle">'+(phoneCtx?'<button class="phback" aria-label="Voltar ao celular">'+icon('back')+'</button>':'')+(title?(isSide?noEmoji(title):(ico||'')+' '+title):'')+(isSide?'<button class="mx" aria-label="Fechar">'+icon('close')+'</button>':'')+'</div><div class="mb">'+bodyHTML+'</div>';{const bk=m.querySelector('.phback');if(bk)bk.onclick=e=>{e.stopPropagation();openPhone();};const mx=m.querySelector('.mx');if(mx)mx.onclick=e=>{e.stopPropagation();closeModal();};}
+  if(isSide){m.classList.add('side');sc.classList.add('sidescrim');m.querySelectorAll('.mb .sec,.mb .lrow>span:first-child,.mb .seg button').forEach(stripLead);}
+  const ab=document.createElement('div');ab.className='mact';if(actions&&!actions.length)ab.hidden=true;(actions||[{t:'Fechar',fn:closeModal}]).forEach(a=>{const btn=document.createElement('button');btn.className='mbtn'+(a.dis?' dis':'');btn.innerHTML='<b>'+(isSide?noEmoji(a.t):a.t)+'</b>'+(a.d?'<span>'+a.d+'</span>':'');btn.disabled=!!a.dis;if(!a.dis)btn.onclick=()=>a.fn&&a.fn();ab.appendChild(btn);});
   m.appendChild(ab);sc.appendChild(m);document.body.appendChild(sc);sc.onclick=e=>{if(e.target===sc&&!m.dataset.locked)closeModal();};return m;}
 function closeModal(){talkingTo=null;const s=document.getElementById('scrim');if(s)s.remove();if(phoneCtx)setTimeout(()=>{if(!document.getElementById('scrim'))phoneCtx=false;},0);}
 
 /* ---- componentes do visual novo: linhas de ação (painéis) e grade de escolhas (cartões) ---- */
 const noEmoji=t=>String(t).replace(/^[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}️‍\s]+/u,'');
+/* linha de app: o={lead,t,d,r,cls,attr,chev} · lead = picT('icone') ou avT('Nome',online) */
+const picT=ic=>'<i class="pic">'+icon(ic)+'</i>',avT=(n,on)=>'<i class="pav'+(on?' on':'')+'">'+esc(initials(n))+'</i>';
+function prow(o){return '<div class="prow'+(o.cls?' '+o.cls:'')+'"'+(o.attr||'')+'>'+(o.lead||'')+'<span class="t"><b>'+o.t+'</b>'+(o.d?'<span>'+o.d+'</span>':'')+'</span>'+(o.r!=null?'<span class="r">'+o.r+'</span>':'')+(o.chev?icon('chev'):'')+'</div>';}
+function pEmpty(ic,t,d){return '<div class="pempty"><i>'+icon(ic)+'</i><b>'+t+'</b><span>'+d+'</span></div>';}
+function stripLead(el){/* tira o emoji do início do primeiro texto de um elemento (visual novo: ícones são SVG) */
+  const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){if(!n.nodeValue.trim())continue;const v=noEmoji(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;return;}}
 function actRows(m,rows){const box=m.querySelector('.mb');box.insertAdjacentHTML('beforeend',rows.map((r,i)=>'<button class="arow" data-ar="'+i+'"'+(r.dis?' disabled':'')+'><i>'+icon(r.ic)+'</i><span class="t">'+r.t+(r.d?'<span>'+r.d+'</span>':'')+'</span>'+(r.v?'<span class="v">'+r.v+'</span>':'')+icon('chev')+'</button>').join(''));
   box.querySelectorAll('[data-ar]').forEach(b=>b.onclick=()=>{const r=rows[+b.dataset.ar];if(r&&!r.dis)r.fn();});}
 function choiceGrid(m,acts){const box=m.querySelector('.mb');box.insertAdjacentHTML('beforeend','<div class="cgrid">'+acts.map((a,i)=>'<button data-cg="'+i+'"'+(a.dis?' disabled':'')+(a.ghost?' class="ghost"':'')+'>'+noEmoji(a.t)+(a.d?'<span>'+a.d+'</span>':'')+'</button>').join('')+'</div>');
@@ -5498,10 +5538,10 @@ function openListing(l){const n=NICHE[l.niche]||NICHES[0];const hp=Math.ceil(l.v
    .concat(l.is_public?[{t:'⚔️ Aquisição hostil ('+money(hp)+')',d:S.phase<3?'Fase 3+':S.cash<hp?'Caixa insuficiente':'Compra as ações na bolsa — sem pedir licença',dis:S.phase<3||S.cash<hp,fn:async()=>{closeModal();await MP.hostile(l,hp);}}]:[]).concat([{t:'↩ Voltar',fn:openMarket}]));}
 function openFriends(){side();MP.unread=0;buildToolbar();const on=Object.values(MP.online);const deals=MP.deals.filter(d=>d.status==='pending');
   const body=!MP.on?'<p>'+esc(MP.status)+'</p><p class="small">O jogo funciona offline (save local). Para jogar com amigos, o servidor precisa estar configurado — ver <b>town/README.md</b>.</p>':
-   '<div class="sec">🟢 ONLINE AGORA ('+on.length+')</div>'+(on.map(p=>'<div class="lrow"><span><b>'+esc(p.name)+'</b>'+(p.id===MP.uid?' (você)':'')+'</span><span class="dim">Fase '+(p.phase|0)+' · '+money(p.net||0)+'</span></div>').join('')||'<div class="dim">Só você.</div>')+
-   (deals.length?'<div class="small" style="margin-top:6px">✉️ '+deals.length+' oferta(s) de empresa pendente(s): veja no 📱 → 🦈 Mercado.</div>':'')+
-   '<div class="sec">🏆 RANKING DE PATRIMÔNIO</div>'+(MP.board.map((p,i)=>'<div class="lrow"><span>'+(i+1)+'. <b>'+esc(p.name)+'</b>'+(p.id===MP.uid?' (você)':'')+'</span><span class="dim">Fase '+p.phase+' · '+money(p.net_worth)+'</span></div>').join('')||'<div class="dim">Carregando…</div>')+
-   '<div class="sec">💬 CHAT</div><div class="chat" id="chatBox">'+MP.chat.map(m=>'<div><b>'+esc(m.name)+':</b> '+esc(m.text)+'</div>').join('')+'</div><div class="chatin"><input id="chatIn" maxlength="200" placeholder="Mensagem para quem está online…"><button class="sbtn" id="chatSend">Enviar</button></div>';
+   '<div class="sec">Online agora · '+on.length+'</div>'+(on.map(p=>prow({lead:avT(p.name,true),t:esc(p.name)+(p.id===MP.uid?' <span style="color:var(--dim);font-weight:400">(você)</span>':''),d:'Fase '+(p.phase|0),r:'<b>'+money(p.net||0)+'</b>',cls:'nolink'})).join('')||'<p class="psub">Só você.</p>')+
+   (deals.length?'<p class="psub" style="margin-top:8px">'+deals.length+' oferta(s) de empresa pendente(s): veja no Mercado do celular.</p>':'')+
+   '<div class="sec">Ranking de patrimônio</div>'+(MP.board.map((p,i)=>prow({lead:'<i class="rk'+(i<3?' top':'')+'">'+(i+1)+'º</i>',t:esc(p.name)+(p.id===MP.uid?' <span style="color:var(--dim);font-weight:400">(você)</span>':''),d:'Fase '+p.phase,r:'<b>'+money(p.net_worth)+'</b>',cls:'nolink'+(p.id===MP.uid?' me':'')})).join('')||'<p class="psub">Carregando…</p>')+
+   '<div class="sec">Chat</div><div class="chat" id="chatBox">'+MP.chat.map(m=>'<div><b>'+esc(m.name)+':</b> '+esc(m.text)+'</div>').join('')+'</div><div class="chatin"><input id="chatIn" maxlength="200" placeholder="Mensagem para quem está online…"><button class="sbtn" id="chatSend">Enviar</button></div>';
   modal('🌐','Online agora',body,[{t:'🔄 Atualizar',fn:async()=>{await MP.refreshAll();openFriends();}},{t:'↩ Fechar',fn:closeModal}]);
   const cb=document.getElementById('chatBox');if(cb)cb.scrollTop=cb.scrollHeight;
   const send=()=>{const i=document.getElementById('chatIn');if(i&&i.value.trim()){MP.say(i.value.trim());i.value='';}};
@@ -5515,7 +5555,7 @@ function statsHTML(){const net=netWorth(),prof=companies.reduce((t,c)=>t+coProfi
   return '<div class="bigv">'+money(net)+'</div><div class="bigs"><b class="'+(gain>=0?'up':'down')+'">'+(gain>=0?'+':'')+money(gain)+'</b> desde que você chegou'+(pos>=0?' · '+(pos+1)+'º de '+MP.board.length+' em Wall Street':'')+'</div>'+
     '<div class="figs">'+fig('Caixa',money(S.cash),S.cash<0?'var(--red)':'')+fig('Lucro por dia',(prof>=0?'+':'')+money(prof),prof>=0?'var(--green)':'var(--red)')+fig('Dívida',money(S.debt),S.debt>0?'var(--red)':'')+fig('Equipe',totalStaff()+' de '+staffCap())+'</div>'+ch+
     '<div class="sec">SUAS EMPRESAS</div>'+(companies.length?companies.map(coRow).join(''):'<p class="small">Nenhuma ainda. Funde a primeira em ▦ → Construir.</p>')+
-    '<div class="sec">ÚLTIMOS ACONTECIMENTOS</div>'+FEED.slice(0,4).map(f=>'<div class="small">'+dateOf(f.d)+' · '+esc(f.h)+'</div>').join('');}
+    '<div class="sec">ÚLTIMOS ACONTECIMENTOS</div>'+FEED.slice(0,4).map(f=>'<div class="small">'+dateOf(f.d)+' · '+esc(noEmoji(f.h))+'</div>').join('');}
 function openStats(){side();modal('','Patrimônio',statsHTML(),[]);bindCoRows();}
 function openObjectives(){side();const o=currentObjective();modal('📋','Objetivos · Fase '+S.phase+' ('+S.phaseName+')','<p class="small">'+o.tip+'</p>'+o.objs.map(ob=>{const p=Math.min(100,ob.cur/ob.max*100);return '<div class="lab"><span>'+ob.lab+'</span><b>'+(ob.money?money(ob.cur)+'/'+money(ob.max):ob.cur+'/'+ob.max)+'</b></div><div class="bar g"><i style="width:'+p+'%"></i></div>';}).join('')+
   '<div class="sec">📰 NOTÍCIAS</div>'+(FEED.slice(0,12).map(f=>'<div class="small">'+dateOf(f.d)+' · '+esc(f.h)+'</div>').join('')||'<div class="dim">Nada ainda.</div>'),[{t:'↩ Fechar',fn:closeModal}]);}
@@ -5697,7 +5737,7 @@ function futureItems(){const t=S.assets&&S.assets.home||0,base=45+S.phase*S.phas
   if(S.job){const j=JOBS.find(x=>x.id===S.job.id);if(j)L.push({t:'Salário · '+j.co+' (se fizer o turno)',a:jobPay(j,S.job.level),c:'salario',maybe:1,note:'turno às '+fmtHour(j.hour)});}
   const net=L.filter(x=>!x.maybe).reduce((s,x)=>s+x.a,0);return {L,net};}
 let bankTab='saldo';
-function openBank(tab){side();if(tab)bankTab=tab;installLedger();const tabs=[['saldo','💰 Conta'],['extrato','🧾 Extrato'],['futuros','📅 Futuros'],['invest','📈 Investir'],['credito','🏦 Crédito']];
+function openBank(tab){side();if(tab)bankTab=tab;installLedger();const tabs=[['saldo','Conta'],['extrato','Extrato'],['futuros','Futuros'],['invest','Investir'],['credito','Crédito']];
   let body='<div class="seg" style="margin-bottom:8px">'+tabs.map(([k,l])=>'<button data-bk="'+k+'" class="'+(k===bankTab?'on':'')+'">'+l+'</button>').join('')+'</div>';
   const lim=loanLimit(),avail=Math.max(0,lim-S.debt),inv=S.inv?invValue():0,F=futureItems();const col=a=>a>=0?'var(--green)':'var(--red)';const sg=a=>(a>=0?'+':'−')+money(Math.abs(a));
   let acts=[];
@@ -5857,10 +5897,13 @@ async function loadRecentDMs(){if(!MP.on)return;const {data}=await MP.sb.from('d
   if(miss.length){const {data:pl}=await MP.sb.from('players').select('id,name').in('id',miss);for(const p of pl||[])DM.names[p.id]=p.name;}DM.recent=ids.slice(0,12);}
 function openContacts(fresh){side();if(!fresh)Promise.all([loadRecentDMs(),loadSeen((S.friends||[]).map(f=>f.id).filter(id=>!MP.online[id]))]).then(()=>{if(DM.contactsOpen)openContacts(true);});const on=Object.values(MP.online).filter(p=>p.id!==MP.uid),fr=S.friends||[];const ids=new Set(fr.map(f=>f.id));
   const extra=[...new Set(Object.keys(DM.unread).filter(id=>DM.unread[id]).concat(DM.recent))].filter(id=>!ids.has(id)).map(id=>({id,name:DM.names[id]||'Jogador'}));
-  const row=(f,online)=>'<div class="lrow" data-dm="'+f.id+'" data-nm="'+esc(f.name)+'"><span>'+(online?'🟢':'⚪')+' <b>'+esc(f.name)+'</b>'+(DM.unread[f.id]?' <span class="badge">'+DM.unread[f.id]+'</span>':'')+'<br><span class="small">'+(online?'📍 '+esc(whereIs(f.id)||'online agora'):agoTxt(DM.seenAt[f.id]))+'</span></span><span>'+(online&&whereIs(f.id)?'<button class="sbtn" data-go="'+f.id+'">📍 Ir</button> ':'')+'<span class="small">conversar ›</span></span></div>';
-  const body=!MP.on?'<p class="small">Sem conexão com o servidor. Faça login para conversar com outros jogadores.</p>':
-    (fr.length||!extra.length?'<div class="sec">👥 SEUS AMIGOS</div>':'')+(fr.map(f=>row(f,!!MP.online[f.id])).join('')||(extra.length?'':'<p class="small">Nenhum amigo ainda. Amigos são outros jogadores: chegue perto de um no mapa e toque em <b>Falar</b>, ou adicione alguém online abaixo.</p>'))+(extra.length?'<div class="sec">💬 CONVERSAS</div>'+extra.map(f=>row(f,!!MP.online[f.id])).join(''):'')+
-    '<div class="sec">🟢 ONLINE AGORA</div>'+(on.map(p=>'<div class="lrow"><span><b>'+esc(p.name)+'</b><br><span class="small">Fase '+(p.phase|0)+' · '+money(p.net||0)+(whereIs(p.id)?' · 📍 '+esc(whereIs(p.id)):'')+'</span></span><span>'+(ids.has(p.id)?'<span class="small">amigo ✔</span>':'<button class="sbtn" data-addf="'+p.id+'" data-nm="'+esc(p.name)+'">Adicionar</button>')+' <button class="sbtn" data-dm="'+p.id+'" data-nm="'+esc(p.name)+'">💬</button></span></div>').join('')||'<p class="small">Só você está online agora.</p>');
+  const row=(f,online)=>prow({lead:avT(f.name,online),t:esc(f.name)+(DM.unread[f.id]?' <span class="badge" style="position:static;display:inline-block">'+DM.unread[f.id]+'</span>':''),
+      d:online?esc(whereIs(f.id)||'online agora'):agoTxt(DM.seenAt[f.id]),attr:' data-dm="'+f.id+'" data-nm="'+esc(f.name)+'"',
+      r:(online&&whereIs(f.id)?'<button class="ib" data-go="'+f.id+'" aria-label="Ir até lá">'+icon('pin')+'</button>':''),chev:true});
+  const body=!MP.on?pEmpty('online','Sem conexão','Faça login para conversar com outros jogadores.'):
+    (fr.length||!extra.length?'<div class="sec">Seus amigos</div>':'')+(fr.map(f=>row(f,!!MP.online[f.id])).join('')||(extra.length?'':pEmpty('net','Nenhum amigo ainda','Amigos são outros jogadores: chegue perto de um no mapa e toque em <b>Falar</b>, ou adicione alguém online abaixo.')))+(extra.length?'<div class="sec">Conversas</div>'+extra.map(f=>row(f,!!MP.online[f.id])).join(''):'')+
+    '<div class="sec">Online agora</div>'+(on.map(p=>prow({lead:avT(p.name,true),t:esc(p.name),d:'Fase '+(p.phase|0)+' · '+money(p.net||0)+(whereIs(p.id)?' · '+esc(whereIs(p.id)):''),cls:'nolink',
+      r:'<span style="display:flex;gap:6px;align-items:center">'+(ids.has(p.id)?'<span class="st ok">amigo</span>':'<button class="ib txt" data-addf="'+p.id+'" data-nm="'+esc(p.name)+'">Adicionar</button>')+'<button class="ib" data-dm="'+p.id+'" data-nm="'+esc(p.name)+'" aria-label="Conversar">'+icon('chat')+'</button></span>'})).join('')||'<p class="psub">Só você está online agora.</p>');
   const m=modal('👥','Amigos',body,[{t:'Fechar',fn:()=>{DM.contactsOpen=false;closeModal();}}]);DM.contactsOpen=true;
   m.querySelectorAll('[data-dm]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();DM.contactsOpen=false;openDM(b.dataset.dm,b.dataset.nm);});
   m.querySelectorAll('[data-go]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();DM.contactsOpen=false;goToPlayer(b.dataset.go);});
@@ -5885,9 +5928,13 @@ async function loadUnreadDMs(){if(!MP.on)return;const {data}=await MP.sb.from('d
   const n=Object.values(DM.unread).reduce((a,b)=>a+b,0);if(n)toast('💬 '+n+' mensagem(ns) nova(s) no celular');buildToolbar();}
 // Contatos = sua rede de network (pessoas do jogo que você conheceu na cidade)
 function openNetwork(){side();const L=contacts.slice().sort((a,b)=>b.rel-a.rel);const lvl=r=>r>=60?'aliado(a)':r>=35?'próximo(a)':r>=15?'conhecido(a)':'estranho(a)';
-  const body=L.length?'<p class="small">Pessoas que você conheceu pela cidade. A relação cai se vocês ficam muito tempo sem se falar.</p>'+L.map((c,i)=>'<div class="lrow"><span>'+(c.ico||'👤')+' <b>'+esc(c.name)+'</b><br><span class="small">'+esc(c.role||'')+' · '+lvl(c.rel)+' ('+Math.round(c.rel)+') · '+(c.last>0?(S.day-c.last===0?'falaram hoje':'último encontro há '+(S.day-c.last)+' dia(s)'):'ainda não conversaram')+'</span></span><span><button class="sbtn" data-call="'+i+'">📞 Ligar</button> <button class="sbtn" data-where="'+i+'">📍</button></span></div>').join(''):
-    '<p class="small">Nenhum contato de network ainda. Puxe conversa com as pessoas na rua (botão <b>Abordar</b>) e troque contato com quem vale a pena: investidores, banqueiros, clientes, mentores…</p>';
-  const m=modal('📇','Contatos · network',body,[{t:'👥 Amigos (jogadores)',fn:()=>openContacts()},{t:'Fechar',fn:closeModal}]);
+  const when=c=>c.last>0?(S.day-c.last===0?'falaram hoje':'último encontro há '+(S.day-c.last)+' dia'+(S.day-c.last>1?'s':'')):'ainda não conversaram';
+  const body=L.length?'<p class="psub">Pessoas que você conheceu pela cidade. A relação cai se vocês ficam muito tempo sem se falar.</p>'+L.map((c,i)=>prow({lead:avT(c.name),t:esc(c.name),
+      d:esc(c.role||'')+' · '+lvl(c.rel)+' · '+when(c)+'<span class="relb"><i style="width:'+Math.max(3,Math.min(100,Math.round(c.rel)))+'%"></i></span>',
+      r:'<button class="ib" data-call="'+i+'" aria-label="Ligar para '+esc(c.name)+'">'+icon('phone')+'</button>',attr:' data-call="'+i+'"',cls:''})
+      .replace('<span class="r">','<span class="r" style="display:flex;gap:6px"><button class="ib" data-where="'+i+'" aria-label="Onde está">'+icon('pin')+'</button>')).join(''):
+    pEmpty('contatos','Nenhum contato ainda','Puxe conversa com as pessoas na rua (botão <b>Abordar</b>) e troque contato com quem vale a pena: investidores, banqueiros, clientes, mentores.');
+  const m=modal('📇','Contatos',body,[{t:'Amigos (jogadores)',fn:()=>openContacts()},{t:'Fechar',fn:closeModal}]);
   m.querySelectorAll('[data-call]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();openContact(L[+b.dataset.call]);});
   m.querySelectorAll('[data-where]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();const c=L[+b.dataset.where],w=workers.find(x=>x.contact===c);if(!w)return toast(c.name.split(' ')[0]+' não está na rua agora');if(INT.active)exitInterior();closeModal();setWaypoint(w.x,w.y,c.name);toast('📍 Rota até '+c.name.split(' ')[0]);});}
 function dmUnreadTotal(){return Object.values(DM.unread).reduce((a,b)=>a+(b||0),0);}
