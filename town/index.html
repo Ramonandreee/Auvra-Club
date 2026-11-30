@@ -4556,7 +4556,7 @@ const MUSEU_FACTS=[['📜','O Acordo de Buttonwood','Em 1792, 24 corretores assi
   ['🏛️','O primeiro Congresso','Em 1789, o primeiro Congresso dos Estados Unidos se reuniu aqui, quando Nova York era a capital do país.'],
   ['📈','A fita de cotações','A partir de 1867, o telégrafo de cotações (o stock ticker) imprimia os preços em fitas de papel. Daí vem o nome "ticker".']];
 function museuExtras(){[[-6,-3],[0,-3],[6,-3],[-6,2]].forEach(([x,z],i)=>{const f=MUSEU_FACTS[i];prop(x,z+1.2,f[0],f[1],'Exposição',()=>{if(!S.museu||S.museu.d!==S.day)S.museu={d:S.day,seen:[]};const first=!S.museu.seen.includes(i);if(first){S.museu.seen.push(i);gainSkill('leadership',0.05);}modal(f[0],f[1],'<p>'+f[2]+'</p>'+(first?'<p class="small">🧭 Liderança +0,05</p>':''),[{t:'Ok',fn:closeModal}]);},1.3);});}
-function igrejaExtras(B,D){const I=imat();const vx=-3.2,vz=-D/2+3.4;B.add(I.gold,xf(new THREE.BoxGeometry(1.4,0.9,0.5),vx,0.45,vz));obst(vx,vz,1.4,0.5);
+function igrejaExtras(B,D){const I=imat();const vx=-4.6,vz=-D/2+3.4;B.add(I.gold,xf(new THREE.BoxGeometry(1.4,0.9,0.5),vx,0.45,vz));obst(vx,vz,1.4,0.5);
   const flame=std({color:0xffc060,emissive:new THREE.Color(0xffa030),emissiveIntensity:2.2});INT.mats.push(flame);for(let i=0;i<5;i++)B.add(flame,xf(new THREE.SphereGeometry(0.035,6,4),vx-0.5+i*0.25,0.98,vz));
   prop(vx,vz+0.9,'🕯️','Acender uma vela','Um momento de calma · $1',()=>{if(S.vela===S.day)return toast('🕯️ Sua vela continua acesa.');if(S.cash<1)return toast('Caixa insuficiente');S.cash-=1;S.vela=S.day;S.energy=Math.min(S.energy+2,120);refreshHUD();toast('🕯️ Vela acesa. ⚡+2');},1.2);}
 function restExtras(){const ok=()=>{const h=nowHour();return (h>=11.5&&h<15)||(h>=19&&h<22.5);};
@@ -4689,8 +4689,9 @@ function updateSleep(dt){const F=SLEEPFX;if(!F)return;F.t+=dt;const k=F.t/F.dur;
   const b=INT.bed;if(b&&heroMesh){heroMesh.rotation.set(-Math.PI/2,0,0);heroMesh.position.set(IORIG.x+b.x,0.7,IORIG.z+b.z+0.88);}
   if(k>=1){SLEEPFX=null;if(heroMesh){heroMesh.rotation.set(0,0,0);}if(b){hero.x=PX(IORIG.x+b.x+1.25);hero.y=PX(IORIG.z+b.z+0.4);}toast('🛏️ Bom dia! '+fmtHour(nowHour())+' · energia ⚡'+Math.round(S.energy));}}
 /* ---- concessionária: carros girando em plataformas ---- */
-function buildShowroom(B){const I=imat();const W=26,D=15;buildRoom(B,W,D,I.marbleF,{wall:I.wallDark,H:5});const n=CAR_DEF.length-1;
-  for(let i=1;i<=n;i++){const x=-W/2+3+(i-1)*((W-6)/(n-1)),z=-1.5;B.add(I.platform,xf(new THREE.CylinderGeometry(2.4,2.5,0.18,32),x,0.09,z));obst(x,z,4.4,4.4);
+function buildShowroom(B){const I=imat();const W=31,D=15; // 6 carros girando com 5 m entre eles (antes 4 m: as plataformas se encostavam)
+  buildRoom(B,W,D,I.marbleF,{wall:I.wallDark,H:5});const n=CAR_DEF.length-1;
+  for(let i=1;i<=n;i++){const x=-W/2+3+(i-1)*((W-6)/(n-1)),z=-1.5;B.add(I.platform,xf(new THREE.CylinderGeometry(2.3,2.4,0.18,32),x,0.09,z));obst(x,z,4.4,4.4);
     const car=buildPlayerCar(i);car.position.set(x,0.18,z);car.rotation.y=i*0.7;INT.group.add(car);INT.spin.push(car);const def=CAR_DEF[i];
     prop(x,z+2.8,'🚗',def.n,money(def.p)+' · '+(S.assets&&S.assets.car===i?'é o seu':'ver com o vendedor'),()=>INT.staffP?salesCar(INT.staffP,i):openCarOffer(i),1.6);}
   B.add(I.deskDark,xf(new THREE.BoxGeometry(2.6,1.05,0.8),W/2-3,0.525,D/2-3));obst(W/2-3,D/2-3,2.6,0.8);
@@ -4871,18 +4872,21 @@ function updateDelivery(){if(!DELIVERY)return;const left=DELIVERY.lim-(performan
 /* ---- ENTREVISTAS no RH: candidatos de carne e osso na sala de espera ---- */
 function candidatesFor(co){if(co.candDay!==S.day){co.candDay=S.day;const slots=maxStaff(co)-co.employees.length;const n=Math.max(0,Math.min(slots,1+Math.floor(S.rep.talent/12),4));
     co.cands=Array.from({length:n},()=>{const star=Math.random()<0.12+S.rep.talent/300;const e=genPerson(star);const red=Math.random()<0.18;return {e,red,loyal:ri(20,95),ask:Math.round(e.salary*(1+e.ambition/220)),cv:Math.min(99,e.competence+(red?ri(8,18):ri(-4,4))),known:{},asked:0,star,until:star?S.day+2:null};});}return co.cands||[];}
-function interview(co,c,p){INT.talkP=p;const e=c.e,k=c.known,left=3-c.asked;
+function hireGain(co,e,comp){const r0=coRevenue(co),t=Object.assign({},e,{competence:comp==null?e.competence:comp});co.employees.push(t);const r1=coRevenue(co);co.employees.pop();return Math.round((r1-r0)*stakeOf(co));} // quanto a pessoa soma à receita por dia
+function interview(co,c,p){INT.talkP=p;const e=c.e,k=c.known,left=3-c.asked;if(S.tut&&S.tut.b)S.tut.b.iv=1;
+  const gain=hireGain(co,e,k.exp?e.competence:c.cv),pays=k.ask&&gain>=c.ask;
   const fact=(lab,val,st,cls,vc)=>'<div>'+lab+'<b'+(vc?' style="color:'+vc+'"':'')+(val==='?'?' class="q"':'')+'>'+val+'</b><i class="'+(cls||'')+'">'+st+'</i></div>';
   const loyal=c.loyal>60?'alta':c.loyal>35?'média':'baixa';
   const QS=[['exp','"Fale da sua experiência"','Revela a competência real'],['mot','"O que te motiva?"','Revela ambição e lealdade'],['hard','"Conte uma situação difícil"','Pode revelar um alerta'],['ask','"Qual a sua pretensão?"','Revela o salário pedido']].filter(q=>!k[q[0]]);
   const body='<div class="who"><span class="pav">'+esc(initials(e.name))+'</span><div><b>'+esc(e.name)+'</b><span>Candidato(a) a '+esc(e.role)+' · '+esc(co.name)+'</span></div><span class="qchip">'+c.asked+' de 3 perguntas</span></div>'+
     '<div class="facts">'+fact('Competência',k.exp?e.competence:c.cv,k.exp?'✓ confirmada':'no currículo',k.exp?'ok':'')+fact('Pretensão',k.ask?money(c.ask)+'/dia':'?',k.ask?'✓ informada':'falta perguntar',k.ask?'ok':'',k.ask?'var(--gold)':'')+
       fact('Ambição',k.mot?e.ambition:'?',k.mot?'✓ sabida':'falta perguntar',k.mot?'ok':'')+fact('Lealdade',k.mot?loyal:'?',k.mot?'✓ sabida':'falta perguntar',k.mot?(loyal==='baixa'?'no':'ok'):'')+'</div>'+
+    '<p class="dnote">Rende para a loja <b style="color:var(--gold)">~'+money(gain)+'/dia</b>'+(k.exp?'':' (pelo currículo)')+(k.ask?' · custa '+money(c.ask)+'/dia · '+(pays?'<b class="up">✓ se paga</b>':'<b class="down">ainda não se paga</b>: amplie a loja ou otimize a operação antes'):' · pergunte a pretensão para saber se se paga')+'</p>'+
     (c.star?'<p class="dnote" style="color:var(--gold)">⭐ Talento disputado: tem proposta de um concorrente até '+dateOf(c.until)+'.</p>':'')+(k.flag?'<p class="dnote" style="color:var(--red)">🚩 Na pergunta difícil, culpou a equipe anterior por tudo.</p>':k.hard?'<p class="dnote" style="color:var(--green)">✔ Respondeu bem à situação difícil.</p>':'')+
     (left>0&&QS.length?'<div class="ask">Você ainda pode fazer '+left+(left===1?' pergunta':' perguntas')+'</div><div class="qs">'+QS.map(q=>'<button data-q="'+q[0]+'">'+q[1]+'<span>'+q[2]+'</span></button>').join('')+'</div>':'')+
     '<div class="dacts"><button class="ghost" data-h="drop">Dispensar</button><button data-h="less">Oferecer −10%</button><button data-h="more">Oferecer +10%</button><button class="pri" data-h="ask">'+(k.ask?'Contratar por '+money(c.ask)+'/dia':'Contratar pela pretensão')+'</button></div>';
   const hire=(sal,mood)=>{const acc=sal>=c.ask||Math.random()<0.25+(100-e.ambition)/160;if(!acc){co.cands.splice(co.cands.indexOf(c),1);S.rep.talent=Math.max(0,S.rep.talent-0.5);closeModal();toast(e.name+' recusou a proposta');removeCand(p);return;}
-    e.salary=sal;e.happy=Math.min(100,(e.happy||62)+mood);if(c.red)e.competence=Math.max(30,e.competence-6);if(actHire(co,e)){co.cands.splice(co.cands.indexOf(c),1);closeModal();toast('🤝 '+e.name+' contratado(a) por '+money(sal)+'/dia');removeCand(p);refreshHUD();}};
+    e.salary=sal;e.happy=Math.min(100,(e.happy||62)+mood);if(c.red)e.competence=Math.max(30,e.competence-6);const g=hireGain(co,e);if(actHire(co,e)){if(g>=sal){S.flags=S.flags||{};S.flags.goodHire=1;}co.cands.splice(co.cands.indexOf(c),1);closeModal();toast('🤝 '+e.name+' contratado(a) por '+money(sal)+'/dia'+(g>=sal?' · se paga':' · ainda não se paga'));removeCand(p);refreshHUD();}};
   const m=modal('🧑‍💼','',body,[]);m.classList.add('decide');LAST_MODAL.t='Entrevista · '+e.name;
   m.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const key=b.dataset.q;k[key]=true;c.asked++;if(key==='hard'&&c.red)k.flag=true;interview(co,c,p);});
   m.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{const h=b.dataset.h;if(h==='drop'){co.cands.splice(co.cands.indexOf(c),1);closeModal();removeCand(p);}else if(h==='less')hire(Math.round(c.ask*0.9),-4);else if(h==='more')hire(Math.round(c.ask*1.1),14);else hire(c.ask,4);});}
@@ -5367,9 +5371,9 @@ function closeModal(){talkingTo=null;const s=document.getElementById('scrim');if
 function kpi(k,v,c){return '<div class="kpi"><div class="k">'+k+'</div><div class="v" style="color:'+(c||'var(--cream)')+'">'+v+'</div></div>';}
 function badges(co){return (co.managed?'<span class="tag">🧑‍✈️ gerida</span>':'')+(co.public?'<span class="tag">📊 aberta · você tem '+Math.round(stakeOf(co)*100)+'%</span>':(stakeOf(co)<1?'<span class="tag">🤝 você tem '+Math.round(stakeOf(co)*100)+'%</span>':''))+(co.acquired?'<span class="tag">🦈 adquirida</span>':'');}
 const after=(fn)=>()=>{fn();checkPhase();refreshHUD();refreshObj();};
-function openCompany(co){if(!companies.includes(co))return closeModal();const n=NICHE[co.niche];const rev=coRevenue(co),prof=rev-coCosts(co),val=coValue(co),syn=coSynergy(co),comp=competition(co);
+function openCompany(co){if(!companies.includes(co))return closeModal();side();const n=NICHE[co.niche];const rev=coRevenue(co),prof=rev-coCosts(co),val=coValue(co),syn=coSynergy(co),comp=competition(co);
   modal(n.ico,esc(co.name)+' · '+n.name,
-   '<div class="kpis">'+kpi('Valuation',money(val),'var(--gold)')+kpi('Lucro/dia',(prof>=0?'+':'')+money(prof),prof>=0?'var(--green)':'var(--red)')+kpi('Equipe',co.employees.length+'/'+maxStaff(co))+kpi('Operação',Math.round(co.ops)+'%')+'</div>'+
+   '<div class="kpis">'+kpi('Valor',money(val),'var(--gold)')+kpi('Lucro/dia',(prof>=0?'+':'')+money(prof),prof>=0?'var(--green)':'var(--red)')+kpi('Equipe',co.employees.length+'/'+maxStaff(co))+kpi('Operação',Math.round(co.ops)+'%')+'</div>'+
    '<div style="margin:6px 0">'+badges(co)+(syn>1.001?'<span class="tag" style="color:var(--gold)">✦ sinergia ×'+syn.toFixed(2)+'</span>':'')+(comp<0.999?'<span class="tag" style="color:var(--red)">⚔️ concorrência −'+Math.round((1-comp)*100)+'%</span>':'')+'</div>'+
    '<p class="small">Escala ×'+co.scale.toFixed(2)+' · Expandir aumenta a capacidade (receita e vagas). Funcionários só se pagam com escala.</p>',
    [{t:'🧑‍💼 Contratar',d:'Vagas '+co.employees.length+'/'+maxStaff(co)+' · distrito '+totalStaff()+'/'+staffCap(),fn:()=>hireInto(co)},
@@ -5377,7 +5381,7 @@ function openCompany(co){if(!companies.includes(co))return closeModal();const n=
     {t:'📈 Otimizar operação ('+money(opsCost(co))+' · ⚡20)',d:co.opsDay===S.day?'Já feito hoje':'+eficiência (1×/dia)',fn:after(()=>{if(actImproveOps(co))toast('Operação otimizada');openCompany(co);}),dis:co.opsDay===S.day},
     co.managed?null:{t:'🧑‍✈️ Contratar gerente',d:'Operação decai bem mais devagar',fn:after(()=>{if(!actManager(co))toast('Sem vaga p/ gerente');openCompany(co);})},
     (!co.public&&S.phase>=3)?{t:'📊 IPO',d:val>=IPO_MIN?'Vende 35% na bolsa (~'+money(val*0.35)+')':'Precisa valer '+money(IPO_MIN),dis:val<IPO_MIN,fn:()=>ipoModal(co)}:null,
-    {t:'🏷️ Vender ('+money(sellValue(co))+')',d:'Exit para um fundo',fn:()=>sellModal(co)},
+    {t:'🏷️ Vender ('+money(sellValue(co))+')',d:'Venda para um fundo de investimento',fn:()=>sellModal(co)},
     {t:'↩ Fechar',fn:closeModal}].filter(Boolean));}
 function sellModal(co){const v=sellValue(co);modal('🏷️','Vender '+esc(co.name),'<p>Um fundo avalia sua parte em <b style="color:var(--gold)">'+moneyFull(v)+'</b>.</p>',[{t:'✅ Vender por '+money(v),fn:after(()=>{doSell(co,v);toast('Exit: '+money(v));closeModal();})},{t:'↩ Manter',fn:()=>openCompany(co)}]);}
 function ipoModal(co){const val=coValue(co);modal('📊','Abrir capital — '+esc(co.name),'<p>A Bolsa compra <b>35%</b> da empresa por ~<b style="color:var(--gold)">'+money(val*0.35)+'</b>. Você segue no comando, mas passa a ter '+Math.round(stakeOf(co)*65)+'% dos lucros e do valor.</p><p class="small">Empresas abertas podem sofrer <b>aquisição hostil</b> de outros jogadores.</p>',
@@ -5386,7 +5390,7 @@ function hireInto(co){const cands=[genPerson(),genPerson(),genPerson()];
   modal('🧑‍💼','Entrevistas · '+esc(co.name),'<p class="small">Competência puxa receita; salário puxa custo. Reputação de talento melhora os candidatos.</p>',
     cands.map(c=>({t:esc(c.name)+' — '+c.role,d:'Competência '+c.competence+' · '+moneyFull(c.salary)+'/dia',fn:after(()=>{if(actHire(co,c))toast('Contratado: '+c.name);openCompany(co);})})).concat([{t:'↩ Voltar',fn:()=>openCompany(co)}]));}
 function openRival(r){if(!rivals.includes(r))return closeModal();const n=NICHE[r.niche];const price=rivalPrice(r);
-  modal(n.ico,esc(r.name)+' · concorrente','<div class="kpis">'+kpi('Valuation',money(r.value),'var(--red)')+kpi('Setor',n.name)+kpi('Equipe',r.staff)+kpi('Preço (M&A)',money(price),'var(--gold)')+'</div><p class="small">Concorrentes no mesmo setor reduzem sua receita. Comprar elimina a concorrência e o prédio vira seu.</p>',
+  modal(n.ico,esc(r.name)+' · concorrente','<div class="kpis">'+kpi('Valor',money(r.value),'var(--red)')+kpi('Setor',n.name)+kpi('Equipe',r.staff)+kpi('Preço (M&A)',money(price),'var(--gold)')+'</div><p class="small">Concorrentes no mesmo setor reduzem sua receita. Comprar elimina a concorrência e o prédio vira seu.</p>',
   [{t:'🦈 Adquirir por '+money(price),d:S.phase<2?'Liberado na fase Crescimento':(S.cash<price?'Caixa insuficiente':'O prédio e a equipe viram seus'),dis:S.phase<2||S.cash<price,fn:after(()=>{const co=doAcquire(r);if(co){toast('🦈 Adquiriu '+co.name);MP.news(S.name+' adquiriu a '+co.name);openCompany(co);}})},{t:'↩ Fechar',fn:closeModal}]);}
 function openSede(){modal('📚','Seu painel — '+esc(S.name),'<div class="kpis">'+kpi('Patrimônio',money(netWorth()),'var(--gold)')+kpi('Energia','⚡'+Math.round(S.energy))+kpi('Negociação / Carisma',Math.round(S.skills.negotiation)+' / '+Math.round(S.skills.charisma))+kpi('Finanças / Liderança',Math.round(S.skills.finance)+' / '+Math.round(S.skills.leadership))+'</div>',
   [{t:'💻 Fazer freela (⚡30)',d:S.phase===1?'Dinheiro rápido para começar':'Rende menos agora que você é empresário',fn:after(()=>{const p=actFreelance();if(p)toast('💵 Freela: +'+money(p));openSede();})},
@@ -5428,7 +5432,7 @@ function openMarket(){side();const m=S.market;const deals=MP.deals.filter(d=>d.s
   document.querySelectorAll('.lrow[data-rv]').forEach(el=>el.onclick=()=>{const r=rivals.find(x=>x.id===el.dataset.rv);if(r)openRival(r);});
   document.querySelectorAll('.lrow[data-ls]').forEach(el=>el.onclick=()=>{const l=MP.listings.find(x=>x.id===el.dataset.ls);if(l)openListing(l);});}
 function openListing(l){const n=NICHE[l.niche]||NICHES[0];const hp=Math.ceil(l.value*1.5*l.stake);const offers=[1.1,1.3,1.6].map(f=>Math.ceil(l.value*f));
-  modal(n.ico,esc(l.name)+' · de '+esc(l.owner_name),'<div class="kpis">'+kpi('Valuation',money(l.value),'var(--gold)')+kpi('Lucro/dia',money(l.profit))+kpi('Equipe',l.employees)+kpi('Status',l.is_public?'Aberta ('+Math.round(l.stake*100)+'% do dono)':'Fechada')+'</div><p class="small">Ofertas ficam reservadas (o dinheiro sai do seu caixa) até '+esc(l.owner_name)+' responder. Recusou → você recebe de volta.</p>',
+  modal(n.ico,esc(l.name)+' · de '+esc(l.owner_name),'<div class="kpis">'+kpi('Valor',money(l.value),'var(--gold)')+kpi('Lucro/dia',money(l.profit))+kpi('Equipe',l.employees)+kpi('Status',l.is_public?'Aberta ('+Math.round(l.stake*100)+'% do dono)':'Fechada')+'</div><p class="small">Ofertas ficam reservadas (o dinheiro sai do seu caixa) até '+esc(l.owner_name)+' responder. Recusou → você recebe de volta.</p>',
    offers.map(p=>({t:'✉️ Oferecer '+money(p),d:S.phase<2?'Fase 2+':S.cash<p?'Caixa insuficiente':'Proposta amigável',dis:S.phase<2||S.cash<p,fn:async()=>{closeModal();await MP.makeOffer(l,p);}}))
    .concat(l.is_public?[{t:'⚔️ Aquisição hostil ('+money(hp)+')',d:S.phase<3?'Fase 3+':S.cash<hp?'Caixa insuficiente':'Compra as ações na bolsa — sem pedir licença',dis:S.phase<3||S.cash<hp,fn:async()=>{closeModal();await MP.hostile(l,hp);}}]:[]).concat([{t:'↩ Voltar',fn:openMarket}]));}
 function openFriends(){side();MP.unread=0;buildToolbar();const on=Object.values(MP.online);const deals=MP.deals.filter(d=>d.status==='pending');
@@ -5497,7 +5501,7 @@ const TUT=[
   {t:'Puxe conversa',d:()=>'Quem anda na calçada pode virar contato: cliente, investidor, mentor. Chegue perto de alguém e toque em Abordar.',ok:T=>T.b.talk},
   {t:'Funde sua empresa',d:()=>INT.active?'Saia do prédio. Depois: ▦ → 🔨 Construir → 🛍️ Varejo e confirme num terreno verde.':'Toque em ▦ → 🔨 Construir, escolha 🛍️ Varejo e confirme num terreno verde.',glow:2,ok:()=>companies.length>0},
   {t:'Durma em casa',d:()=>inKind()==='home'?'Toque na cama 🛏️: o dia passa e a energia volta.':'A obra fica pronta amanhã. Vá para casa (🏠), suba ao seu andar e durma.',w:tutHomeW,ok:()=>companies.some(c=>!(c.build>0))},
-  {t:'Contrate alguém',d:()=>inKind()==='office'?'Toque em quem está sentado na recepção e faça a entrevista.':'Sua loja abriu! Entre nela e entreviste o candidato da recepção.',w:tutCoW,ok:T=>S.hires>T.h0||totalStaff()>0}];
+  {t:'Entreviste um candidato',d:()=>inKind()==='office'?'Toque em quem está sentado na recepção. O cartão mostra quanto a pessoa rende e quanto custa: contrate só se ela se pagar.':'Sua loja abriu! Entre nela e converse com o candidato da recepção.',w:tutCoW,ok:T=>!!T.b.iv||S.hires>T.h0}];
 function tutNew(){return {i:0,f0:S.stats.freelas||0,h0:S.hires||0,b:{},walk:0};}
 /* O primeiro mês: depois do guia, o mentor leva o jogador até a fase 2 pelo caminho que o simulador mostra que funciona
    (rede de contatos, operação, contratos, escala, equipe que se paga). Mesmo cartão, mesmas regras: cada meta se cumpre sozinha. */
@@ -5514,8 +5518,8 @@ const MES=[
     done:()=>mesMsg('Primeiro contrato fechado. Cliente bem tratado volta a cada 8 dias.')},
   {t:'Amplie a loja',d:()=>{const co=companies[0];return 'Mais escala, mais receita. Junte '+(co?money(expandCost(co)):'caixa')+' e toque em 🏗️ Expandir operação na sua empresa.';},ok:()=>companies.some(c=>(c.expandN||0)>=1),
     done:()=>mesPay(400,'Agora a loja tem espaço para crescer. Expandir antes de contratar é o que separa quem cresce de quem só gasta.')},
-  {t:'Tenha 3 funcionários',d:()=>'Na entrevista, confira a competência antes de contratar: funcionário só se paga com escala. Equipe: '+totalStaff()+' de 3.',ok:()=>totalStaff()>=3,
-    done:()=>mesPay(300,'Equipe de três. Fique de olho no lucro por dia no 📱 → Patrimônio.')},
+  {t:'Contrate quem se paga',d:()=>'Na entrevista, o cartão mostra quanto a pessoa rende e quanto custa. Com a loja ampliada e a operação em dia, contrate alguém que se pague.',ok:()=>!!(S.flags&&S.flags.goodHire)||companies.some(c=>c.employees.length>=2&&coProfit(c)>0),
+    done:()=>mesPay(300,'Contratação que se paga: é assim que a equipe cresce sem afundar o caixa. Fique de olho no lucro por dia no 📱 → Patrimônio.')},
   {t:'Chegue a $10k',d:()=>'Patrimônio agora: '+money(netWorth())+'. Freelas, contratos e a loja somam.',ok:()=>netWorth()>=10000,
     done:()=>mesPay(500,'Dez mil. Metade do caminho para virar empresário de verdade.')},
   {t:'Fase 2: Crescimento',d:()=>'Chegue a '+money(PHASES[1].net)+' de patrimônio com a empresa aberta. Agora: '+money(netWorth())+'.',ok:()=>S.phase>=2}];
@@ -5558,9 +5562,9 @@ function tutGlowUpdate(st){if(!st.glow)return tutGlow(null);const tools=document
   tutGlow(document.getElementById('tray').classList.contains('on')?'#tray .card[data-t='+NICHES[0].id+']':tools?'.tool[data-k=build]':'#toolsBtn');}
 function tutFinish(){const T=S.tut;if(!T||T.done)return;if(modalOpen())return void setTimeout(tutFinish,700);T.done=1;tutGlow(null);document.getElementById('hud').classList.remove('tut');
   const gift=500,np=PHASES.find(ph=>ph.n===2);tx('Presente de inauguração do mentor','presente');S.cash+=gift;refreshHUD();
-  inbox(MENTOR,'Empresa aberta e primeiro funcionário contratado: é assim que todo império começa. Mandei '+money(gift)+' de presente de inauguração. Agora o primeiro mês: me encontre na praça em frente à Bolsa quando quiser um café.','🎓');
+  inbox(MENTOR,'Empresa aberta e primeira entrevista feita: é assim que todo império começa. Lembre: funcionário só se paga com escala. Mandei '+money(gift)+' de presente de inauguração. Agora o primeiro mês: me encontre na praça em frente à Bolsa quando quiser um café.','🎓');
   S.mes=mesNew();setTimeout(()=>{if(guide())tutStart();},400);
-  modal('🎉','Primeiros passos concluídos','<p>Você fez freelas, juntou caixa, fundou a sua primeira empresa e contratou o primeiro funcionário.</p><p>O mentor mandou <b style="color:var(--gold)">'+money(gift)+'</b> de presente de inauguração.</p><p class="small">Agora começa o <b>primeiro mês</b>: o mentor vai te levar até a fase <b>'+np.name+'</b> ('+money(np.net)+' de patrimônio), no mesmo cartão do canto.</p>',[{t:'Bora crescer',fn:closeModal}]);saveLocal();}
+  modal('🎉','Primeiros passos concluídos','<p>Você fez freelas, juntou caixa, fundou a sua primeira empresa e fez a primeira entrevista.</p><p>O mentor mandou <b style="color:var(--gold)">'+money(gift)+'</b> de presente de inauguração.</p><p class="small">Agora começa o <b>primeiro mês</b>: o mentor vai te levar até a fase <b>'+np.name+'</b> ('+money(np.net)+' de patrimônio), no mesmo cartão do canto.</p>',[{t:'Bora crescer',fn:closeModal}]);saveLocal();}
 function tutSkip(){const G=guide();if(!G)return;const mes=G.T===S.mes;modal('🎓',mes?'Pular o primeiro mês?':'Pular o guia?','<p>'+(mes?'As metas continuam no 🎯.':'As metas continuam no 🎯 e a ajuda fica em Menu → Como jogar.')+'</p>',[{t:mes?'Pular o primeiro mês':'Pular guia',fn:()=>{closeModal();const T=G.T;T.done=1;T.skip=1;tutGlow(null);if(WAYPOINT&&WAYPOINT.tut)clearWaypoint();document.getElementById('hud').classList.remove('tut');if(!mes&&companies.length&&!S.mes)S.mes=mesNew();if(guide())tutStart();saveLocal();toast(mes?'Primeiro mês encerrado':'Guia encerrado');}},{t:'Continuar',fn:closeModal}]);}
 function tutGo(){const G=guide(),st=G&&G.L[G.T.i],w=st&&st.w&&st.w();if(!w)return;if(INT.active)return toast('Saia do prédio primeiro');setWaypoint(w[0],w[1],w[2],1);}
 function tutMinSet(v){const c=document.getElementById('tutCard'),b=document.getElementById('tutMin');c.classList.toggle('min',v);b.textContent=v?'+':'–';b.setAttribute('aria-label',v?'Abrir':'Recolher');}
@@ -5582,7 +5586,7 @@ function buildToolbar(){
 function onTool(k,el){
   if(k==='car'){if(!S.assets.car){toast('🚗 Você ainda não tem carro — a Manhattan Motors fica na Water St (ícone 🚗 no mapa).');return;}if(INT.active)return toast('Saia do prédio primeiro');if(PCAR&&PCAR.driving)return;
     const d=PCAR?Math.hypot(M(hero.x)-PCAR.x,M(hero.y)-PCAR.z):1e9;if(d>14){spawnPlayerCar(false);toast('🅿️ O manobrista trouxe seu '+CAR_DEF[S.assets.car].n);}else toast('🚗 Seu carro está aqui perto');return;}
-  if(k==='home'){const a=S.assets,h=HOME_DEF[a.home];modal('🏠','Sua casa — '+h.n,'<div class="kpis">'+kpi('Energia extra/dia','⚡+'+homeEnergy())+kpi('Decoração',a.decor+'/3')+kpi('Carro',CAR_DEF[a.car].n)+kpi('Bens no patrimônio',money(assetValue()),'var(--gold)')+'</div><p class="small">Sua casa fica nas <b>Residências Pearl St</b> (ícone 🏠). Lá dentro: dormir, closet, notebook e o tablet de imóveis para mudar de casa.</p>',
+  if(k==='home'){const a=S.assets,h=HOME_DEF[a.home];modal('🏠','Sua casa — '+h.n,'<div class="kpis">'+kpi('Energia extra/dia','⚡+'+homeEnergy())+kpi('Decoração',a.decor+'/3')+kpi('Carro',CAR_DEF[a.car].n)+kpi('Bens no patrimônio',money(assetValue()),'var(--gold)')+'</div><p class="small">Sua casa fica no <b>'+esc((homeBldg()&&homeBldg().addr)||'seu prédio')+'</b> (ícone 🏠 no mapa). Lá dentro: dormir, closet, notebook e o tablet de imóveis para mudar de casa.</p>',
     [{t:'🚶 Ir para casa',d:'Anda até a portaria',fn:()=>{closeModal();if(INT.active)exitInterior();const f=SPECIAL.home.front;goTo(f[0],f[1],()=>enterHome());}},{t:'↩ Fechar',fn:closeModal}]);return;}
   if(k==='build'&&INT.active){toast('Saia do prédio para construir');return;}
   if(k==='phone'){openPhone();return;}if(!started)return;const tray=document.getElementById('tray');document.querySelectorAll('.tool').forEach(t=>t.classList.remove('on'));
@@ -6146,7 +6150,7 @@ function pageHTML(page){
       (started?'<button class="mbtn" id="sSave"><b>💾 Salvar agora</b><span>Neste aparelho e na nuvem</span></button>':'')+(ACCOUNT?'<button class="mbtn" id="sOut"><b>🚪 Sair da conta</b><span>'+esc(ACCOUNT.name)+' · '+esc(ACCOUNT.email||'')+'</span></button>':'')+'</div><p class="small" style="margin-top:10px">Multiplayer: '+esc(MP.status)+'</p>';}
   if(page==='help')return '<div class="ph1">❓ Como jogar</div><div class="mb">'+
     '<p><b>Controles:</b> joystick à esquerda anda (empurre até a borda para correr) · arraste a tela para girar a câmera · pinça = zoom · toque num prédio, pessoa ou no chão para ir até lá · o botão dourado à direita entra / conversa. No teclado, ande com WASD ou as setas e segure Shift para correr.</p>'+
-    '<p><b>Começo:</b> você chega com $3k e mora numa quitinete. Num jogo novo, o mentor Graham Ashby guia os <b>primeiros passos</b> pelo celular (o cartão 🎓 no canto; dá para recolher ou pular). Faça <b>freelas</b> na Sede ⭐ ou no notebook de casa 🏠 até juntar caixa para fundar a 1ª empresa com <b>🔨 Construir</b>: os terrenos verdes ficam liberados.</p>'+
+    '<p><b>Começo:</b> você chega com $3k e mora numa quitinete. Num jogo novo, o mentor Graham Ashby guia os <b>primeiros passos</b> pelo celular (o cartão 🎓 no canto; dá para recolher ou pular). Faça <b>freelas</b> no notebook de casa 🏠 até juntar caixa para fundar a 1ª empresa com <b>🔨 Construir</b>: os terrenos verdes ficam liberados.</p>'+
     '<p><b>Wall Street de verdade:</b> a <b>Bolsa</b> (colunas, bandeira) abre o pregão · o <b>23 Wall</b> é o banco · na praça em frente à Bolsa estão os contatos (anel dourado): investidora, banqueiro, mentor, cliente, headhunter.</p>'+
     '<p><b>Crescer:</b> expanda e contrate dentro de cada empresa — o prédio cresce junto. Compre concorrentes (placa vermelha), abra capital e cuidado com aquisições hostis dos amigos.</p>'+
     '<p><b>Fases:</b> Sobrevivência → Crescimento → Escala → Influência → Legado. A cada fase, mais terrenos de Lower Manhattan se abrem.</p>'+

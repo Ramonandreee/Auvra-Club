@@ -2,6 +2,21 @@
 
 Registro de versões da documentação de pré-produção. Segue versionamento semântico de documento (Major.Minor).
 
+## 2.27.4 — 2026-11-30
+- **fix(town): checagem de todos os interiores.** A checagem de sobreposição e de itens tocáveis colados, criada para as casas, rodou em 59 entradas: prédios (saguão e andares), lojas, marcos, lugares especiais, o escritório da empresa e a garagem. Ela achou dois lugares com problema.
+  - **Concessionária (Manhattan Motors):** os 6 carros que giram ficavam a 4 m um do outro, e as plataformas se encostavam (0,4 m de sobreposição). A sala ficou mais larga, de 26 para 31 m, com 5 m entre os carros.
+  - **Igrejas (Trinity e St. Paul's):** o suporte de velas entrava no altar. Ele foi para o lado.
+- **fix(town): contratar só quem se paga.** A simulação mostrou que, numa loja recém-aberta, cada funcionário rende ~$44 por dia e custa ~$69 (lucro: 0 funcionários +$31, 1 +$7, 2 −$17, 3 −$40). Mesmo assim, o guia e o primeiro mês mandavam contratar e ter 3 funcionários.
+  - **Entrevista:** o cartão mostra quanto a pessoa rende para a loja por dia (pelo currículo até a pergunta sobre experiência) e quanto custa, com "✓ se paga" ou "ainda não se paga: amplie a loja ou otimize a operação antes".
+  - **Guia:** o passo 9 vira "Entreviste um candidato"; contratar é opcional.
+  - **Primeiro mês:** "Tenha 3 funcionários" vira "Contrate quem se paga" e vem depois de otimizar a operação e ampliar a loja. Isso é alcançável: com operação em ~75% e 1 ampliação, 21% dos candidatos se pagam pela pretensão (38% oferecendo −10%); com 2 ampliações, 65% (79%).
+  - A economia não mudou.
+- **fix(town): varredura no modo em pé.** A outra metade (mapa, construir, painéis, eventos, lojas, banco e interiores) não tem nada cortado ou sobreposto. Os ajustes foram de texto e estilo:
+  - "Como jogar" não fala mais da Sede.
+  - A janela "Sua casa" mostra o seu prédio de verdade, não mais sempre "Residências Pearl St".
+  - "Valuation" virou "Valor" e "Exit para um fundo" virou "Venda para um fundo de investimento".
+  - A janela da empresa abre como painel lateral.
+
 ## 2.27.3 — 2026-11-29
 - **fix(town): casa organizada.** Nas casas, os móveis se sobrepunham. A escrivaninha do notebook, a mesa do tablet e a bancada da cozinha ocupavam o mesmo lugar, e a TV ficava sobre a estante e o box. Uma checagem automática achou 16 problemas na quitinete e outros em todas as categorias, como plantas fora da parede, itens tocáveis colados e obstáculos duplicados.
   - **Planta única para as 5 categorias:**
