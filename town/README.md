@@ -356,6 +356,7 @@ O service worker busca o HTML na rede primeiro (atualizações chegam na hora) e
 chamadas ao Supabase. Mudou o shell ou uma lib de CDN? Suba a versão de `CACHE` em `sw.js`.
 
 > No iPhone, o app instalado tem armazenamento separado do Safari: basta entrar com a mesma conta.
+> Se o topo da tela aparecer borrado num app instalado antes de dez/2026, remova o ícone e adicione de novo pelo Safari: o iOS só lê o estilo da barra de status na instalação.
 
 ## Multiplayer (opção 3: mundo compartilhado assíncrono + tempo real)
 

@@ -2,6 +2,12 @@
 
 Registro de versões da documentação de pré-produção. Segue versionamento semântico de documento (Major.Minor).
 
+## 2.29.1 — 2026-11-30
+- **fix(town): topo da tela sem borrão no iPhone (app instalado, em pé).**
+  - Causa: com `apple-mobile-web-app-status-bar-style: black-translucent` o app desenha por baixo da barra de status, e o iOS 26+ borra ~110 px do topo. A faixa sólida da v51 só deixava a barra opaca; o borrão continuava.
+  - Correção: a meta passou para `black`. O app começa abaixo da barra de status e o sistema não borra nada. Com o celular em pé, a altura do jogo deixou de ser esticada até a tela física.
+  - O iOS só lê essa meta ao adicionar o app à tela de início. Instalações antigas (detectadas porque a altura do app é igual à da tela) mantêm a faixa sólida e recebem um aviso, uma vez por sessão, sugerindo remover e adicionar o app de novo pelo Safari.
+
 ## 2.29.0 — 2026-11-30
 - **feat(town): medidor de desempenho.** Serve para ajustar o jogo com números do aparelho de verdade; daqui só dá para testar num simulador sem placa de vídeo.
   - **Ajustes → Medidor de desempenho:** um indicador pequeno, sob o minimapa, mostra os quadros por segundo (verde ≥50, amarelo ≥30, vermelho abaixo), o pior travamento do último segundo, os desenhos por quadro e os triângulos.

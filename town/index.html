@@ -8,20 +8,23 @@
 <meta name="theme-color" content="#0d0e0c">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black"><!-- iOS 26+: com black-translucent o app desenha sob a barra de status e o sistema borra ~110 px do topo (em pé). Com black/default o app começa abaixo da barra e não há borrão. O iOS só lê isto ao adicionar o app à tela de início. -->
 <meta name="apple-mobile-web-app-title" content="Auvra Club">
 <meta name="format-detection" content="telephone=no">
 <link rel="manifest" href="manifest.webmanifest">
-<script>(function(){var t=matchMedia("(pointer:coarse)").matches||("ontouchstart" in window&&navigator.maxTouchPoints>0);function a(){var pw=innerWidth,ph=innerHeight,sa=navigator.standalone||matchMedia("(display-mode: standalone)").matches;var de=document.documentElement;ph=Math.max(ph,de.clientHeight||0);pw=Math.max(pw,de.clientWidth||0);if(sa&&window.screen&&screen.height){var L=Math.max(screen.width,screen.height),Sh=Math.min(screen.width,screen.height);if(ph>pw){ph=Math.max(ph,L);pw=Math.max(pw,Sh);}else{pw=Math.max(pw,L);ph=Math.max(ph,Sh);}}var r=document.documentElement;window.__PW=pw;window.__PH=ph;r.style.setProperty("--pw",pw+"px");r.style.setProperty("--ph",ph+"px");r.classList.toggle("rot",t&&ph>pw);}a();addEventListener("resize",a);addEventListener("orientationchange",function(){setTimeout(a,300);});window.__measure=a;})();</script>
+<script>(function(){var t=matchMedia("(pointer:coarse)").matches||("ontouchstart" in window&&navigator.maxTouchPoints>0);function a(){var pw=innerWidth,ph=innerHeight,sa=navigator.standalone||matchMedia("(display-mode: standalone)").matches;var de=document.documentElement;ph=Math.max(ph,de.clientHeight||0);pw=Math.max(pw,de.clientWidth||0);if(sa&&window.screen&&screen.height){var L=Math.max(screen.width,screen.height),Sh=Math.min(screen.width,screen.height);if(ph>pw){pw=Math.max(pw,Sh);}else{pw=Math.max(pw,L);ph=Math.max(ph,Sh);}}var r=document.documentElement;window.__PW=pw;window.__PH=ph;r.style.setProperty("--pw",pw+"px");r.style.setProperty("--ph",ph+"px");r.classList.toggle("rot",t&&ph>pw);}a();addEventListener("resize",a);addEventListener("orientationchange",function(){setTimeout(a,300);});window.__measure=a;})();</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <!-- Bibliotecas (versão fixada, CDN). Sem elas: tela de erro com "Tentar de novo"; depois da 1ª visita o
      service worker (sw.js) guarda tudo e o jogo abre offline (save local). -->
-<style>#iosTop{position:fixed;top:0;left:0;right:0;width:100%;height:max(6px,env(safe-area-inset-top));background:#0d0e0c;z-index:2147483647;pointer-events:none}</style>
-<script>/* iOS 26+: no app instalado, o sistema borra tudo perto da barra de status (efeito de borda). Uma faixa fixa e sólida
-   no topo físico da tela (≥6 px de altura, ≥80% de largura, a até 4 px do topo) faz o iOS pintar a barra de status com cor
-   sólida, sem borrar nada. Fica no <html>, que não gira: com o celular em pé, o <body> é girado 90° e um filho dele não ficaria no topo. */
-(function(){var d=document.createElement('div');d.id='iosTop';d.setAttribute('aria-hidden','true');document.documentElement.appendChild(d);})();</script>
+<style>#iosTop{position:fixed;top:0;left:0;right:0;width:100%;height:max(6px,env(safe-area-inset-top));background:#0d0e0c;z-index:2147483647;pointer-events:none;display:none}html.iosold #iosTop{display:block}</style>
+<script>/* iOS 26+: com status-bar-style black-translucent o app instalado desenha sob a barra de status e o sistema borra
+   ~110 px do topo. Agora usamos "default" (sem borrão), mas o iOS só lê a meta ao adicionar o app à tela de início:
+   instalações antigas continuam sob a barra. Nelas (altura do app = altura da tela, em pé) mantemos a faixa sólida
+   no topo físico, que ao menos deixa a barra de status opaca, e o jogo sugere reinstalar (ver iosReinstallHint). */
+(function(){var d=document.createElement('div');d.id='iosTop';d.setAttribute('aria-hidden','true');document.documentElement.appendChild(d);
+function c(){var sa=navigator.standalone===true,S=window.screen||{},H=Math.max(S.width||0,S.height||0),W=Math.min(S.width||0,S.height||0),port=innerHeight>innerWidth,old=sa&&H>0&&(port?innerHeight>=H-1:innerWidth>=H-1&&innerHeight>=W-1);if(port||!sa)window.__iosOld=old;document.documentElement.classList.toggle('iosold',!!window.__iosOld);}
+c();addEventListener('resize',c);})();</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" onerror="window.__noSupabase=true"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.161.0/examples/jsm/"}}</script>
 <style>
@@ -5622,6 +5625,9 @@ function tutMinSet(v){const c=document.getElementById('tutCard'),b=document.getE
 function tutMin(){const v=!document.getElementById('tutCard').classList.contains('min');tutMinSet(v);const G=guide();if(G)G.T.min=v;}
 function toggleTools(on){const h=document.getElementById('hud'),v=on===undefined?!h.classList.contains('tools'):on;h.classList.toggle('tools',v);document.getElementById('toolsBtn').classList.toggle('on',v);clearTimeout(toggleTools._t);if(v)toggleTools._t=setTimeout(()=>toggleTools(false),9000);}
 function refreshObj(){if(!started)return;const o=currentObjective();document.getElementById('objPanel').innerHTML=o.objs.map(ob=>ob.lab).join(' · ');}
+function iosReinstallHint(){/* instalação antiga no iPhone (sob a barra de status => topo borrado): sugere reinstalar, 1x por sessão */
+  if(!window.__iosOld||iosReinstallHint.done)return;iosReinstallHint.done=true;
+  setTimeout(()=>{const el=document.getElementById('toast');el.textContent='Topo borrado? Remova o app da tela de início e adicione de novo pelo Safari (Compartilhar › Adicionar à Tela de Início).';el.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('on'),9000);},4000);}
 function toast(t){const el=document.getElementById('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('on'),2400);}
 function showHint(t,ms){const h=document.getElementById('hint');h.textContent=t;h.classList.add('on');clearTimeout(showHint._t);showHint._t=setTimeout(()=>h.classList.remove('on'),ms||3400);}
 
@@ -6224,7 +6230,7 @@ async function play(){if(started){closeMenu();return;}if(needName()||joining)ret
 async function startNew(forceFresh){if(needName())return;const nm=AVATAR.name;await mpWait();
   if(!forceFresh&&MP.on){const cloud=await MP.loadCloud();if(cloud&&cloud.S&&!cloud.S.over){loadGame(cloud);S.name=nm;beginPlay();toast('☁️ Save da nuvem carregado');return;}}
   newGame(nm);beginPlay();MP.sync();MP.news(nm+' acabou de chegar em Wall Street.');}
-function beginPlay(){started=true;ensureStartDate();installLedger();updateHomeSpecial();claimHomeFloor();ensureCareer();ensureWardrobe();rebuildHero();spawnPlayerCar(false);lastPhase=S.phase;paintGround();paintMiniBase();CAM.yaw=0;CAM.pitch=0.28;CAM.dist=7.5;closeMenu();buildToolbar();checkPhase();refreshHUD();refreshObj();saveLocal();LOCAL=readLocal();enterFullscreen();
+function beginPlay(){started=true;ensureStartDate();installLedger();updateHomeSpecial();claimHomeFloor();ensureCareer();ensureWardrobe();rebuildHero();spawnPlayerCar(false);lastPhase=S.phase;paintGround();paintMiniBase();CAM.yaw=0;CAM.pitch=0.28;CAM.dist=7.5;closeMenu();buildToolbar();checkPhase();refreshHUD();refreshObj();saveLocal();LOCAL=readLocal();enterFullscreen();iosReinstallHint();
   if(!HIST.length)HIST.push({d:S.day,n:Math.round(netWorth()),c:Math.round(S.cash)});
   tutStart();setTimeout(xmasGreet,4500);
 }
