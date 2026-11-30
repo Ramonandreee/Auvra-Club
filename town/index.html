@@ -1260,7 +1260,7 @@ function stripeTex(col){const {c,g}=makeCanvas(64,8);for(let i=0;i<8;i++){g.fill
 
 const PAL={skin:[0xf1cdb0,0xe2b893,0xcf9e74,0xb07a50,0x8d5c3a,0x5f3c25],hair:[0x15100c,0x2e2014,0x4d3520,0x7a5530,0xb08a50,0x9a9690,0x6a2a1a],
   shirt:[0xe9edf2,0x8fa8c8,0x23262c,0xf2e6d8,0xd9c8d6,0x6a2a34],
-  top:[0x1e2533,0x2b2f38,0x101215,0x3b4a62,0x5a2a2a,0x2f4a3a,0x6b5a48,0xd8d2c4,0x7a8a9a,0x8a3a5a,0x55585f,0x9a6a3e,0x4a3426],pants:[0x1a1d22,0x2a2d33,0x3a3226,0x1f2a3a,0x5a5248,0xc8c0b0,0x2c3a52,0x46597a,0x4d5057,0xb8a48a],
+  top:[0x1e2533,0x2b2f38,0x101215,0x3b4a62,0x5a2a2a,0x2f4a3a,0x6b5a48,0xd8d2c4,0x7a8a9a,0x8a3a5a,0x55585f,0x9a6a3e,0x4a3426,0xd8c49a],pants:[0x1a1d22,0x2a2d33,0x3a3226,0x1f2a3a,0x5a5248,0xc8c0b0,0x2c3a52,0x46597a,0x4d5057,0xcdb48c],
   };
 function paint(g,hex){const c=new THREE.Color(hex);const n=g.attributes.position.count;const a=new Float32Array(n*3);for(let i=0;i<n;i++){a[i*3]=c.r;a[i*3+1]=c.g;a[i*3+2]=c.b;}g.setAttribute('color',new THREE.BufferAttribute(a,3));return g;}
 function shade(hex,k){const c=new THREE.Color(hex);c.multiplyScalar(k);return c.getHex();}
@@ -2286,22 +2286,25 @@ const REAL_DEFS={m1:{g:'m',n:'Clássico'},m2:{g:'m',n:'Executivo',dark:1},m3:{g:
 const REAL={assets:{},loading:{},waiting:new Set(),loader:null,failed:{}};
 // cada pessoa existe em duas versões: casual (a roupa padrão de início) e social (quando veste terno/tailleur)
 const REAL_FORMAL=['terno','alfaiataria','luxo','blazer','smoking','smart','trench','tres-pecas','dinner','bespoke','sobretudo','old-money','colete','gala','couture','vestido','saia','social'];
-function realKeyFor(L){const g=(L.gender||(L.build==='B'?'f':'m'))==='f'?'f':'m';const chosen=L.real&&L.real!=='auto'&&REAL_DEFS[L.real]&&REAL_DEFS[L.real].g===g?L.real:null;
+// roupa → modelo realista do jogador (m1/f1 + sufixo). f1..f5 = as roupas por fase da referência; '' = terno/tailleur; 'c' = camiseta
+const REAL_VAR={m:{casual:'f1',jaqueta:'f1',moletom:'f1',esportivo:'f1',social:'f2',polo:'f2','cardigã':'f2','tricô':'f2',smart:'f2',alfaiataria:'f4','tres-pecas':'f4',bespoke:'f4','old-money':'f4',luxo:'f5',smoking:'f5',dinner:'f5'},
+  f:{casual:'f1','tricô':'f1','cardigã':'f1',moletom:'f1',jaqueta:'f1',esportivo:'f1',social:'f2',polo:'f2',smart:'f2',colete:'f2',alfaiataria:'f4','tres-pecas':'f4',bespoke:'f4','old-money':'f4',luxo:'f5',vestido:'f5',gala:'f5',couture:'f5',smoking:'f5',dinner:'f5'}};
+function realKeyFor(L){const g=(L.gender||(L.build==='B'?'f':'m'))==='f'?'f':'m';
   const c=new THREE.Color(L.skin??0xd8a888),si=PAL.skin.indexOf(L.skin),lum=si>=0?(si>=4?.1:.5):.3*c.r+.59*c.g+.11*c.b,hc=new THREE.Color(L.hair??0x332211);
   const gray=hc.r>.42&&Math.abs(hc.r-hc.b)<.08;let h=7;for(const ch of String(L.name||'')+String(L.top)+String(L.hair)+String(L.skin)+String(L.height)+String(L.topStyle)+String(L.pants))h=(Math.imul(h,31)+ch.charCodeAt(0))|0;
   h=Math.abs(h);const v=REAL_FORMAL.includes(L.topStyle)?'':'c';
-  if(chosen)return chosen+v;
-  if(L.name)return g+(lum<.36?'2':gray?'4':['1','3','5'][h%3])+v; // você e outros jogadores: a pessoa segue tom de pele/grisalho; a roupa segue o que você veste
+  if(L.name)return g+'1'+(REAL_VAR[g][L.topStyle]??v); // você e outros jogadores: uma base só por gênero (com a pele em alta), personalizada pelo editor — sem "pessoas prontas"
   const pool=lum<.36?['2','2','5']:gray?['4','4','1']:['1','3','5','1','3'];
   return g+pool[h%pool.length]+v;}
 function realBudget(){return SETTINGS.realistic===false?0:SETTINGS.quality==='baixa'?3:SETTINGS.quality==='alta'?10:6;}
 function realLoad(key){mocapLoad();if(REAL.assets[key]||REAL.loading[key]||REAL.failed[key])return;REAL.loading[key]=1;REAL.loader=REAL.loader||new GLTFLoader();
-  REAL.loader.load('models/'+key+'.glb',gl=>{const sc=gl.scene;sc.updateMatrixWorld(true);
+  REAL.loader.load('models/'+key+'.glb',gl=>{const sc=gl.scene;sc.updateMatrixWorld(true);let over=false;sc.traverse(o=>{if(o.isMesh&&/sweater|casualsuit/i.test(o.material.name||''))over=true;}); // blusa por fora da calça: a calça não vem para a frente
     sc.traverse(o=>{if(!o.isMesh)return;const m=o.material,cut=/hair|brow|lash|short0|long0|bob|ponytail|braid/i.test(m.name);
       m.transparent=false;m.alphaTest=cut?(QUAL[SETTINGS.quality].aa?.16:.38):0;m.alphaToCoverage=cut&&!!QUAL[SETTINGS.quality].aa;m.depthWrite=true;m.side=cut?THREE.DoubleSide:THREE.FrontSide;m.envMapIntensity=.45;
       if(fabOn()&&/\.body$/.test(m.name)&&!m.normalMap){m.normalMap=fabTex('pele',true);m.normalScale.set(.22,.22);m.needsUpdate=true;}
       {const fk=fabOn()&&!cut?fabKind(m.name||''):null;if(fk&&!m.normalMap){m.normalMap=fabTex(fk,true);m.normalScale.set(fk==='couro'?.55:.45,fk==='couro'?.55:.45);m.needsUpdate=true;}}
-      if(/pants|wool|trouser/i.test(m.name)){m.polygonOffset=true;m.polygonOffsetFactor=-2;m.polygonOffsetUnits=-4;}
+      if(over&&/sweater/i.test(m.name)){m.polygonOffset=true;m.polygonOffsetFactor=-3;m.polygonOffsetUnits=-6;}
+      if(/pants|wool|trouser/i.test(m.name)&&!over){m.polygonOffset=true;m.polygonOffsetFactor=-2;m.polygonOffsetUnits=-4;}
       if(/\.body$/.test(m.name))m.roughness=.6;else if(!cut&&!/low-poly/.test(m.name))m.roughness=Math.max(m.roughness??.8,.74);m.metalness=0;o.castShadow=false;o.frustumCulled=false;});
     // dados de repouso (iguais em todos os clones)
     const bones=[];sc.traverse(o=>{if(o.isBone)bones.push(o);});const idx=new Map(bones.map((b,i)=>[b,i]));
@@ -2343,10 +2346,10 @@ function fabTex(k,normal,rep){const id=k+(normal?'_n':'')+'@'+(rep||FAB_REP[k]);
   t.wrapS=t.wrapT=THREE.RepeatWrapping;const r=rep||FAB_REP[k];t.repeat.set(r,r);t.colorSpace=THREE.NoColorSpace;t.anisotropy=4;return FAB[id]=t;}
 const fabOn=()=>SETTINGS.quality!=='baixa';
 function fabKind(nm){return /suit|pants|wool|trouser|skirt/i.test(nm)?'la':/shirt|t-shirt|tshirt|tucked|crude|sweater|blouse/i.test(nm)?'malha':/shoe|stiletto|boot|heel/i.test(nm)?'couro':null;}
-function tintMat(m,col,keep0,keep1,target,fixedGain){const t=m.clone();const lum=texLum(m.map,keep0<1?keep0:2);const fk=fabOn()?fabKind(m.name||''):null;const U={uTint:{value:new THREE.Color(col)},uGain:{value:fixedGain||Math.min(16,(target||.85)/Math.max(.03,lum))},uK:{value:new THREE.Vector2(keep0,keep1)},uDet:{value:fk?fabTex(fk):null},uDetR:{value:fk?FAB_REP[fk]:1},uDetS:{value:fk?(fk==='couro'?.35:.55):0}};t.userData.tint={col:U.uTint.value,U};
+function tintMat(m,col,keep0,keep1,target,fixedGain,opt){opt=opt||{};const t=m.clone();const lum=texLum(m.map,keep0<1?keep0:2);const fk=fabOn()?fabKind(m.name||''):null;const U={uTint:{value:new THREE.Color(col)},uGain:{value:fixedGain||Math.min(16,(target||.85)/Math.max(.03,lum))},uK:{value:new THREE.Vector2(keep0,keep1)},uDet:{value:fk?fabTex(fk):null},uDetR:{value:fk?FAB_REP[fk]:1},uDetS:{value:fk?(fk==='couro'?.35:.55):0},uFlat:{value:opt.flat||0},uAvgL:{value:lum},uTint2:{value:new THREE.Color(opt.col2??col)},uTwo:{value:opt.col2!=null?1:0}};t.userData.tint={col:U.uTint.value,U};if(opt.col2!=null)t.userData.tint.col2=U.uTint2.value;
   t.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);
-    sh.fragmentShader='uniform vec3 uTint;uniform float uGain;uniform vec2 uK;'+(fk?'uniform sampler2D uDet;uniform float uDetR;uniform float uDetS;':'')+'\n'+sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n{float l=dot(diffuseColor.rgb,vec3(.299,.587,.114));float keep=smoothstep(uK.x,uK.y,l);diffuseColor.rgb=mix(clamp(vec3(l*uGain)*uTint,0.,1.),diffuseColor.rgb,keep);'+(fk?'diffuseColor.rgb*=mix(1.,texture2D(uDet,vMapUv*uDetR).r*2.,uDetS*(1.-keep));':'')+'}');};
-  t.customProgramCacheKey=()=>'tint'+(fk||'');return t;}
+    sh.fragmentShader='uniform vec3 uTint;uniform float uGain;uniform vec2 uK;uniform float uFlat;uniform float uAvgL;uniform vec3 uTint2;uniform float uTwo;'+(fk?'uniform sampler2D uDet;uniform float uDetR;uniform float uDetS;':'')+'\n'+sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n{vec3 o0=diffuseColor.rgb;float l=dot(o0,vec3(.299,.587,.114));float keep=smoothstep(uK.x,uK.y,l);float lf=mix(l,uAvgL,uFlat);float blu=uTwo*smoothstep(.01,.05,o0.b-o0.r);diffuseColor.rgb=mix(clamp(vec3(lf*uGain)*mix(uTint,uTint2,blu),0.,1.),o0,keep);'+(fk?'diffuseColor.rgb*=mix(1.,texture2D(uDet,vMapUv*uDetR).r*2.,uDetS*(1.-keep));':'')+'}');};
+  t.userData.tint.U=U;t.customProgramCacheKey=()=>'tint2'+(fk||'');return t;}
 // couro cabeludo na cor do cabelo: o cabelo do MakeHuman é feito de "cartões" com transparência; sem isso a pele aparece entre os fios
 function scalpMat(m,info,col,amt){const t=m.clone();const U={uScC:{value:new THREE.Color(col)},uScA:{value:amt},uScT:{value:info.top},uScZ:{value:info.cz}};t.userData.scalp=U;
   t.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);
@@ -2474,10 +2477,13 @@ function realStyle(g){const d=g.userData,r=d.real;if(!r)return;const L=d.look,pl
     if(/low-poly|eyebrow|eyelash/.test(nm)&&r.infl)realFaceFit(r,o,nm,r.infl);
     if(/low-poly/.test(nm)){const k=['castanho','mel','verde','azul','cinza'].includes(L.iris)?L.iris:'castanho';const m=tinted('eye',()=>{const e=base.clone();e.roughness=.12;e.envMapIntensity=.9;e.color.setScalar(1.12);return e;});
       if(m.userData.k!==k){m.userData.k=k;eyeTex(k,t=>{m.map=t;m.needsUpdate=true;});}o.material=m;}
-    else if(/shirt|t-shirt|tshirt|crude|tucked/i.test(nm)){const m=tinted('t',()=>tintMat(base,L.top??0xe9edf2,2,3,.8));m.userData.tint.col.set(L.top??0xe9edf2);o.material=m;}
-    else if(/pants|wool/i.test(nm)){const m=tinted('t',()=>tintMat(base,L.pants??0x2b2f36,2,3,.8));m.userData.tint.col.set(L.pants??0x2b2f36);o.material=m;}
+    else if(/casualsuit/i.test(nm)){const m=tinted('t',()=>tintMat(base,L.top??0x101215,2,3,.85,0,{col2:L.pants??0x2c3a52}));m.userData.tint.col.set(L.top??0x101215);m.userData.tint.col2.set(L.pants??0x2c3a52);o.material=m;} // jaqueta + camiseta na cor de cima, jeans (azul) na cor de baixo
+    else if(/sweater|camisole|dress/i.test(nm)){const fl=/dress/i.test(nm)?.88:/camisole/i.test(nm)?.75:0;const m=tinted('t',()=>tintMat(base,L.top??0xe9edf2,2,3,1.05,0,{flat:fl}));m.userData.tint.col.set(L.top??0xe9edf2);o.material=m;}
+    else if(/shirt|t-shirt|tshirt|crude|tucked/i.test(nm)){const m=tinted('t',()=>tintMat(base,L.top??0xe9edf2,2,3,1));m.userData.tint.col.set(L.top??0xe9edf2);o.material=m;}
+    else if(/pants|wool/i.test(nm)){const m=tinted('t',()=>tintMat(base,L.pants??0x2b2f36,2,3,1));m.userData.tint.col.set(L.pants??0x2b2f36);o.material=m;}
     else if(/suit/i.test(nm)){const m=tinted('t',()=>tintMat(base,L.top??0x2b2f36,.5,.68,1.15));m.userData.tint.col.set(L.top??0x2b2f36);o.material=m;}
-    else if(/shoe|stiletto|boot|heel/i.test(nm)&&REAL_FORMAL.includes(L.topStyle)){const m=tinted('sh',()=>tintMat(base,0x16130f,2,3,.55));o.material=m;}
+    else if(/shoe|stiletto|boot|heel|flats/i.test(nm)){const vv=r.key.slice(2),col=/flats/i.test(nm)?0xc9a27e:vv===''||vv==='f4'||vv==='f5'?(r.key[0]==='f'&&vv==='f5'?0xb8954a:0x16130f):null;
+      if(col!=null){const m=tinted('sh',()=>tintMat(base,col,2,3,/flats/i.test(nm)?.75:.55));m.userData.tint.col.set(col);o.material=m;}}
     else if(/hair|short0|long0|bob|ponytail|braid|afro/i.test(nm))o.visible=false;});
   realAccessories(r,player?L:{});
   if(!player)return;
@@ -3160,7 +3166,7 @@ const SHOPS={basics:{n:'Bowling Green Basics',ico:'👕',col:'#4a5560',txt:'Bás
 const WARD=[ // [slot, valor, preço, nível de estilo 0–6, loja, gênero u/m/f]
   // básico (grátis ou quase)
   ['topStyle','camiseta',0,0,null],['shoeStyle','auto',0,0,null],['shoeStyle','tênis',0,0,null],['acc','',0,0,null],['acc','phone',0,0,null],['acc','coffee',0,0,null],['acc','badge',0,0,null],['jewel','',0,0,null],
-  ['topStyle','regata',15,0,'basics'],['topStyle','moletom',45,1,'basics'],['topStyle','casual',60,1,'basics'],['shoeStyle','sapatilha',35,1,'basics','f'],['acc','cap',25,1,'basics'],
+  ['topStyle','casual',0,1,null],['topStyle','regata',15,0,'basics'],['topStyle','moletom',45,1,'basics'],['shoeStyle','sapatilha',35,1,'basics','f'],['acc','cap',25,1,'basics'],
   // casual e couro
   ['topStyle','polo',120,1,'front'],['topStyle','esportivo',160,1,'front'],['topStyle','cardigã',240,2,'front'],['topStyle','tricô',280,2,'front'],['topStyle','jaqueta',650,2,'front'],['shoeStyle','botas',520,3,'front'],['acc','aviator',380,2,'front'],
   // social e alfaiataria
@@ -3180,7 +3186,7 @@ function owned(k,v){const w=witem(k,v);if(!w||!w[2])return true;return !!(starte
 function itemName(k,v){if(genderOf()==='f'&&k==='topStyle'&&({terno:1,alfaiataria:1})[v])return v==='terno'?'Tailleur executivo':'Tailleur sob medida';const L_={topStyle:[OUTFITS,OUTFIT_LABELS],shoeStyle:[SHOES,SHOE_LABELS],acc:[ACCESS,ACC_LABELS],jewel:[JEWELS,JEWEL_LABELS]}[k];return L_?L_[1][L_[0].indexOf(v)]||v:v;}
 function ensureWardrobe(){if(['watch','pearls'].includes(AVATAR.acc)){AVATAR.jewel=AVATAR.acc;AVATAR.acc='';}
   if(!S.wardrobe){S.wardrobe=[];for(const k of ['topStyle','shoeStyle','acc','jewel']){const w=witem(k,AVATAR[k]);if(w&&w[2]&&S.day>1)S.wardrobe.push(wkey(k,AVATAR[k]));}}
-  fixGender();for(const k of ['topStyle','shoeStyle','acc','jewel'])if(!owned(k,AVATAR[k])){AVATAR[k]=k==='topStyle'?'camiseta':k==='shoeStyle'?'tênis':'';}}
+  fixGender();for(const k of ['topStyle','shoeStyle','acc','jewel'])if(!owned(k,AVATAR[k])){AVATAR[k]=k==='topStyle'?'casual':k==='shoeStyle'?'tênis':'';}}
 function fixGender(){for(const [k,d] of [['topStyle','camiseta'],['shoeStyle','auto'],['acc',''],['jewel','']]){const w=witem(k,AVATAR[k]);if(w&&!fits(w))AVATAR[k]=d;}}
 function lookScore(){const g=k=>(witem(k,AVATAR[k])||[0,0,0,0])[3];return Math.min(100,Math.round((g('topStyle')*2+g('shoeStyle')+g('acc')+g('jewel'))/30*100)+(typeof S!=='undefined'&&S&&S.fresh===S.day?5:0));}
 function lookLabel(v){v=v??lookScore();return v>=90?'Bilionário':v>=72?'Magnata':v>=52?'Executivo':v>=34?'Elegante':v>=16?'Casual':'Básico';}
@@ -5816,7 +5822,7 @@ function seedPlaza(){S.flags=S.flags||{};if(S.flags.plaza)return;S.flags.plaza=1
 function spawnContacts(){for(const c of contacts){const w=spawnWorker(sede,null);const cx=(WORLD.cxA+0.5)*TILE,cy=(WORLD.cyA+0.5)*TILE;w.home={cx,cy};w.x=cx+(Math.random()*4-2)*TILE;w.y=cy+(Math.random()*2-1)*TILE;w.contact=c;w.spd=PX(0.9);pickTarget(w);}}
 function ambient(){for(let k=0;k<7;k++)spawnWorker(sede,null);}
 function heroStart(){return {x:(WORLD.cxA+0.5)*TILE,y:(WORLD.cyA+3.2)*TILE};}
-function newGame(name){S=newState(name);S.wardrobe=[];if(name!=='Visitante')S.tut=tutNew();if(name!=='Visitante'){AVATAR.topStyle='camiseta';AVATAR.shoeStyle='tênis';AVATAR.acc='';AVATAR.jewel='';try{saveAvatar();}catch(e){}} // jogo novo: começa com o básico
+function newGame(name){S=newState(name);S.wardrobe=[];if(name!=='Visitante')S.tut=tutNew();if(name!=='Visitante'){const pl=phaseLook(1);AVATAR.topStyle=pl[0];AVATAR.top=pl[1];AVATAR.pants=pl[2];AVATAR.shoeStyle='tênis';AVATAR.acc='';AVATAR.jewel='';try{saveAvatar();}catch(e){}} // jogo novo: começa com o básico
   companies=[];rivals=[];contacts=[];buildings.length=0;workers.length=0;FEED.length=0;HIST.length=0;
   placeSede(WORLD.SEDE_AT[0],WORLD.SEDE_AT[1]);const startNiches=['ai','saas','logi','retail','fintech','media','health'];
   WORLD.STARTER_LOTS.forEach((l,i)=>{const r=genRival(NICHE[startNiches[i]],rnd(30000,140000));rivals.push(r);placeRival(r,l[0],l[1]);});
@@ -6151,17 +6157,16 @@ function chipRow(key,label,vals,isColor,labels){if(key==='gender'&&!AVATAR.gende
       '>'+(isColor?'':(labels?.[i]??v))+(lock?' <small>🔒 '+money(wi[2])+'</small>':'')+'</button>';
   }).join('')+'</div>';
 }
-const PHASE_OUTFITS=[
-  ['casual',6,1,'tênis'], ['social',7,9,'sapato'], ['terno',10,8,'sapato'],
-  ['alfaiataria',0,0,'sapato'], ['luxo',1,2,'sapato']
-];
+const PHASE_LOOKS={ // [estilo, cor de cima, cor de baixo, calçado] por fase, como em docs/art/personagens/04-roupas-por-fase.jpg
+  m:[['casual',2,6,'tênis'],['social',7,9,'loafer'],['terno',10,8,'sapato'],['alfaiataria',0,3,'oxford'],['luxo',12,2,'oxford']],
+  f:[['casual',7,6,'tênis'],['social',7,9,'sapatilha'],['terno',10,8,'salto'],['alfaiataria',0,3,'salto'],['luxo',13,2,'stiletto']]};
+const phaseLook=ph=>PHASE_LOOKS[genderOf()==='f'?'f':'m'][Math.max(0,Math.min(4,(ph||1)-1))];
 function avatarOptions(){
   const ranges=avatarTab==='Corpo'?['height','mass','shoulders','hips','waist']:
     avatarTab==='Rosto'?['faceWidth','jaw','nose','eyes','brows']:[];
   const suggestion=avatarTab==='Roupa'&&started
     ?'<button class="chip" type="button" id="pPhaseLook">Aplicar visual da fase '+S.phase+'</button>':'';
-  const g=genderOf(),rk=Object.keys(REAL_DEFS).filter(k=>REAL_DEFS[k].g===g),realOn=realBudget()>0;
-  const realRow=avatarTab==='Corpo'&&realOn?chipRow('real','Pessoa',['auto',...rk],false,['Automático (pelo tom de pele)',...rk.map(k=>REAL_DEFS[k].n)]):'';
+  const realOn=realBudget()>0,realRow='';
   const skipReal=realOn?new Set(['beard','build','shoeStyle','waist','brows']):new Set();
   const note='';
   return suggestion+realRow+note+AVATAR_CHOICES[avatarTab].filter(row=>!skipReal.has(row[0])).map(row=>chipRow(...row)).join('')+ranges.filter(k=>!skipReal.has(k)).map(key=>{
@@ -6227,7 +6232,7 @@ function bindCharacter(){
   }
   panel.onclick=e=>{
     if(e.target.closest('#pPhaseLook')){
-      const [topStyle,top,pants,shoeStyle]=PHASE_OUTFITS[S.phase-1];if(!owned('topStyle',topStyle)||!owned('shoeStyle',shoeStyle))return toast('🔒 Esse visual tem peças que você ainda não comprou.');
+      const [topStyle,top,pants,shoeStyle]=phaseLook(S.phase);if(!owned('topStyle',topStyle)||!owned('shoeStyle',shoeStyle))return toast('🔒 Esse visual tem peças que você ainda não comprou.');
       remember();Object.assign(AVATAR,{topStyle,top,pants,shoeStyle});change();options(false);
       $('pPhaseLook').focus();return;
     }
