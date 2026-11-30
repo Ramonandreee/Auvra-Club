@@ -2,6 +2,15 @@
 
 Registro de versões da documentação de pré-produção. Segue versionamento semântico de documento (Major.Minor).
 
+## 2.31.0 — 2026-11-30
+- **feat(town): acessórios bem visíveis no personagem realista.**
+  - **Pastas e bolsas** (pasta de couro, pasta italiana, bolsa exótica) agora pendem pela gravidade. A cada quadro a orientação é refeita em pé, com alça, ao lado da perna, qualquer que seja a pose do braço. Antes ficavam tortas, atravessadas na perna.
+  - **Celular e café** ficaram alinhados à mão e à frente dos dedos. O celular tem tela acesa; o café tem tampa e cinta. Antes ficavam escondidos dentro da mão.
+  - **Relógios:** pulseira em volta do pulso, logo depois da manga, e mostrador nas costas do pulso. Antes o mostrador ficava escondido dentro da pulseira, por baixo da manga.
+  - **Colar de pérolas:** segue a superfície do peito, por cima da roupa ou do decote. Antes afundava sob a camisa.
+  - **Cachecol:** gola enrolada e duas pontas caindo sobre o peito. Antes parecia uma gravata-borboleta.
+  - Saiu do editor o aviso de que o modelo realista não usava acessórios, que estava desatualizado.
+
 ## 2.30.1 — 2026-11-30
 - **fix(town): abertura fluida e com slogan.**
   - O nome do servidor ("Wall Street") saiu da tela de abertura, porque teremos vários servidores. No lugar dele entra o slogan oficial: *"Você não administra um império. Você vive um."*
