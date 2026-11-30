@@ -1,8 +1,8 @@
 # Personagens realistas — licenças
 
-Os modelos `m1..m5` (masculinos) e `f1..f5` (femininos), cada um em versão social (`m1.glb`) e casual (`m1c.glb`), foram gerados com **MakeHuman** através do
+Os modelos `m1..m5` (masculinos) e `f1..f5` (femininos), cada um em versão social (`m1.glb`) e casual (`m1c.glb`), mais as roupas por fase do personagem do jogador (`m1f1/f2/f4/f5`, `f1f1/f2/f4/f5`, ver `docs/art/personagens/04-roupas-por-fase.jpg`), foram gerados com **MakeHuman** através do
 **MPFB 2** (Blender 4.2), usando **somente assets CC0** dos pacotes oficiais da comunidade MakeHuman
-(`makehuman_system_assets`, `suits01/02`, `shirts01`, `pants01`, `shoes01`, `hair01`, `skins01-03`,
+(`makehuman_system_assets`, `suits01/02`, `shirts01`, `pants01`, `shoes01`, `dress01`, `hair01`, `skins01-03`,
 `eyebrows01`, `eyelashes01` — versões `*_cc0.zip`). O corpo-base do MakeHuman também é CC0.
 
 CC0 = domínio público: uso livre, inclusive comercial, sem custo e sem obrigação de crédito. Mesmo assim,
@@ -28,6 +28,12 @@ registramos os autores:
 | clothes | toigo_male_suit_tie_and_jacket | MargaretToigo (MRT) | CC0 |
 | clothes | toigo_stiletto_booties | MargaretToigo (MRT) | CC0 |
 | clothes | toigo_wool_pants | MargaretToigo (MRT) | CC0 |
+| clothes | shoes01 | MakeHuman | CC0 |
+| clothes | male_casualsuit05 | MakeHuman | CC0 |
+| clothes | toigo_fisherman_sweater | MargaretToigo (MRT) | CC0 |
+| clothes | toigo_camisole_top | MargaretToigo (MRT) | CC0 |
+| clothes | toigo_female_suit_2 | MargaretToigo (MRT) | CC0 |
+| clothes | toigo_halter_dress_midi | MargaretToigo (MRT) | CC0 |
 | eyebrows | eyebrow007 | MakeHuman | CC0 |
 | eyebrows | eyebrow010 | MakeHuman | CC0 |
 | eyelashes | eyelashes01 | MakeHuman | CC0 |

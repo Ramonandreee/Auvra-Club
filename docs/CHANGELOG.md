@@ -2,6 +2,32 @@
 
 Registro de versões da documentação de pré-produção. Segue versionamento semântico de documento (Major.Minor).
 
+## 2.33.0 — 2026-11-30
+- **feat(town): roupas por fase iguais à referência e personagem sem "pessoas prontas".**
+  - **Sem pessoas prontas:** sai do editor o seletor "Pessoa" (Clássico, Executivo, Jovem, Sênior, Moderno). O personagem do jogador é uma base só por gênero, com a pele em alta resolução, e se personaliza pelos controles do editor. As pessoas da rua continuam variadas.
+  - **8 modelos novos** gerados com MakeHuman/MPFB, só com assets CC0 (`tools/mh/cast.json`), para as roupas de [docs/art/personagens/04](art/personagens/04-roupas-por-fase.jpg):
+    - **Masculino:**
+      1. casual: jaqueta e camiseta pretas, jeans escuro, tênis branco;
+      2. social: polo creme, calça cáqui, sapato marrom;
+      3. terno grafite;
+      4. alfaiataria: terno marinho com gravata;
+      5. luxo: terno trespassado marrom.
+    - **Feminino:**
+      1. suéter creme, jeans, tênis;
+      2. blusa creme, calça cáqui, sapatilha;
+      3. tailleur grafite;
+      4. terninho marinho;
+      5. vestido champanhe liso com salto dourado.
+    - Não existe sobretudo nem jaqueta bomber CC0; entram as peças mais próximas.
+  - **Roupa → modelo:** cada estilo do guarda-roupa aponta para a variante mais próxima (`REAL_VAR`).
+  - **Visual por fase:** novas cores e calçados por gênero (`PHASE_LOOKS`).
+  - **Jogo novo:** começa no visual da fase 1, e "Casual" passa a ser peça básica grátis.
+  - **Tingimento:**
+    - jaqueta + camiseta + jeans em duas cores (a de cima e a de baixo);
+    - vestido e blusa lisos, sem a estampa original;
+    - creme e cáqui mais fiéis;
+    - suéter por cima da calça, sem emenda na cintura.
+
 ## 2.32.1 — 2026-11-30
 - **feat(town): pele realista feita com o ChatGPT.**
   - **Rosto em alta resolução:** a pele da cabeça das pessoas "Clássico" (m1) e "Clássica" (f1) foi refeita no ChatGPT sobre o mesmo mapa UV, com poros, variação natural de cor e lábios definidos.
