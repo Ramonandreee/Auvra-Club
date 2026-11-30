@@ -17,6 +17,11 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <!-- Bibliotecas (versão fixada, CDN). Sem elas: tela de erro com "Tentar de novo"; depois da 1ª visita o
      service worker (sw.js) guarda tudo e o jogo abre offline (save local). -->
+<style>#iosTop{position:fixed;top:0;left:0;right:0;width:100%;height:max(6px,env(safe-area-inset-top));background:#0d0e0c;z-index:2147483647;pointer-events:none}</style>
+<script>/* iOS 26+: no app instalado, o sistema borra tudo perto da barra de status (efeito de borda). Uma faixa fixa e sólida
+   no topo físico da tela (≥6 px de altura, ≥80% de largura, a até 4 px do topo) faz o iOS pintar a barra de status com cor
+   sólida, sem borrar nada. Fica no <html>, que não gira: com o celular em pé, o <body> é girado 90° e um filho dele não ficaria no topo. */
+(function(){var d=document.createElement('div');d.id='iosTop';d.setAttribute('aria-hidden','true');document.documentElement.appendChild(d);})();</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" onerror="window.__noSupabase=true"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.161.0/examples/jsm/"}}</script>
 <style>
