@@ -308,7 +308,7 @@
   /* ---- HUD enxuto (estilo mundo aberto): só o essencial na tela ---- */
   .hud-top{padding:5px 10px!important;gap:10px!important;font-size:14px;cursor:pointer;max-width:none!important}
   .quest{opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity .35s,transform .35s;top:calc(50px + var(--st))!important}
-  .quest.on{opacity:1;transform:none}
+  .quest.on{opacity:1;transform:none;pointer-events:auto;cursor:pointer}
   .hud-day{width:auto!important;padding:4px!important;display:flex;align-items:center;gap:8px;background:rgba(14,16,20,.72)!important}
   .hud-day #dayTxt{font-size:13px;font-weight:800;padding-left:6px;white-space:nowrap}
   .hud-day .ph,.hud-day .dprog,.hud-day .net{display:none!important}
@@ -603,7 +603,7 @@
 <div id="hud" class="off"><div id="guide"><span class="ga">➤</span><span class="gt"></span></div>
   <div class="panel hud-top" id="hudTop"></div>
   <button id="questPill" title="Missão" aria-label="Missão">🎯</button>
-  <div class="panel quest" id="questBox"><div class="t">Missão</div><div class="q" id="questTxt"></div></div>
+  <div class="panel quest" id="questBox"><div class="t">Missão · toque para ver as metas</div><div class="q" id="questTxt"></div></div>
   <div id="tutCard"><div class="tk"><span>🎓 <i id="tutK" style="font-style:normal">Primeiros passos</i> · <b id="tutN"></b></span><button id="tutMin" aria-label="Recolher">–</button></div><div class="th" id="tutT"></div><div class="td" id="tutD"></div><div class="tb"><i id="tutBar"></i></div><div class="ta"><button id="tutGo">📍 Caminho</button><button id="tutSkip">Pular guia</button></div></div>
   <div class="panel hud-day"><div id="dayTxt">Dia 1</div><div class="ph" id="phaseTxt"></div><div class="dprog"><i id="dayProg"></i></div>
     <div id="speed"><button id="mapBtn" title="Mapa">🗺</button><button id="phoneBtn" title="Celular" aria-label="Celular"></button><button id="toolsBtn" title="Ações">▦</button><button id="menuBtn" title="Menu">☰</button></div>
@@ -3325,7 +3325,7 @@ function updateInteract(){const act=document.getElementById('actBtn'),lbl=docume
     for(const c of CROWD){const d=PX(Math.hypot(M(hero.x)-c.mesh.position.x,M(hero.y)-c.mesh.position.z));if(d<TILE*0.42&&d<bd){bd=d;best={kind:'ped',c};}}
     {const rn=remoteNear();if(rn&&rn.d<TILE*0.9){best={kind:'mp',r:rn.r};}}}
   interactTarget=best;if(!best){act.classList.remove('on');lbl.classList.remove('on');return;}
-  if(best.kind==='b'){const b=best.b;if(b.sede){ico='⭐';txt='Entrar';sub='Sua sede — computador, estante, telefone';}else if(b.co&&b.co.build>0){ico='🏗️';txt='Obra';sub=b.co.name+' · pronta em '+b.co.build+' dia(s)';}else if(b.co){ico=NICHE[b.co.niche].ico;txt='Entrar';sub=b.co.name+' · ver a equipe trabalhando';}else{ico='🚩';txt='Visitar';sub=b.rv.name+' (concorrente)';}}
+  if(best.kind==='b'){const b=best.b;if(b.co&&b.co.build>0){ico='🏗️';txt='Obra';sub=b.co.name+' · pronta em '+b.co.build+' dia(s)';}else if(b.co){ico=NICHE[b.co.niche].ico;txt='Entrar';sub=b.co.name+' · ver a equipe trabalhando';}else{ico='🚩';txt='Visitar';sub=b.rv.name+' (concorrente)';}}
   else if(best.kind==='c'){ico='💬';txt='Conversar';sub=best.w.contact.name+' · '+best.w.contact.role;}
   else if(best.kind==='l'){const I=best.L.info,g=GB.find(x=>x.L===best.L&&x.face===best.L.face);ico=I.ico;txt=g||I.act==='market'?'Entrar':I.act==='bank'?'Banco':'Conhecer';sub=I.name+(g?' · '+({torre:g.floors+' andares',salao:'salão de eventos',banco:'salão do banco',museu:'museu',igreja:'igreja'})[g.type]:'');}
   else if(best.kind==='sp'){const S_=SPECIAL[best.k];ico=S_.ico;txt='Entrar';sub=best.k==='home'?'Sua casa — '+HOME_DEF[S.assets.home].n:best.k==='dealer'?S_.name+' · carros à venda':best.k==='rest'?S_.name+' · restaurante':best.k.startsWith('broker:')?S_.name+' · corretora':best.k.startsWith('shop:')?S_.name+' · '+SHOPS[best.k.slice(5)].txt.toLowerCase():(()=>{const j=JOBS.find(x=>'job:'+x.id===best.k);return S_.name+' · '+(S.job&&S.job.id===j.id?'seu emprego':'vaga: '+j.t);})();}
@@ -3343,7 +3343,7 @@ function updateInteract(){const act=document.getElementById('actBtn'),lbl=docume
   const key=best.kind+ico+txt+sub;if(act.dataset.k!==key){act.dataset.k=key;act.querySelector('.ai').innerHTML=icon(best.kind==='c'||best.kind==='ped'||best.kind==='iperson'||best.kind==='mp'?'chat':(best.kind==='car'||best.kind==='taxi')?'car':'enter');act.querySelector('.al').textContent=txt;lbl.innerHTML=esc(sub);}
   act.classList.add('on');lbl.classList.add('on');}
 function doInteract(t){t=t||interactTarget;if(!t)return;if(t.kind==='gb'){gbEnter(t.g);return;}if(t.kind==='mp'){openPlayer(t.r);return;}if(t.kind==='sit'){heroSit(t.s);return;}
-  if(t.kind==='b'){const b=t.b,ex=bFront(b);if(b.sede)enterInterior({kind:'sede',title:'Sua sede',exit:ex});else if(b.co&&b.co.build>0)openSite(b.co);else if(b.co)enterInterior({kind:'office',co:b.co,title:b.co.name,exit:ex});else if(b.rv)enterInterior({kind:'rival',rv:b.rv,title:b.rv.name,exit:ex});}
+  if(t.kind==='b'){const b=t.b,ex=bFront(b);if(b.co&&b.co.build>0)openSite(b.co);else if(b.co)enterInterior({kind:'office',co:b.co,title:b.co.name,exit:ex});else if(b.rv)enterInterior({kind:'rival',rv:b.rv,title:b.rv.name,exit:ex});}
   else if(t.kind==='sp'){const sp=SPECIAL[t.k];if(t.k==='home')gbEnter(sp.gb);else if(t.k==='dealer')enterInterior({kind:'dealer',title:'Manhattan Motors',exit:sp.front});else if(t.k==='rest')enterInterior({kind:'restaurant',title:'The Exchange Grill',exit:sp.front,key:'rest'});else if(t.k==='shop:ravelle'&&netWorth()<1e6&&S.phase<4)modal('👑','Atelier Ravelle','<p class="quote">"Boa tarde. Trabalhamos apenas com hora marcada."</p><p class="small">O ateliê atende clientes com patrimônio a partir de '+money(1e6)+' (o seu: '+money(netWorth())+'). Volte quando o seu nome chegar antes de você.</p>',[{t:'Ok',fn:closeModal}]);else if(t.k.startsWith('shop:'))enterInterior({kind:'shop',shop:t.k.slice(5),title:sp.name,exit:sp.front,key:t.k});else if(t.k.startsWith('broker:'))enterInterior({kind:'broker',broker:t.k.slice(7),title:sp.name,exit:sp.front,key:t.k});else{const j=JOBS.find(x=>'job:'+x.id===t.k);enterInterior({kind:'job',job:j,title:j.co,exit:sp.front,key:t.k});}}
   else if(t.kind==='meet')startMeeting(t.a);
   else if(t.kind==='car')enterCar();else if(t.kind==='taxi')rideTaxi();else if(t.kind==='exitcar')exitCar();else if(t.kind==='ped')talkToPedestrian(t.c);
@@ -4592,8 +4592,8 @@ function enterInterior(spec){if(!openNow(spec)){closedNotice(spec);return;}if(!I
   if(spec.roof){IORIG.x=spec.ox;IORIG.z=spec.oz;HEROY=spec.y;} // heliponto: no topo real do prédio, com a cidade à vista
   const keep=new Set([sun,sun.target,hemi,camera,heroMesh,REMOTE_G]);INT.hidden=[];if(!spec.roof)for(const o of scene.children)if(!keep.has(o)&&o.visible){INT.hidden.push(o);o.visible=false;}
   INT.group=new THREE.Group();INT.group.position.set(IORIG.x,spec.roof?spec.y:0,IORIG.z);scene.add(INT.group);const B=new Batch();
-  ({office:buildOffice,sede:buildSedeRoom,rival:buildRivalLobby,home:buildHome,dealer:buildShowroom,job:jobInterior,restaurant:restaurantInterior,garage:garageInterior,nyse:buildNYSE,broker:buildBroker,shop:buildShop,cabin:buildCabin,salao:buildSalao,banco:buildBanco,museu:buildMuseu,igreja:buildIgreja,store:buildStore,lobby:buildLobby,ofloor:buildOfficeFloor,apt:buildApt,lounge:buildLounge,pent:buildPent,heli:buildHeli})[spec.kind](B,spec);
-  if(spec.kind==='office')placeCandidates(B,spec.co);if(spec.kind==='sede')sedeMeetingHook();INT.staffP=null;addStaff(spec);
+  ({office:buildOffice,rival:buildRivalLobby,home:buildHome,dealer:buildShowroom,job:jobInterior,restaurant:restaurantInterior,garage:garageInterior,nyse:buildNYSE,broker:buildBroker,shop:buildShop,cabin:buildCabin,salao:buildSalao,banco:buildBanco,museu:buildMuseu,igreja:buildIgreja,store:buildStore,lobby:buildLobby,ofloor:buildOfficeFloor,apt:buildApt,lounge:buildLounge,pent:buildPent,heli:buildHeli})[spec.kind](B,spec);
+  if(spec.kind==='office')placeCandidates(B,spec.co);INT.staffP=null;addStaff(spec);
   B.build(INT.group);INT.group.traverse(o=>{if(o.isMesh&&!o.isSkinnedMesh){o.castShadow=false;o.receiveShadow=false;}});intLights(INT.W,INT.D,spec.kind==='home');
   {let sx=0,sz=INT.D/2-2.6;const ok=(x,z)=>intWalkable(PX(IORIG.x+x),PX(IORIG.z+z));if(!ok(sx,sz)){outer:for(let r=0.4;r<4;r+=0.4)for(let k=0;k<12;k++){const x=Math.cos(k/12*6.283)*r,z=sz+Math.sin(k/12*6.283)*r;if(ok(x,z)){sx=x;sz=z;break outer;}}}
   hero.x=PX(IORIG.x+sx);hero.y=PX(IORIG.z+sz);}hero.heading=Math.PI;hero.auto=false;CAM.yaw=0;CAM.dist=4.6;CAM.pitch=0.34;CAM.init=false;
@@ -4642,13 +4642,6 @@ function openEmployee(p){const e=p.e,co=p.co;if(!co||!co.employees.includes(e))r
       disposePerson(p.g);INT.group.remove(p.g);INT.people.splice(INT.people.indexOf(p),1);closeModal();toast(e.name+' foi desligado(a)');refreshHUD();}},
     {t:'↩ Voltar ao trabalho',fn:closeModal}]);}
 /* ---- sua sede (coworking): computador = freela, estante = cursos, telefone = banco, quadro = metas ---- */
-function buildSedeRoom(B){const I=imat();const W=13,D=11;buildRoom(B,W,D,I.wood);
-  const d=fDesk(B,0,-D/2+2.8,Math.PI,true);prop(0,-D/2+3.6,'💻','Seu computador','Fazer freela (⚡30)',()=>{tx('Freela','freela');const pay=actFreelance();if(pay){toast('💻 Freela entregue · +'+money(pay));refreshHUD();}});
-  fShelf(B,-W/2+0.3,-1,Math.PI/2,2.4);prop(-W/2+1.2,-1,'📚','Estante','Cursos e treinamentos',openSede);
-  B.add(I.black,xf(new THREE.BoxGeometry(0.5,1.1,0.4),W/2-0.5,0.55,-2));prop(W/2-1.2,-2,'☎️','Telefone','Falar com o banco',openBank);
-  B.add(I.wall,xf(new THREE.BoxGeometry(2.2,1.3,0.05),W/2-0.04,1.6,1.2,Math.PI/2));prop(W/2-1.1,1.2,'📋','Quadro de metas','Objetivos da fase',openObjectives);
-  fSofa(B,-W/2+2,D/2-2.4,Math.PI/2);fPlant(B,W/2-0.7,D/2-0.8,1.3);fPlant(B,-W/2+0.7,-D/2+0.8,1.2);
-  for(let i=0;i<2;i++){const dd=fDesk(B,-3+i*6,0.5,0);addIntPerson(randomLook(Math.random,'street'),dd.sx,dd.sz,dd.rot,'sit');}}
 /* ---- concorrente: só a recepção ---- */
 function buildRivalLobby(B,spec){const I=imat(),r=spec.rv;const W=12,D=9;buildRoom(B,W,D,I.marbleF,{wall:I.wallDark});
   B.add(I.deskDark,xf(new THREE.BoxGeometry(3,1.05,0.8),0,0.525,-1));obst(0,-1,3,0.8);const sm=std({map:signTex(r.name,'#7a1e1e','#fbeee6'),roughness:.5});INT.mats.push(sm);B.add(sm,xf(new THREE.PlaneGeometry(4.4,0.82),0,2.4,-D/2+0.06));
@@ -4966,7 +4959,6 @@ function openCarOffer(i,disc,sp){const a=S.assets,def=CAR_DEF[i],cars=a.cars;con
     owned?[{t:'✔ Já está na sua garagem',fn:closeModal}]:[{t:'💳 À vista · '+money(cost),dis:S.cash<cost,fn:()=>{if(S.cash<cost)return toast('Caixa insuficiente');buy(cost,0);}},
       {t:'🏦 Financiar · entrada '+money(entry),d:fin>credit?'Crédito insuficiente no banco ('+money(credit)+' livre)':'O resto ('+money(fin)+') vira dívida com juros do mercado',dis:S.cash<entry||fin>credit,fn:()=>buy(entry,fin)},
       {t:'↩ Voltar',fn:()=>sp?salesCar(sp,i):closeModal()}]);}
-function sedeMeetingHook(){const a=meetingAt('sede');if(!a)return;const c=contacts.find(x=>x.id===a.cid);if(!c)return;const p=addIntPerson(seededLook(c.name,c.kind),-INT.W/2+2,INT.D/2-2.4,Math.PI/2,'sit');prop(-INT.W/2+3,INT.D/2-2.4,c.ico,'Reunião com '+c.name,c.role+' · '+fmtHour(a.hour),()=>startMeeting(a,p),1.7);}
 
 /* ============================ TELA SEMPRE DEITADA (celular em pé = conteúdo girado) ============================ */
 let ROT=false;
@@ -5511,7 +5503,7 @@ function refreshHUD(){if(!started)return;
   document.querySelectorAll('#speed button[data-s]').forEach(b=>b.classList.toggle('on',+b.dataset.s===S.speed));
   const ns=document.getElementById('netState');if(ns)ns.innerHTML=icon(MP.on?'online':'offline')+(MP.on?'Online · '+Object.keys(MP.online).length:'Offline');
   if(S.won&&!S.wonSeen&&!modalOpen())winModal();}
-function showQuest(){const b=document.getElementById('questBox');if(!b)return;const open=!b.classList.contains('on');b.classList.toggle('on',open);document.getElementById('questPill').classList.remove('new');clearTimeout(showQuest._t);if(open)showQuest._t=setTimeout(()=>b.classList.remove('on'),8000);}
+function showQuest(){const b=document.getElementById('questBox');if(!b)return;if(!b.onclick)b.onclick=()=>{b.classList.remove('on');openObjectives();};const open=!b.classList.contains('on');b.classList.toggle('on',open);document.getElementById('questPill').classList.remove('new');clearTimeout(showQuest._t);if(open)showQuest._t=setTimeout(()=>b.classList.remove('on'),8000);}
 /* ============================ PRIMEIROS PASSOS (os 10 primeiros minutos) ============================
    Num jogo novo, um mentor (fictício) escreve no celular e um cartão pequeno no canto mostra o passo atual.
    Cada passo se completa sozinho quando a ação acontece de verdade no mundo (não há botão "próximo");
@@ -5622,7 +5614,7 @@ function onTool(k,el){
   if(k==='build'){if(placing){cancelPlacing();return;}const open=!tray.classList.contains('on');if(open){if(el)el.classList.add('on');openBuildTray();}else tray.classList.remove('on');return;}
   tray.classList.remove('on');if(placing)cancelPlacing();
   if(k==='emp')openTeam();else if(k==='obj')openObjectives();else if(k==='market'){openMarket();MP.fetchListings().then(()=>{if(document.querySelector('.modal .sec'))openMarket();});}
-  else if(k==='bank')openBank();else if(k==='net'){openFriends();MP.refreshAll().then(()=>{if(document.getElementById('chatBox'))openFriends();});}else if(k==='set')openSettings();}
+  }
 function openBuildTray(){const tray=document.getElementById('tray');tray.classList.add('on');
   tray.innerHTML=BUILD.map(d=>'<button type="button" class="card'+(S.cash<d.cost?' no':'')+'" data-t="'+d.id+'"><div class="ce">'+icon({office:'emp',startup:'energy',factory:'build',cafe:'market'}[d.spr]||'emp')+'</div><div class="cn">'+d.name+'</div><div class="cc">'+money(d.cost)+'</div></button>').join('');
   tray.querySelectorAll('.card').forEach(cd=>{cd.onclick=()=>{if(cd.classList.contains('no'))return toast('Caixa insuficiente — faça freelas no notebook de casa 🏠');startPlacing(BUILD.find(d=>d.id===cd.dataset.t));};});}
