@@ -575,7 +575,7 @@
   .cgrid button span{display:block;font-size:12px;color:var(--dim);font-weight:400;margin-top:1px}
   .cgrid button:disabled{opacity:.45;cursor:not-allowed}
   .cgrid button.ghost{background:none;border-color:transparent;color:var(--dim)}
-  .evico{font-size:30px;line-height:1;flex:none}
+  .who .evico{font-size:30px;line-height:1;flex:none}
   /* cartão de decisão */
   .modal.decide{width:min(600px,calc(94 * var(--uw)))!important;padding:16px 18px!important}
   .who{display:flex;gap:12px;align-items:center}
@@ -5541,11 +5541,11 @@ function mesPay(v,t){tx('Bônus do mentor','presente');S.cash+=v;refreshHUD();me
 const MES=[
   {t:'Conheça o gerente do banco',d:()=>'Na praça em frente à Bolsa, quem tem anel dourado é contato. Chegue perto do gerente do banco (🏦) e converse.',w:mesW('banker','Gerente do banco'),ok:()=>{const c=mesC('banker');return !!c&&c.last>-99;},
     done:()=>mesMsg('Bom começo. Com relação 30, o gerente baixa seus juros e aumenta seu crédito. Um café por dia já ajuda.')},
-  {t:'Otimize a operação',d:()=>INT.active&&inKind()==='office'?'Fale com a chefia ou abra ▦ → Empresas → sua loja e toque em 📈 Otimizar operação.':'Abra ▦ → Empresas → sua loja e toque em 📈 Otimizar operação. Operação boa vende mais.',ok:()=>companies.some(c=>c.opsDay!=null),
+  {t:'Otimize a operação',d:()=>INT.active&&inKind()==='office'?'Fale com a chefia ou abra ▦ → Empresas → sua loja e toque em Otimizar operação.':'Abra ▦ → Empresas → sua loja e toque em Otimizar operação. Operação boa vende mais.',ok:()=>companies.some(c=>c.opsDay!=null),
     done:()=>mesPay(150,'Operação em dia vende mais e quebra menos. Dá para otimizar uma vez por dia.')},
   {t:'Feche um contrato',d:()=>{const c=mesC('client');return 'Converse com o cliente corporativo (🤝) na praça, uma vez por dia. Com relação 25 ele fecha contrato'+(c?' (agora '+Math.round(c.rel)+'/25).':'.');},w:mesW('client','Cliente corporativo'),ok:()=>{const c=mesC('client');return !!c&&c.lastDeal>-99;},
     done:()=>mesMsg('Primeiro contrato fechado. Cliente bem tratado volta a cada 8 dias.')},
-  {t:'Amplie a loja',d:()=>{const co=companies[0];return 'Mais escala, mais receita. Junte '+(co?money(expandCost(co)):'caixa')+' e toque em 🏗️ Expandir operação na sua empresa.';},ok:()=>companies.some(c=>(c.expandN||0)>=1),
+  {t:'Amplie a loja',d:()=>{const co=companies[0];return 'Mais escala, mais receita. Junte '+(co?money(expandCost(co)):'caixa')+' e toque em Expandir operação na sua empresa.';},ok:()=>companies.some(c=>(c.expandN||0)>=1),
     done:()=>mesPay(400,'Agora a loja tem espaço para crescer. Expandir antes de contratar é o que separa quem cresce de quem só gasta.')},
   {t:'Contrate quem se paga',d:()=>'Na entrevista, o cartão mostra quanto a pessoa rende e quanto custa. Com a loja ampliada e a operação em dia, contrate alguém que se pague.',ok:()=>!!(S.flags&&S.flags.goodHire)||companies.some(c=>c.employees.length>=2&&coProfit(c)>0),
     done:()=>mesPay(300,'Contratação que se paga: é assim que a equipe cresce sem afundar o caixa. Fique de olho no lucro por dia no 📱 → Patrimônio.')},
