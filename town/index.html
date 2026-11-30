@@ -634,6 +634,8 @@ c();addEventListener('resize',c);})();</script>
   .dacts .ghost{background:none;border-color:transparent;color:var(--dim);padding:0 4px}
   .dacts .pri{background:var(--gold);border-color:var(--gold);color:var(--ink);margin-left:auto}
   /* interface maior em tablet e computador (mesma proporção do celular): zoom nas camadas de interface; o 3D não muda */
+  .trywrap{display:flex;gap:12px;align-items:stretch}.trystage{position:relative;flex:0 0 38%;min-width:150px;max-width:220px;height:min(calc(60 * var(--uh)),300px);border-radius:14px;overflow:hidden;background:#10151d;border:1px solid rgba(255,255,255,.08)}
+  .trystage canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}.trystage span{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:10.5px;color:#8f99a6;pointer-events:none}.trytxt{flex:1;min-width:0}
   #hud,#menu,#bigmap,#tray,#hint,#toast,#auth,#fatal,#perfBox,#kb,.scrim{zoom:var(--z,1);--uw:calc(var(--uw0) / var(--z,1));--uh:calc(var(--uh0) / var(--z,1))}
 </style>
 </head>
@@ -4272,11 +4274,34 @@ function openShop(sh,p,focus){const H_=SHOPS[sh],items=WARD.filter(w=>w[4]===sh&
   const rows='<div class="shopgrid">'+items.map((w,i)=>{const own=owned(w[0],w[1]),wearing=AVATAR[w[0]]===w[1];return '<button class="sitem'+(wearing?' on':'')+'" data-it="'+i+'"><b>'+esc(itemName(w[0],w[1]))+'</b><span>'+({topStyle:'👔',shoeStyle:'👞',acc:'👜',jewel:'💍'})[w[0]]+' '+'★'.repeat(w[3])+'</span><i>'+(wearing?'vestindo':own?'✔ seu':money(w[2]))+'</i></button>';}).join('')+'</div>';
   const m=modal(H_.ico,H_.n,'<p class="small">Seu estilo hoje: <b>'+v+'/100 · '+lookLabel(v)+'</b>. Estilo melhora a primeira impressão em negociações, entrevistas e contatos. Caixa: '+money(S.cash)+'</p>'+rows,[p?{t:'↩ Voltar',fn:()=>openStaff(p,'"Achou algo?"')}:{t:'↩ Fechar',fn:closeModal}]);
   m.querySelectorAll('[data-it]').forEach(r=>r.onclick=()=>shopItem(sh,items[+r.dataset.it],p));if(focus)shopItem(sh,focus,p);}
+/* ---- PROVADOR: seu personagem vestindo a peça (com as cores de vitrine), girando, dentro do cartão da loja ----
+   A pessoa é desenhada no canvas 3D exatamente embaixo do quadro do provador (coberto por ele) e copiada no mesmo quadro. */
+let TRY=null;
+function tryLook(w){const L=avatarLook();L[w[0]]=w[1];if(w[0]==='topStyle'){const ic=ITEM_COLORS[genderOf()==='f'?'f':'m'][w[1]];if(ic){L.top=PAL.top[ic[0]];L.pants=PAL.pants[ic[1]];}}return L;}
+function tryOpen(cv,look){tryClose();const g=buildPerson(look);personLOD(g,0);if(preview)preview.visible=false;previewScene.add(g);
+  TRY={g,cv,ctx:cv.getContext('2d'),ang:.35,drag:null,idle:0};
+  cv.onpointerdown=e=>{if(!TRY)return;TRY.drag=lp(e.clientX,e.clientY).x;TRY.idle=0;cv.setPointerCapture&&cv.setPointerCapture(e.pointerId);};
+  cv.onpointermove=e=>{if(!TRY||TRY.drag==null)return;const x=lp(e.clientX,e.clientY).x;TRY.ang+=(x-TRY.drag)*.015;TRY.drag=x;};
+  cv.onpointerup=cv.onpointercancel=()=>{if(TRY)TRY.drag=null;};}
+function tryClose(){if(!TRY)return;previewScene.remove(TRY.g);disposePerson(TRY.g);if(preview)preview.visible=true;TRY=null;}
+function tryRender(dt){if(!TRY)return;const cv=TRY.cv;if(!cv.isConnected){tryClose();return;}
+  const r=lrect(cv);if(r.width<4||r.height<4)return;const pr=renderer.getPixelRatio(),W=VW(),H=VH();
+  const x0=Math.ceil(Math.max(0,r.left)),y0=Math.ceil(Math.max(0,r.top)),x1=Math.floor(Math.min(W,r.right)),y1=Math.floor(Math.min(H,r.bottom)); // pixels inteiros: a cópia bate com a área desenhadaif(x1-x0<4||y1-y0<4)return;
+  const g=TRY.g,hh=g.scale.y;TRY.idle+=dt;if(TRY.drag==null&&TRY.idle>1.2)TRY.ang+=dt*.45; // gira devagar quando ninguém mexe
+  g.rotation.y=TRY.ang;animPerson(g,0,dt);previewFloor.visible=true;
+  const pw=x1-x0,ph=y1-y0;previewCamera.aspect=pw/ph;previewCamera.updateProjectionMatrix();
+  const dist=Math.max(3.1,2.15*ph/pw)*hh;previewCamera.position.set(0,.92*hh+.1,dist);previewCamera.lookAt(0,.9*hh,0);
+  const vx=x0,vy=H-y1;renderer.setViewport(vx,vy,pw,ph);renderer.setScissor(vx,vy,pw,ph);renderer.setScissorTest(true);
+  const cc=renderer.getClearColor(new THREE.Color()),ca=renderer.getClearAlpha(),ex=renderer.toneMappingExposure;
+  renderer.setClearColor(0x10151d,1);renderer.clear();renderer.toneMappingExposure=1;renderer.render(previewScene,previewCamera);
+  renderer.toneMappingExposure=ex;renderer.setClearColor(cc,ca);renderer.setScissorTest(false);renderer.setViewport(0,0,W,H);
+  const cw=Math.round(pw*pr),ch=Math.round(ph*pr);if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch;}
+  try{TRY.ctx.drawImage(renderer.domElement,Math.round(x0*pr),Math.round(y0*pr),cw,ch,0,0,cw,ch);}catch(e){}}
 function shopItem(sh,w,p){const own=owned(w[0],w[1]),name=itemName(w[0],w[1]);const before=lookScore();const prev=AVATAR[w[0]];AVATAR[w[0]]=w[1];const after=lookScore();AVATAR[w[0]]=prev;
   const wear=()=>{AVATAR[w[0]]=w[1];const ic=w[0]==='topStyle'&&ITEM_COLORS[genderOf()==='f'?'f':'m'][w[1]];if(ic){AVATAR.top=ic[0];AVATAR.pants=ic[1];}saveAvatar();rebuildHero();refreshHUD();};
-  modal('👔',esc(name),'<div class="kpis">'+kpi('Preço',own?'Já é seu':money(w[2]),'var(--gold)')+kpi('Nível','★'.repeat(w[3])||'—')+kpi('Seu estilo',before+' → '+after,after>before?'var(--green)':'')+'</div><p class="small">'+({topStyle:'Roupa',shoeStyle:'Calçado',acc:'Acessório',jewel:'Joia'})[w[0]]+' da '+SHOPS[sh].n+'.</p>',
+  const tm=modal('👔',esc(name),'<div class="trywrap"><div class="trystage"><canvas class="tryon" aria-label="Provador: arraste para girar"></canvas><span>Provador · arraste para girar</span></div><div class="trytxt"><div class="kpis">'+kpi('Preço',own?'Já é seu':money(w[2]),'var(--gold)')+kpi('Nível','★'.repeat(w[3])||'—')+kpi('Seu estilo',before+' → '+after,after>before?'var(--green)':'')+'</div><p class="small">'+({topStyle:'Roupa',shoeStyle:'Calçado',acc:'Acessório',jewel:'Joia'})[w[0]]+' da '+SHOPS[sh].n+(w[0]==='topStyle'?'. Você veste com as cores da vitrine; dá para trocar depois no editor.':'.')+'</p></div></div>',
     [own?{t:AVATAR[w[0]]===w[1]?'✔ Vestindo':'🪞 Vestir agora',dis:AVATAR[w[0]]===w[1],fn:()=>{wear();shopItem(sh,w,p);}}:{t:'💳 Comprar e vestir · '+money(w[2]),dis:S.cash<w[2],fn:()=>{S.cash-=w[2];S.wardrobe=S.wardrobe||[];S.wardrobe.push(wkey(w[0],w[1]));if(p)p.mem.rel=Math.min(100,p.mem.rel+3);log('🛍️ Comprou '+name+' ('+money(w[2])+').');wear();saveLocal();toast('🛍️ '+name+' é seu · estilo '+lookScore()+'/100');shopItem(sh,w,p);}},
-     {t:'↩ Coleção',fn:()=>openShop(sh,p)}]);}
+     {t:'↩ Coleção',fn:()=>openShop(sh,p)}]);{const cv=tm.querySelector('.tryon');if(cv)tryOpen(cv,tryLook(w));}}
 /* ============================ VIDA: INTERIORES, CASA, CARRO, PEDESTRES ============================
    Interiores são salas 3D construídas na hora, longe da cidade (que fica oculta enquanto você está dentro).
    O herói continua no mesmo sistema de coordenadas (px lógicos); a colisão vira a da sala. */
@@ -5172,7 +5197,7 @@ function frame(now){const dt=Math.min((now-last)/1000,0.05);last=now;perfTick(no
     if(started){updateRemotes(dt);if(MP.on)MP.posTick(dt);updateRide(dt);updateCabin(dt);}
     if(started&&now-(frame.saved||0)>30000){frame.saved=now;saveLocal();frame.n=(frame.n||0)+1;if(frame.n%2===0)MP.saveCloud();}
     if(SETTINGS.quality==='media'&&CAM.mode!=='menu'&&now-lastShadow>=125){sun.shadow.needsUpdate=true;lastShadow=now;}
-    if(!INT.active)updatePersonLODs();renderer.render(scene,camera);sndUpdate(dt);
+    if(!INT.active)updatePersonLODs();renderer.render(scene,camera);if(TRY)tryRender(dt);sndUpdate(dt);
     if(started&&!menuOpen)drawMini(dt);
   }catch(e){console.error(e);}
   finally{requestAnimationFrame(frame);}
