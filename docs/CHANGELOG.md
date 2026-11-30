@@ -2,6 +2,15 @@
 
 Registro de versões da documentação de pré-produção. Segue versionamento semântico de documento (Major.Minor).
 
+## 2.29.0 — 2026-11-30
+- **feat(town): medidor de desempenho.** Serve para ajustar o jogo com números do aparelho de verdade; daqui só dá para testar num simulador sem placa de vídeo.
+  - **Ajustes → Medidor de desempenho:** um indicador pequeno, sob o minimapa, mostra os quadros por segundo (verde ≥50, amarelo ≥30, vermelho abaixo), o pior travamento do último segundo, os desenhos por quadro e os triângulos.
+  - **Ajustes → Medir desempenho (20 s):** mede enquanto você joga e mostra um cartão com:
+    - os números: média de fps, pior 5%, travada máxima, % de quadros lentos (>33 ms) e desenhos por quadro;
+    - o contexto: aparelho e versão do iOS, densidade, tela (em pé/girado), qualidade, personagens realistas, trânsito, lugar, Natal ou neve, e pessoas na rua.
+  - **Copiar relatório:** copia tudo isso em texto para colar na conversa. O último relatório também fica salvo no aparelho.
+  - Referência no simulador, na rua da Bolsa: ~186 desenhos e ~396 mil triângulos por quadro, um ponto de partida para otimizar.
+
 ## 2.28.1 — 2026-11-30
 - **chore(town): limpeza de sobras de versões antigas.**
   - Saem a sala da Sede (`buildSedeRoom`), o gancho de reunião na Sede (`sedeMeetingHook`) e os ramos que entravam na Sede. A Sede não existe mais como prédio, e as reuniões com contatos só acontecem no restaurante ou no Federal Hall.
