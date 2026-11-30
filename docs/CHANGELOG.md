@@ -2,6 +2,13 @@
 
 Registro de versões da documentação de pré-produção. Segue versionamento semântico de documento (Major.Minor).
 
+## 2.34.1 — 2026-11-30
+- **feat(town): provador nas lojas.**
+  - Ao tocar numa peça, o cartão mostra o seu personagem realista em 3D vestindo a peça, já com as cores de vitrine.
+  - Ele gira devagar sozinho e dá para arrastar para girar. Nada muda no seu visual até você comprar ou vestir.
+  - **Como funciona:** a pessoa do provador é desenhada no canvas 3D, exatamente embaixo do quadro (coberto por ele), e copiada para o canvas 2D do cartão no mesmo quadro. Não cria um segundo contexto WebGL nem lê pixels da GPU; o custo só existe com o cartão aberto.
+  - Funciona deitado e em pé (altura no espaço do jogo) e com a interface ampliada do tablet.
+
 ## 2.34.0 — 2026-11-30
 - **feat(town): roupas das lojas revisadas — cada peça tem visual próprio no personagem realista.**
   - Antes, várias peças diferentes caíam no mesmo modelo: o jogador pagava e o personagem não mudava.
