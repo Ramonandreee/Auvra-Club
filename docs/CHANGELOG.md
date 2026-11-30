@@ -2,6 +2,12 @@
 
 Registro de versões da documentação de pré-produção. Segue versionamento semântico de documento (Major.Minor).
 
+## 2.29.3 — 2026-11-30
+- **fix(town): GPS discreto na lateral direita.**
+  - O cartão de navegação saiu do centro da tela e virou um cartão pequeno à direita, logo abaixo do painel de data e hora (e do minimapa, quando ele aparece).
+  - O visual ficou mais leve: seta menor, letra menor e borda mais suave.
+  - A instrução pode quebrar em até 2 linhas para não cortar o nome da rua.
+
 ## 2.29.2 — 2026-11-30
 - **fix(town): o GPS não cobre mais a data e a hora.**
   - O cartão de navegação era centralizado na tela e ficava por cima do painel de data e hora.
