@@ -2,6 +2,12 @@
 
 Registro de versões da documentação de pré-produção. Segue versionamento semântico de documento (Major.Minor).
 
+## 2.27.5 — 2026-11-30
+- **fix(town): topo da tela borrado no iPhone.** No iOS 26 e posteriores, apps instalados na tela de início recebem um efeito de borda do sistema que borra tudo o que é desenhado perto da barra de status. Com o celular em pé, essa faixa cobria parte do jogo e dos painéis.
+  - O próprio iOS desliga o efeito quando a página tem um elemento fixo e sólido encostado no topo físico da tela (pelo menos 6 px de altura, 80% de largura, a até 4 px do topo); a barra de status passa a ter cor sólida, sem borrar nada.
+  - Uma faixa `#iosTop` faz isso: altura da área segura do topo (mínimo de 6 px), cor do fundo do app (#0d0e0c), sem bloquear toques.
+  - Ela fica no `<html>`, que não gira. Com o celular em pé, o `<body>` é girado 90°, e um filho dele não ficaria no topo físico.
+
 ## 2.27.4 — 2026-11-30
 - **fix(town): checagem de todos os interiores.** A checagem de sobreposição e de itens tocáveis colados, criada para as casas, rodou em 59 entradas: prédios (saguão e andares), lojas, marcos, lugares especiais, o escritório da empresa e a garagem. Ela achou dois lugares com problema.
   - **Concessionária (Manhattan Motors):** os 6 carros que giram ficavam a 4 m um do outro, e as plataformas se encostavam (0,4 m de sobreposição). A sala ficou mais larga, de 26 para 31 m, com 5 m entre os carros.
