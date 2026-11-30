@@ -3542,6 +3542,12 @@ function setWaypoint(x,y,label,tut){WAYPOINT={x,y,label,tut:tut?1:0};if(!wpMesh)
   const ring=new THREE.Mesh(new THREE.RingGeometry(1.1,1.5,32),new THREE.MeshBasicMaterial({color:0x48a8ff,transparent:true,opacity:.85,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.y=0.2;wpMesh.add(ring);dynGroup.add(wpMesh);}
   wpMesh.visible=true;wpMesh.position.set(M(x),0,M(y));computeRoute();routeT=0;toast('📍 Rota traçada: '+label);updateGuide(0,true);}
 function clearWaypoint(){WAYPOINT=null;ROUTE=null;if(wpMesh)wpMesh.visible=false;if(arrowMesh)arrowMesh.count=0;const gd=document.getElementById('guide');if(gd)gd.classList.remove('on');}
+function placeGuide(gd){/* o GPS ocupa só o vão livre da barra do topo (entre dinheiro/energia e data/hora); sem espaço, desce uma linha */
+  const a=document.getElementById('hudTop'),b=document.querySelector('.hud-day');if(!a||!b)return;
+  const tc=document.getElementById('tutCard'),tcOn=tc&&tc.offsetWidth>0&&getComputedStyle(tc).visibility!=='hidden'&&tc.offsetTop<b.offsetTop+b.offsetHeight;
+  const L=Math.max(a.offsetLeft+a.offsetWidth,tcOn?tc.offsetLeft+tc.offsetWidth:0)+8,R=b.offsetLeft-8,W=R-L,st=gd.style;
+  if(W>=250){st.left=((L+R)/2)+'px';st.top=b.offsetTop+'px';st.maxWidth=W+'px';st.minWidth=Math.min(W,200)+'px';}
+  else{st.left='50%';st.top=(Math.max(a.offsetTop+a.offsetHeight,b.offsetTop+b.offsetHeight)+6)+'px';st.maxWidth='min(460px,calc(100 * var(--uw) - 460px))';st.minWidth='';}}
 function fmtDist(d){return d>=1000?(d/1000).toFixed(1).replace('.',',')+' km':(Math.round(d/5)*5)+' m';}
 function updateGuide(dt,force){const gd=document.getElementById('guide');if(!gd)return;if(!WAYPOINT||!started||menuOpen||INT.active){gd.classList.remove('on');if(arrowMesh)arrowMesh.count=0;return;}
   const d=Math.hypot(M(WAYPOINT.x-hero.x),M(WAYPOINT.y-hero.y));if(WAYPOINT.tut){if(d<4.5){if(!WAYPOINT.arr){WAYPOINT.arr=1;toast('📍 Você chegou: '+WAYPOINT.label+' · toque no botão dourado');}gd.classList.remove('on');if(arrowMesh)arrowMesh.count=0;return;}if(d>9)WAYPOINT.arr=0;}else if(d<4.5){toast('📍 Você chegou: '+WAYPOINT.label);clearWaypoint();return;}
@@ -3551,7 +3557,7 @@ function updateGuide(dt,force){const gd=document.getElementById('guide');if(!gd)
   const tot=ROUTE?ROUTE.len:d,nt=ROUTE?nextTurn():{d,dir:null};const eta=fmtHour(Math.min(23.99,nowHour()+tot/(routeMode()==="car"?10:4.5)/(DAY_SEC/16)));
   const arrow=nt.dir==='direita'?'↱':nt.dir==='esquerda'?'↰':'↑';
   const main=nt.dir&&nt.d<tot-5?'Em '+fmtDist(nt.d)+', vire à '+nt.dir+(nt.street?' na '+nt.street:''):'Siga em frente'+(streetAt(M(hero.x),M(hero.y))?' pela '+streetAt(M(hero.x),M(hero.y)):'');
-  gd.querySelector('.ga').textContent=arrow;gd.querySelector('.ga').style.transform='';gd.querySelector('.gt').innerHTML='<b>'+esc(main)+'</b><small>'+esc(WAYPOINT.label)+' · '+fmtDist(tot)+' · chegada ~'+eta+'</small>';gd.classList.add('on');}
+  gd.querySelector('.ga').textContent=arrow;gd.querySelector('.ga').style.transform='';gd.querySelector('.gt').innerHTML='<b>'+esc(main)+'</b><small>'+esc(WAYPOINT.label)+' · '+fmtDist(tot)+' · chegada ~'+eta+'</small>';gd.classList.add('on');placeGuide(gd);}
 let guideT=0;
 
 /* ---- arte do mapa (vetorial, desenhada uma vez; usada no minimapa e no mapa grande) ---- */
