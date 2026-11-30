@@ -2,6 +2,17 @@
 
 Registro de versões da documentação de pré-produção. Segue versionamento semântico de documento (Major.Minor).
 
+## 2.28.0 — 2026-11-30
+- **feat(town): telas antigas no visual novo.**
+  - **Janela da empresa (painel lateral):** segue o modelo do Patrimônio.
+    - **Topo:** o valor aparece grande em dourado, com setor, escala e participação logo abaixo.
+    - **Números:** lucro por dia, receita por dia, equipe e operação, com uma barrinha de cor.
+    - **Ações:** linhas com ícone de traço e custo em dourado à direita (Contratar, Expandir, Otimizar, Gerente, IPO e Vender). Ações indisponíveis ficam apagadas.
+  - **Contato (cartão de decisão):** iniciais, nome, papel e traço; relação em barra com rótulo; o que a pessoa lembra de você. As ações viram uma grade de botões com descrição, e "Fechar" fica discreto.
+  - **Eventos (cartão de decisão):** ícone, título e "Acontecimento · escolha uma saída", com as escolhas lado a lado.
+  - **Componentes reutilizáveis:** `actRows` (linhas de ação para painéis) e `choiceGrid` (grade de escolhas para cartões). Os emojis do começo dos rótulos saem nos cartões.
+  - Os textos das metas citam "Otimizar operação" e "Expandir operação" sem emoji, como nos botões.
+
 ## 2.27.5 — 2026-11-30
 - **fix(town): topo da tela borrado no iPhone.** No iOS 26 e posteriores, apps instalados na tela de início recebem um efeito de borda do sistema que borra tudo o que é desenhado perto da barra de status. Com o celular em pé, essa faixa cobria parte do jogo e dos painéis.
   - O próprio iOS desliga o efeito quando a página tem um elemento fixo e sólido encostado no topo físico da tela (pelo menos 6 px de altura, 80% de largura, a até 4 px do topo); a barra de status passa a ter cor sólida, sem borrar nada.

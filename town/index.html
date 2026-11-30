@@ -563,6 +563,19 @@
   .corow .v{text-align:right;font-size:14px;font-weight:700;color:var(--gold);line-height:1.25;white-space:nowrap}.corow .v span{display:block;font-size:12px;font-weight:500}
   .corow>.icon{color:var(--dim);width:16px;height:16px}
   .up{color:var(--green)}.down{color:var(--red)}
+  .arow{display:flex;align-items:center;gap:11px;width:100%;background:rgba(240,243,247,.05);border:0;border-radius:12px;padding:8px 10px;margin-top:6px;color:var(--cream);text-align:left;cursor:pointer;min-height:52px}
+  .arow>i{width:34px;height:34px;border-radius:10px;background:#1f2c3b;display:grid;place-content:center;color:var(--gold);flex:none}.arow>i .icon{width:19px;height:19px}
+  .arow .t{flex:1;font-size:14px;font-weight:600;line-height:1.25;min-width:0}.arow .t span{display:block;font-size:12px;color:var(--dim);font-weight:400}
+  .arow .v{font-size:14px;font-weight:700;color:var(--gold);white-space:nowrap}.arow>.icon{color:var(--dim);width:16px;height:16px}
+  .arow:disabled{opacity:.45;cursor:not-allowed}
+  .opsbar{display:block;height:4px;border-radius:2px;background:rgba(255,255,255,.12);margin-top:4px;overflow:hidden;width:72px}.opsbar i{display:block;height:100%;background:var(--green)}
+  .relbar{height:6px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:6px}.relbar i{display:block;height:100%;background:var(--gold)}
+  .cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:12px}
+  .cgrid button{border:1px solid #4b5a6b;background:var(--surface);color:var(--cream);border-radius:11px;padding:8px 10px;font-size:14px;font-weight:700;line-height:1.25;text-align:left;cursor:pointer;min-height:48px}
+  .cgrid button span{display:block;font-size:12px;color:var(--dim);font-weight:400;margin-top:1px}
+  .cgrid button:disabled{opacity:.45;cursor:not-allowed}
+  .cgrid button.ghost{background:none;border-color:transparent;color:var(--dim)}
+  .who .evico{font-size:30px;line-height:1;flex:none}
   /* cartão de decisão */
   .modal.decide{width:min(600px,calc(94 * var(--uw)))!important;padding:16px 18px!important}
   .who{display:flex;gap:12px;align-items:center}
@@ -5360,7 +5373,8 @@ const EVENTS=[
    {t:'💪 Recusar',d:'Vou no meu ritmo',fn:()=>gainSkill('leadership',1)}]);}},
 ];
 function fireEvent(){const pool=EVENTS.map(e=>({e,w:e.w()})).filter(x=>x.w>0);if(!pool.length)return;let t=Math.random()*pool.reduce((a,x)=>a+x.w,0);for(const x of pool){t-=x.w;if(t<=0){S.stats.events++;x.e.run();return;}}}
-function eventModal(ico,title,body,choices){modal(ico,title,'<p>'+body+'</p>',choices.map(c=>({t:c.t,d:c.d,fn:()=>{c.fn();closeModal();checkPhase();refreshHUD();refreshObj();}})));}
+function eventModal(ico,title,body,choices){const m=modal('','','<div class="who"><span class="evico">'+ico+'</span><div><b>'+title+'</b><span>Acontecimento · escolha uma saída</span></div></div><p class="dnote" style="font-size:14px">'+body+'</p>',[]);m.classList.add('decide');LAST_MODAL.t=String(title);
+  choiceGrid(m,choices.map(c=>({t:c.t,d:c.d,fn:()=>{c.fn();closeModal();checkPhase();refreshHUD();refreshObj();}})));}
 
 /*@ECON-END*/
 /* ============================ MODAIS / PAINÉIS ============================ */
@@ -5373,21 +5387,29 @@ function modal(ico,title,bodyHTML,actions){closeModal();const isSide=SIDE_NEXT||
   const ab=document.createElement('div');ab.className='mact';if(actions&&!actions.length)ab.hidden=true;(actions||[{t:'Fechar',fn:closeModal}]).forEach(a=>{const btn=document.createElement('button');btn.className='mbtn'+(a.dis?' dis':'');btn.innerHTML='<b>'+a.t+'</b>'+(a.d?'<span>'+a.d+'</span>':'');btn.disabled=!!a.dis;if(!a.dis)btn.onclick=()=>a.fn&&a.fn();ab.appendChild(btn);});
   m.appendChild(ab);sc.appendChild(m);document.body.appendChild(sc);sc.onclick=e=>{if(e.target===sc&&!m.dataset.locked)closeModal();};return m;}
 function closeModal(){talkingTo=null;const s=document.getElementById('scrim');if(s)s.remove();if(phoneCtx)setTimeout(()=>{if(!document.getElementById('scrim'))phoneCtx=false;},0);}
+
+/* ---- componentes do visual novo: linhas de ação (painéis) e grade de escolhas (cartões) ---- */
+const noEmoji=t=>String(t).replace(/^[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}️‍\s]+/u,'');
+function actRows(m,rows){const box=m.querySelector('.mb');box.insertAdjacentHTML('beforeend',rows.map((r,i)=>'<button class="arow" data-ar="'+i+'"'+(r.dis?' disabled':'')+'><i>'+icon(r.ic)+'</i><span class="t">'+r.t+(r.d?'<span>'+r.d+'</span>':'')+'</span>'+(r.v?'<span class="v">'+r.v+'</span>':'')+icon('chev')+'</button>').join(''));
+  box.querySelectorAll('[data-ar]').forEach(b=>b.onclick=()=>{const r=rows[+b.dataset.ar];if(r&&!r.dis)r.fn();});}
+function choiceGrid(m,acts){const box=m.querySelector('.mb');box.insertAdjacentHTML('beforeend','<div class="cgrid">'+acts.map((a,i)=>'<button data-cg="'+i+'"'+(a.dis?' disabled':'')+(a.ghost?' class="ghost"':'')+'>'+noEmoji(a.t)+(a.d?'<span>'+a.d+'</span>':'')+'</button>').join('')+'</div>');
+  box.querySelectorAll('[data-cg]').forEach(b=>b.onclick=()=>{const a=acts[+b.dataset.cg];if(a&&!a.dis&&a.fn)a.fn();});}
 function kpi(k,v,c){return '<div class="kpi"><div class="k">'+k+'</div><div class="v" style="color:'+(c||'var(--cream)')+'">'+v+'</div></div>';}
 function badges(co){return (co.managed?'<span class="tag">🧑‍✈️ gerida</span>':'')+(co.public?'<span class="tag">📊 aberta · você tem '+Math.round(stakeOf(co)*100)+'%</span>':(stakeOf(co)<1?'<span class="tag">🤝 você tem '+Math.round(stakeOf(co)*100)+'%</span>':''))+(co.acquired?'<span class="tag">🦈 adquirida</span>':'');}
 const after=(fn)=>()=>{fn();checkPhase();refreshHUD();refreshObj();};
-function openCompany(co){if(!companies.includes(co))return closeModal();side();const n=NICHE[co.niche];const rev=coRevenue(co),prof=rev-coCosts(co),val=coValue(co),syn=coSynergy(co),comp=competition(co);
-  modal(n.ico,esc(co.name)+' · '+n.name,
-   '<div class="kpis">'+kpi('Valor',money(val),'var(--gold)')+kpi('Lucro/dia',(prof>=0?'+':'')+money(prof),prof>=0?'var(--green)':'var(--red)')+kpi('Equipe',co.employees.length+'/'+maxStaff(co))+kpi('Operação',Math.round(co.ops)+'%')+'</div>'+
-   '<div style="margin:6px 0">'+badges(co)+(syn>1.001?'<span class="tag" style="color:var(--gold)">✦ sinergia ×'+syn.toFixed(2)+'</span>':'')+(comp<0.999?'<span class="tag" style="color:var(--red)">⚔️ concorrência −'+Math.round((1-comp)*100)+'%</span>':'')+'</div>'+
-   '<p class="small">Escala ×'+co.scale.toFixed(2)+' · Expandir aumenta a capacidade (receita e vagas). Funcionários só se pagam com escala.</p>',
-   [{t:'🧑‍💼 Contratar',d:'Vagas '+co.employees.length+'/'+maxStaff(co)+' · distrito '+totalStaff()+'/'+staffCap(),fn:()=>hireInto(co)},
-    {t:'🏗️ Expandir operação ('+money(expandCost(co))+')',d:'Escala +0,3',fn:after(()=>{if(actExpand(co))toast('🏗️ Expandiu!');openCompany(co);}),dis:S.cash<expandCost(co)},
-    {t:'📈 Otimizar operação ('+money(opsCost(co))+' · ⚡20)',d:co.opsDay===S.day?'Já feito hoje':'+eficiência (1×/dia)',fn:after(()=>{if(actImproveOps(co))toast('Operação otimizada');openCompany(co);}),dis:co.opsDay===S.day},
-    co.managed?null:{t:'🧑‍✈️ Contratar gerente',d:'Operação decai bem mais devagar',fn:after(()=>{if(!actManager(co))toast('Sem vaga p/ gerente');openCompany(co);})},
-    (!co.public&&S.phase>=3)?{t:'📊 IPO',d:val>=IPO_MIN?'Vende 35% na bolsa (~'+money(val*0.35)+')':'Precisa valer '+money(IPO_MIN),dis:val<IPO_MIN,fn:()=>ipoModal(co)}:null,
-    {t:'🏷️ Vender ('+money(sellValue(co))+')',d:'Venda para um fundo de investimento',fn:()=>sellModal(co)},
-    {t:'↩ Fechar',fn:closeModal}].filter(Boolean));}
+function openCompany(co){if(!companies.includes(co))return closeModal();side();const n=NICHE[co.niche];const rev=coRevenue(co),prof=rev-coCosts(co),val=coValue(co),syn=coSynergy(co),comp=competition(co),st=stakeOf(co);
+  const fig=(k,v,c,x)=>'<div>'+k+'<b'+(c?' style="color:'+c+'"':'')+'>'+v+'</b>'+(x||'')+'</div>';
+  const body='<div class="bigv">'+money(val)+'</div><div class="bigs">valor da empresa · '+n.name+' · escala ×'+co.scale.toFixed(2)+(st<1?' · você tem '+Math.round(st*100)+'%':'')+'</div>'+
+    '<div class="figs">'+fig('Lucro por dia',(prof>=0?'+':'')+money(prof),prof>=0?'var(--green)':'var(--red)')+fig('Receita por dia',money(rev))+fig('Equipe',co.employees.length+' de '+maxStaff(co))+fig('Operação',Math.round(co.ops)+'%','','<span class="opsbar"><i style="width:'+Math.round(co.ops)+'%;background:'+(co.ops>=55?'var(--green)':'#ffb21a')+'"></i></span>')+'</div>'+
+    '<div style="margin:10px 0 2px">'+badges(co)+(syn>1.001?'<span class="tag" style="color:var(--gold)">✦ sinergia ×'+syn.toFixed(2)+'</span>':'')+(comp<0.999?'<span class="tag" style="color:var(--red)">concorrência −'+Math.round((1-comp)*100)+'%</span>':'')+'</div>'+
+    '<p class="small" style="margin-top:6px">Expandir aumenta a capacidade (receita e vagas). Funcionário só se paga com escala: veja na entrevista quanto ele rende.</p><div class="sec">AÇÕES</div>';
+  const m=modal('',esc(co.name),body,[]);
+  actRows(m,[{ic:'perso',t:'Contratar',d:'Vagas '+co.employees.length+' de '+maxStaff(co)+' · distrito '+totalStaff()+' de '+staffCap(),fn:()=>hireInto(co)},
+    {ic:'build',t:'Expandir operação',d:'Escala +0,3 · mais receita e vagas',v:money(expandCost(co)),dis:S.cash<expandCost(co),fn:after(()=>{if(actExpand(co))toast('🏗️ Expandiu!');openCompany(co);})},
+    {ic:'energy',t:'Otimizar operação',d:co.opsDay===S.day?'Já feito hoje':'+eficiência · ⚡20 · 1× por dia',v:money(opsCost(co)),dis:co.opsDay===S.day,fn:after(()=>{if(actImproveOps(co))toast('Operação otimizada');openCompany(co);})},
+    co.managed?null:{ic:'emp',t:'Contratar gerente',d:'A operação cai bem mais devagar',fn:after(()=>{if(!actManager(co))toast('Sem vaga para gerente');openCompany(co);})},
+    (!co.public&&S.phase>=3)?{ic:'market',t:'Abrir capital (IPO)',d:val>=IPO_MIN?'Vende 35% na Bolsa':'Precisa valer '+money(IPO_MIN),v:val>=IPO_MIN?'~'+money(val*0.35):'',dis:val<IPO_MIN,fn:()=>ipoModal(co)}:null,
+    {ic:'tag',t:'Vender',d:'Venda para um fundo de investimento',v:money(sellValue(co)),fn:()=>sellModal(co)}].filter(Boolean));}
 function sellModal(co){const v=sellValue(co);modal('🏷️','Vender '+esc(co.name),'<p>Um fundo avalia sua parte em <b style="color:var(--gold)">'+moneyFull(v)+'</b>.</p>',[{t:'✅ Vender por '+money(v),fn:after(()=>{doSell(co,v);toast('Exit: '+money(v));closeModal();})},{t:'↩ Manter',fn:()=>openCompany(co)}]);}
 function ipoModal(co){const val=coValue(co);modal('📊','Abrir capital — '+esc(co.name),'<p>A Bolsa compra <b>35%</b> da empresa por ~<b style="color:var(--gold)">'+money(val*0.35)+'</b>. Você segue no comando, mas passa a ter '+Math.round(stakeOf(co)*65)+'% dos lucros e do valor.</p><p class="small">Empresas abertas podem sofrer <b>aquisição hostil</b> de outros jogadores.</p>',
   [{t:'📈 Fazer IPO',fn:after(()=>{const r=doIPO(co);toast('IPO! +'+money(r));MP.news(S.name+' abriu o capital da '+co.name+' (+'+money(r)+')');closeModal();})},{t:'↩ Ainda não',fn:()=>openCompany(co)}]);}
@@ -5414,8 +5436,10 @@ function openContact(c){const ok=S.day!==c.last;const rl=c.rel>=60?'aliado(a)':c
   if(c.kind==='trader'||c.kind==='investor'){const cd=c.tipDay!==S.day;acts.push({t:'📈 Pedir uma dica de ação',d:c.rel<20?'Relação mínima 20':!cd?'Já pediu hoje':'Dica de quem está no mercado',dis:c.rel<20||!cd,fn:()=>{c.tipDay=S.day;ensureMk();const s=pick(STOCKS.filter(x=>x.t!=='NX500'));const good=chance(0.55+c.rel/250);S.mk.tips[s.t]={k:good?0.009+c.rel/9000:-0.008,until:S.day+3};remember(c,'deu uma dica de '+s.t);
       modal('📈','Dica de '+esc(c.name.split(' ')[0]),'<p class="quote">"'+(good?'Fica de olho na '+s.n+' ('+s.t+'). Vem notícia boa por aí.':'Se tiver '+s.t+', eu venderia. Tem coisa feia vindo.')+'"</p><p class="small">Dicas valem por alguns dias — e ninguém acerta sempre.</p>',[{t:'📈 Abrir investimentos',fn:()=>{closeModal();openInvest();}},{t:'↩ Voltar',fn:()=>openContact(c)}]);}});}
   if(c.kind==='press'){const cd=S.day-(c.lastDeal||-99)>=7;acts.push({t:'📰 Dar uma entrevista',d:!cd?'Próxima em '+(7-(S.day-c.lastDeal))+' dias':c.rel<20?'Relação mínima 20':'Reputação pública +',dis:!cd||c.rel<20,fn:after(()=>{c.lastDeal=S.day;const g=2+c.rel/25;repUp('public',g);remember(c,'publicou uma matéria');MP.news(S.name+' deu entrevista sobre Wall Street');toast('📰 Matéria publicada · ⭐ +'+g.toFixed(1));openContact(c);})});}
-  acts.push({t:'↩ Fechar',fn:closeModal});
-  modal(c.ico,esc(c.name)+' · '+c.role+(c.trait&&TRAITS[c.trait]?' · '+TRAITS[c.trait].n.toLowerCase():''),'<div class="lab"><span>Relação: '+rl+'</span><b>'+Math.round(c.rel)+'/100</b></div><div class="bar"><i style="width:'+c.rel+'%"></i></div>'+(c.mem.length?'<p class="small" style="margin-top:8px">Lembra de: '+c.mem.map(esc).join(' · ')+'</p>':'<p class="small" style="margin-top:8px">Vocês ainda não se conhecem.</p>'),acts);
+  acts.push({t:'Fechar',ghost:1,fn:closeModal});
+  const m=modal('','','<div class="who"><span class="pav">'+esc(initials(c.name))+'</span><div><b>'+esc(c.name)+'</b><span>'+esc(c.role)+(c.trait&&TRAITS[c.trait]?' · '+TRAITS[c.trait].n.toLowerCase():'')+'</span></div><span class="qchip">'+rl+' · '+Math.round(c.rel)+'/100</span></div>'+
+    '<div class="relbar"><i style="width:'+c.rel+'%"></i></div>'+(c.mem.length?'<p class="dnote">Lembra de: '+c.mem.map(esc).join(' · ')+'</p>':'<p class="dnote" style="color:var(--dim)">Vocês ainda não se conhecem.</p>'),[]);
+  m.classList.add('decide');LAST_MODAL.t=c.name;choiceGrid(m,acts);
   talkingTo=workers.find(w=>w.contact===c)??null;
 }
 function openTeam(){side();const tot=totalStaff();
@@ -5517,11 +5541,11 @@ function mesPay(v,t){tx('Bônus do mentor','presente');S.cash+=v;refreshHUD();me
 const MES=[
   {t:'Conheça o gerente do banco',d:()=>'Na praça em frente à Bolsa, quem tem anel dourado é contato. Chegue perto do gerente do banco (🏦) e converse.',w:mesW('banker','Gerente do banco'),ok:()=>{const c=mesC('banker');return !!c&&c.last>-99;},
     done:()=>mesMsg('Bom começo. Com relação 30, o gerente baixa seus juros e aumenta seu crédito. Um café por dia já ajuda.')},
-  {t:'Otimize a operação',d:()=>INT.active&&inKind()==='office'?'Fale com a chefia ou abra ▦ → Empresas → sua loja e toque em 📈 Otimizar operação.':'Abra ▦ → Empresas → sua loja e toque em 📈 Otimizar operação. Operação boa vende mais.',ok:()=>companies.some(c=>c.opsDay!=null),
+  {t:'Otimize a operação',d:()=>INT.active&&inKind()==='office'?'Fale com a chefia ou abra ▦ → Empresas → sua loja e toque em Otimizar operação.':'Abra ▦ → Empresas → sua loja e toque em Otimizar operação. Operação boa vende mais.',ok:()=>companies.some(c=>c.opsDay!=null),
     done:()=>mesPay(150,'Operação em dia vende mais e quebra menos. Dá para otimizar uma vez por dia.')},
   {t:'Feche um contrato',d:()=>{const c=mesC('client');return 'Converse com o cliente corporativo (🤝) na praça, uma vez por dia. Com relação 25 ele fecha contrato'+(c?' (agora '+Math.round(c.rel)+'/25).':'.');},w:mesW('client','Cliente corporativo'),ok:()=>{const c=mesC('client');return !!c&&c.lastDeal>-99;},
     done:()=>mesMsg('Primeiro contrato fechado. Cliente bem tratado volta a cada 8 dias.')},
-  {t:'Amplie a loja',d:()=>{const co=companies[0];return 'Mais escala, mais receita. Junte '+(co?money(expandCost(co)):'caixa')+' e toque em 🏗️ Expandir operação na sua empresa.';},ok:()=>companies.some(c=>(c.expandN||0)>=1),
+  {t:'Amplie a loja',d:()=>{const co=companies[0];return 'Mais escala, mais receita. Junte '+(co?money(expandCost(co)):'caixa')+' e toque em Expandir operação na sua empresa.';},ok:()=>companies.some(c=>(c.expandN||0)>=1),
     done:()=>mesPay(400,'Agora a loja tem espaço para crescer. Expandir antes de contratar é o que separa quem cresce de quem só gasta.')},
   {t:'Contrate quem se paga',d:()=>'Na entrevista, o cartão mostra quanto a pessoa rende e quanto custa. Com a loja ampliada e a operação em dia, contrate alguém que se pague.',ok:()=>!!(S.flags&&S.flags.goodHire)||companies.some(c=>c.employees.length>=2&&coProfit(c)>0),
     done:()=>mesPay(300,'Contratação que se paga: é assim que a equipe cresce sem afundar o caixa. Fique de olho no lucro por dia no 📱 → Patrimônio.')},
