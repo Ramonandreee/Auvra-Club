@@ -2,6 +2,13 @@
 
 Registro de versões da documentação de pré-produção. Segue versionamento semântico de documento (Major.Minor).
 
+## 2.33.1 — 2026-11-30
+- **fix(town): responsividade revisada em 10 telas.**
+  - **Telas testadas:** iPhone SE, 13 e Pro Max (deitado e em pé), Android, iPad (deitado e em pé) e computador, em 11 telas cada: abertura, login, menu, personagem, ajustes, HUD, GPS, celular, banco, vagas e mapa. Uma checagem automática procura qualquer elemento saindo da tela.
+  - **Abertura e login centralizados na tela física:** com o app instalado e o celular em pé, a barra de status preta se funde com o fundo, então o conteúdo agora fica no centro da tela inteira, não só da área abaixo da barra.
+  - **Interface proporcional em tablet e computador:** o layout foi desenhado para celular deitado (cerca de 844×390) e ficava pequeno numa tela grande. Agora HUD, menus, painéis, mapa e teclado ganham escala de até 1,5×; o 3D não muda. O toque e o arrasto no mapa grande e a rolagem em pé foram ajustados à escala.
+  - **Abas do editor de personagem:** cabem inteiras no iPhone SE. Antes "Acessórios" ficava cortada.
+
 ## 2.33.0 — 2026-11-30
 - **feat(town): roupas por fase iguais à referência e personagem sem "pessoas prontas".**
   - **Sem pessoas prontas:** sai do editor o seletor "Pessoa" (Clássico, Executivo, Jovem, Sênior, Moderno). O personagem do jogador é uma base só por gênero, com a pele em alta resolução, e se personaliza pelos controles do editor. As pessoas da rua continuam variadas.
