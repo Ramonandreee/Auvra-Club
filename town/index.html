@@ -2289,8 +2289,17 @@ const REAL={assets:{},loading:{},waiting:new Set(),loader:null,failed:{}};
 // cada pessoa existe em duas versões: casual (a roupa padrão de início) e social (quando veste terno/tailleur)
 const REAL_FORMAL=['terno','alfaiataria','luxo','blazer','smoking','smart','trench','tres-pecas','dinner','bespoke','sobretudo','old-money','colete','gala','couture','vestido','saia','social'];
 // roupa → modelo realista do jogador (m1/f1 + sufixo). f1..f5 = as roupas por fase da referência; '' = terno/tailleur; 'c' = camiseta
-const REAL_VAR={m:{casual:'f1',jaqueta:'f1',moletom:'f1',esportivo:'f1',social:'f2',polo:'f2','cardigã':'f2','tricô':'f2',smart:'f2',alfaiataria:'f4','tres-pecas':'f4',bespoke:'f4','old-money':'f4',luxo:'f5',smoking:'f5',dinner:'f5'},
-  f:{casual:'f1','tricô':'f1','cardigã':'f1',moletom:'f1',jaqueta:'f1',esportivo:'f1',social:'f2',polo:'f2',smart:'f2',colete:'f2',alfaiataria:'f4','tres-pecas':'f4',bespoke:'f4','old-money':'f4',luxo:'f5',vestido:'f5',gala:'f5',couture:'f5',smoking:'f5',dinner:'f5'}};
+const REAL_VAR={m:{casual:'f1',jaqueta:'_jaqueta',moletom:'_moletom',esportivo:'_esportivo',regata:'_regata',polo:'f2',social:'_social',smart:'_social','cardigã':'_cardiga','tricô':'_trico',colete:'_tres-pecas',
+    'tres-pecas':'_tres-pecas',alfaiataria:'f4',bespoke:'f4','old-money':'f5',luxo:'f5',smoking:'_smoking',dinner:'_dinner'},
+  f:{casual:'f1','tricô':'_trico','cardigã':'_cardiga',moletom:'_moletom',jaqueta:'_jaqueta',esportivo:'_esportivo',regata:'_regata',polo:'f2',social:'_social',smart:'f2',colete:'f2',saia:'_saia',
+    'tres-pecas':'_tres-pecas',alfaiataria:'f4',bespoke:'f4','old-money':'f4',vestido:'_vestido',gala:'_gala',luxo:'f5',couture:'_couture',smoking:'f5',dinner:'f5'}};
+// nome de cada roupa como ela aparece no personagem realista (cada item da loja tem um modelo próprio)
+const ITEM_COLORS={m:{regata:[7,6],moletom:[7,7],esportivo:[5,4],'cardigã':[3,7],'tricô':[11,1],jaqueta:[2,6],social:[3,6],terno:[10,8],'tres-pecas':[1,1],alfaiataria:[0,3],smoking:[2,0],luxo:[12,2],dinner:[2,0],polo:[7,9],casual:[2,6]},
+  f:{regata:[7,6],moletom:[8,1],esportivo:[7,4],'cardigã':[11,1],'tricô':[7,2],jaqueta:[2,6],social:[1,1],saia:[2,5],terno:[10,8],'tres-pecas':[10,8],alfaiataria:[0,3],vestido:[2,0],gala:[0,0],luxo:[13,2],couture:[4,0],polo:[7,9],casual:[7,6]}};
+const ITEM_LABELS={m:{camiseta:'Camiseta e calça',casual:'Jaqueta e jeans',regata:'Camiseta e bermuda',moletom:'Camiseta branca e jeans',polo:'Polo e chino',esportivo:'Camiseta e cargo','cardigã':'Camisa jeans','tricô':'Suéter de tricô',
+    jaqueta:'Jaqueta de couro e botas',social:'Camisa listrada e jeans',terno:'Terno executivo','tres-pecas':'Terno clássico',alfaiataria:'Terno sob medida',smoking:'Smoking',luxo:'Terno trespassado',dinner:'Dinner jacket branco'},
+  f:{camiseta:'Camiseta e calça',casual:'Suéter e jeans',regata:'Regata e short jeans',moletom:'Conjunto esportivo',polo:'Blusa e calça',esportivo:'Camiseta e cargo','cardigã':'Gola alta e calça','tricô':'Tricô e saia longa',
+    jaqueta:'Jaqueta e botas',social:'Camisa e saia',saia:'Blusa e saia rodada',terno:'Tailleur executivo','tres-pecas':'Tailleur trespassado',alfaiataria:'Terninho sob medida',vestido:'Vestido tubinho',gala:'Vestido de gala',luxo:'Vestido longo de seda',couture:'Alta-costura'}};
 function realKeyFor(L){const g=(L.gender||(L.build==='B'?'f':'m'))==='f'?'f':'m';
   const c=new THREE.Color(L.skin??0xd8a888),si=PAL.skin.indexOf(L.skin),lum=si>=0?(si>=4?.1:.5):.3*c.r+.59*c.g+.11*c.b,hc=new THREE.Color(L.hair??0x332211);
   const gray=hc.r>.42&&Math.abs(hc.r-hc.b)<.08;let h=7;for(const ch of String(L.name||'')+String(L.top)+String(L.hair)+String(L.skin)+String(L.height)+String(L.topStyle)+String(L.pants))h=(Math.imul(h,31)+ch.charCodeAt(0))|0;
@@ -2300,12 +2309,12 @@ function realKeyFor(L){const g=(L.gender||(L.build==='B'?'f':'m'))==='f'?'f':'m'
   return g+pool[h%pool.length]+v;}
 function realBudget(){return SETTINGS.realistic===false?0:SETTINGS.quality==='baixa'?3:SETTINGS.quality==='alta'?10:6;}
 function realLoad(key){mocapLoad();if(REAL.assets[key]||REAL.loading[key]||REAL.failed[key])return;REAL.loading[key]=1;REAL.loader=REAL.loader||new GLTFLoader();
-  REAL.loader.load('models/'+key+'.glb',gl=>{const sc=gl.scene;sc.updateMatrixWorld(true);let over=false;sc.traverse(o=>{if(o.isMesh&&/sweater|casualsuit/i.test(o.material.name||''))over=true;}); // blusa por fora da calça: a calça não vem para a frente
+  REAL.loader.load('models/'+key+'.glb',gl=>{const sc=gl.scene;sc.updateMatrixWorld(true);const OVER=/sweater|casualsuit|crude|tank|_top|turtleneck|bodice/i;let over=false;sc.traverse(o=>{if(o.isMesh&&OVER.test(o.material.name||''))over=true;}); // blusa por fora da calça: a calça não vem para a frente
     sc.traverse(o=>{if(!o.isMesh)return;const m=o.material,cut=/hair|brow|lash|short0|long0|bob|ponytail|braid/i.test(m.name);
       m.transparent=false;m.alphaTest=cut?(QUAL[SETTINGS.quality].aa?.16:.38):0;m.alphaToCoverage=cut&&!!QUAL[SETTINGS.quality].aa;m.depthWrite=true;m.side=cut?THREE.DoubleSide:THREE.FrontSide;m.envMapIntensity=.45;
       if(fabOn()&&/\.body$/.test(m.name)&&!m.normalMap){m.normalMap=fabTex('pele',true);m.normalScale.set(.22,.22);m.needsUpdate=true;}
       {const fk=fabOn()&&!cut?fabKind(m.name||''):null;if(fk&&!m.normalMap){m.normalMap=fabTex(fk,true);m.normalScale.set(fk==='couro'?.55:.45,fk==='couro'?.55:.45);m.needsUpdate=true;}}
-      if(over&&/sweater/i.test(m.name)){m.polygonOffset=true;m.polygonOffsetFactor=-3;m.polygonOffsetUnits=-6;}
+      if(over&&OVER.test(m.name)&&!/casualsuit/i.test(m.name)){m.polygonOffset=true;m.polygonOffsetFactor=-3;m.polygonOffsetUnits=-6;}
       if(/pants|wool|trouser/i.test(m.name)&&!over){m.polygonOffset=true;m.polygonOffsetFactor=-2;m.polygonOffsetUnits=-4;}
       if(/\.body$/.test(m.name))m.roughness=.6;else if(!cut&&!/low-poly/.test(m.name))m.roughness=Math.max(m.roughness??.8,.74);m.metalness=0;o.castShadow=false;o.frustumCulled=false;});
     // dados de repouso (iguais em todos os clones)
@@ -2480,11 +2489,11 @@ function realStyle(g){const d=g.userData,r=d.real;if(!r)return;const L=d.look,pl
     if(/low-poly/.test(nm)){const k=['castanho','mel','verde','azul','cinza'].includes(L.iris)?L.iris:'castanho';const m=tinted('eye',()=>{const e=base.clone();e.roughness=.12;e.envMapIntensity=.9;e.color.setScalar(1.12);return e;});
       if(m.userData.k!==k){m.userData.k=k;eyeTex(k,t=>{m.map=t;m.needsUpdate=true;});}o.material=m;}
     else if(/casualsuit/i.test(nm)){const m=tinted('t',()=>tintMat(base,L.top??0x101215,2,3,.85,0,{col2:L.pants??0x2c3a52}));m.userData.tint.col.set(L.top??0x101215);m.userData.tint.col2.set(L.pants??0x2c3a52);o.material=m;} // jaqueta + camiseta na cor de cima, jeans (azul) na cor de baixo
-    else if(/sweater|camisole|dress/i.test(nm)){const fl=/dress/i.test(nm)?.88:/camisole/i.test(nm)?.75:0;const m=tinted('t',()=>tintMat(base,L.top??0xe9edf2,2,3,1.05,0,{flat:fl}));m.userData.tint.col.set(L.top??0xe9edf2);o.material=m;}
+    else if(/sweater|camisole|dress|tank|_top|bodice|turtleneck/i.test(nm)){const fl=/dress/i.test(nm)?.88:/sweater/i.test(nm)?0:.75;const m=tinted('t',()=>tintMat(base,L.top??0xe9edf2,2,3,1.05,0,{flat:fl}));m.userData.tint.col.set(L.top??0xe9edf2);o.material=m;}
     else if(/shirt|t-shirt|tshirt|crude|tucked/i.test(nm)){const m=tinted('t',()=>tintMat(base,L.top??0xe9edf2,2,3,1));m.userData.tint.col.set(L.top??0xe9edf2);o.material=m;}
-    else if(/pants|wool/i.test(nm)){const m=tinted('t',()=>tintMat(base,L.pants??0x2b2f36,2,3,1));m.userData.tint.col.set(L.pants??0x2b2f36);o.material=m;}
+    else if(/pants|wool|skirt/i.test(nm)){const m=tinted('t',()=>tintMat(base,L.pants??0x2b2f36,2,3,1,0,{flat:/skirt/i.test(nm)?.8:0}));m.userData.tint.col.set(L.pants??0x2b2f36);o.material=m;}
     else if(/suit/i.test(nm)){const m=tinted('t',()=>tintMat(base,L.top??0x2b2f36,.5,.68,1.15));m.userData.tint.col.set(L.top??0x2b2f36);o.material=m;}
-    else if(/shoe|stiletto|boot|heel|flats/i.test(nm)){const vv=r.key.slice(2),col=/flats/i.test(nm)?0xc9a27e:vv===''||vv==='f4'||vv==='f5'?(r.key[0]==='f'&&vv==='f5'?0xb8954a:0x16130f):null;
+    else if(/shoe|stiletto|boot|heel|flats/i.test(nm)){const vv=r.key.slice(2),fem=r.key[0]==='f',col=/flats/i.test(nm)?0xc9a27e:/boot/i.test(nm)&&!/stiletto/i.test(nm)?null:['','f4','f5','_tres-pecas','_smoking','_dinner','_social','_vestido','_gala','_couture'].includes(vv)?(fem&&['f5','_gala','_couture'].includes(vv)?0xb8954a:0x16130f):null;
       if(col!=null){const m=tinted('sh',()=>tintMat(base,col,2,3,/flats/i.test(nm)?.75:.55));m.userData.tint.col.set(col);o.material=m;}}
     else if(/hair|short0|long0|bob|ponytail|braid|afro/i.test(nm))o.visible=false;});
   realAccessories(r,player?L:{});
@@ -3172,20 +3181,20 @@ const WARD=[ // [slot, valor, preço, nível de estilo 0–6, loja, gênero u/m/
   // casual e couro
   ['topStyle','polo',120,1,'front'],['topStyle','esportivo',160,1,'front'],['topStyle','cardigã',240,2,'front'],['topStyle','tricô',280,2,'front'],['topStyle','jaqueta',650,2,'front'],['shoeStyle','botas',520,3,'front'],['acc','aviator',380,2,'front'],
   // social e alfaiataria
-  ['topStyle','social',180,2,'maiden'],['topStyle','saia',260,2,'maiden','f'],['topStyle','colete',540,2,'maiden','m'],['topStyle','blazer',720,3,'maiden'],['topStyle','smart',950,3,'maiden'],['topStyle','terno',1400,3,'maiden'],['topStyle','trench',2600,3,'maiden'],['topStyle','tres-pecas',3900,4,'maiden'],['topStyle','alfaiataria',4800,4,'maiden'],
+  ['topStyle','social',180,2,'maiden'],['topStyle','saia',260,2,'maiden','f'],['topStyle','colete',540,2,null,'m'],['topStyle','blazer',720,3,null],['topStyle','smart',950,3,null],['topStyle','terno',1400,3,'maiden'],['topStyle','trench',2600,3,null],['topStyle','tres-pecas',3900,4,'maiden'],['topStyle','alfaiataria',4800,4,'maiden'],
   ['shoeStyle','sapato',240,2,'maiden','m'],['shoeStyle','loafer',420,2,'maiden'],['acc','bag',220,2,'maiden'],['jewel','watch',900,3,'maiden'],
   // luxo
-  ['topStyle','vestido',420,2,'verlaine','f'],['topStyle','old-money',6500,4,'verlaine'],['topStyle','smoking',9000,5,'verlaine','m'],['topStyle','gala',11000,5,'verlaine','f'],['topStyle','luxo',15000,5,'verlaine'],
+  ['topStyle','vestido',420,2,'verlaine','f'],['topStyle','old-money',6500,4,null],['topStyle','smoking',9000,5,'verlaine','m'],['topStyle','gala',11000,5,'verlaine','f'],['topStyle','luxo',15000,5,'verlaine'],
   ['shoeStyle','salto',300,2,'verlaine','f'],['shoeStyle','oxford',1800,4,'verlaine','m'],['shoeStyle','stiletto',1600,4,'verlaine','f'],
   ['acc','glasses',300,2,'verlaine'],['acc','scarf',260,2,'verlaine'],['acc','hat',700,4,'verlaine'],['acc','pasta-italiana',4200,4,'verlaine'],
   ['jewel','pearls',2400,4,'verlaine','f'],['jewel','sinete',6000,4,'verlaine'],['jewel','abotoaduras',12000,5,'verlaine','m'],['jewel','brincos',28000,5,'verlaine','f'],['jewel','relogio-suico',45000,5,'verlaine'],
   // bilionário (Atelier Ravelle, com hora marcada)
-  ['topStyle','dinner',38000,6,'ravelle','m'],['topStyle','bespoke',85000,6,'ravelle'],['topStyle','couture',160000,6,'ravelle','f'],['shoeStyle','artesanal',22000,6,'ravelle'],
+  ['topStyle','dinner',38000,6,'ravelle','m'],['topStyle','bespoke',85000,6,null],['topStyle','couture',160000,6,'ravelle','f'],['shoeStyle','artesanal',22000,6,'ravelle'],
   ['acc','bolsa-exotica',120000,6,'ravelle','f'],['jewel','relogio-bilionario',380000,6,'ravelle']];
 const genderOf=()=>AVATAR.gender||(AVATAR.build==='B'?'f':'m');const fits=w=>!w[5]||w[5]===genderOf();
 const wkey=(k,v)=>k+':'+v,witem=(k,v)=>WARD.find(w=>w[0]===k&&w[1]===v);
 function owned(k,v){const w=witem(k,v);if(!w||!w[2])return true;return !!(started&&S.wardrobe&&(S.wardrobe.includes(wkey(k,v))||(k==='jewel'&&S.wardrobe.includes('acc:'+v))));}
-function itemName(k,v){if(genderOf()==='f'&&k==='topStyle'&&({terno:1,alfaiataria:1})[v])return v==='terno'?'Tailleur executivo':'Tailleur sob medida';const L_={topStyle:[OUTFITS,OUTFIT_LABELS],shoeStyle:[SHOES,SHOE_LABELS],acc:[ACCESS,ACC_LABELS],jewel:[JEWELS,JEWEL_LABELS]}[k];return L_?L_[1][L_[0].indexOf(v)]||v:v;}
+function itemName(k,v){if(k==='topStyle'){const t=ITEM_LABELS[genderOf()==='f'?'f':'m'][v];if(t)return t;}const L_={topStyle:[OUTFITS,OUTFIT_LABELS],shoeStyle:[SHOES,SHOE_LABELS],acc:[ACCESS,ACC_LABELS],jewel:[JEWELS,JEWEL_LABELS]}[k];return L_?L_[1][L_[0].indexOf(v)]||v:v;}
 function ensureWardrobe(){if(['watch','pearls'].includes(AVATAR.acc)){AVATAR.jewel=AVATAR.acc;AVATAR.acc='';}
   if(!S.wardrobe){S.wardrobe=[];for(const k of ['topStyle','shoeStyle','acc','jewel']){const w=witem(k,AVATAR[k]);if(w&&w[2]&&S.day>1)S.wardrobe.push(wkey(k,AVATAR[k]));}}
   fixGender();for(const k of ['topStyle','shoeStyle','acc','jewel'])if(!owned(k,AVATAR[k])){AVATAR[k]=k==='topStyle'?'casual':k==='shoeStyle'?'tênis':'';}}
@@ -4264,7 +4273,7 @@ function openShop(sh,p,focus){const H_=SHOPS[sh],items=WARD.filter(w=>w[4]===sh&
   const m=modal(H_.ico,H_.n,'<p class="small">Seu estilo hoje: <b>'+v+'/100 · '+lookLabel(v)+'</b>. Estilo melhora a primeira impressão em negociações, entrevistas e contatos. Caixa: '+money(S.cash)+'</p>'+rows,[p?{t:'↩ Voltar',fn:()=>openStaff(p,'"Achou algo?"')}:{t:'↩ Fechar',fn:closeModal}]);
   m.querySelectorAll('[data-it]').forEach(r=>r.onclick=()=>shopItem(sh,items[+r.dataset.it],p));if(focus)shopItem(sh,focus,p);}
 function shopItem(sh,w,p){const own=owned(w[0],w[1]),name=itemName(w[0],w[1]);const before=lookScore();const prev=AVATAR[w[0]];AVATAR[w[0]]=w[1];const after=lookScore();AVATAR[w[0]]=prev;
-  const wear=()=>{AVATAR[w[0]]=w[1];saveAvatar();rebuildHero();refreshHUD();};
+  const wear=()=>{AVATAR[w[0]]=w[1];const ic=w[0]==='topStyle'&&ITEM_COLORS[genderOf()==='f'?'f':'m'][w[1]];if(ic){AVATAR.top=ic[0];AVATAR.pants=ic[1];}saveAvatar();rebuildHero();refreshHUD();};
   modal('👔',esc(name),'<div class="kpis">'+kpi('Preço',own?'Já é seu':money(w[2]),'var(--gold)')+kpi('Nível','★'.repeat(w[3])||'—')+kpi('Seu estilo',before+' → '+after,after>before?'var(--green)':'')+'</div><p class="small">'+({topStyle:'Roupa',shoeStyle:'Calçado',acc:'Acessório',jewel:'Joia'})[w[0]]+' da '+SHOPS[sh].n+'.</p>',
     [own?{t:AVATAR[w[0]]===w[1]?'✔ Vestindo':'🪞 Vestir agora',dis:AVATAR[w[0]]===w[1],fn:()=>{wear();shopItem(sh,w,p);}}:{t:'💳 Comprar e vestir · '+money(w[2]),dis:S.cash<w[2],fn:()=>{S.cash-=w[2];S.wardrobe=S.wardrobe||[];S.wardrobe.push(wkey(w[0],w[1]));if(p)p.mem.rel=Math.min(100,p.mem.rel+3);log('🛍️ Comprou '+name+' ('+money(w[2])+').');wear();saveLocal();toast('🛍️ '+name+' é seu · estilo '+lookScore()+'/100');shopItem(sh,w,p);}},
      {t:'↩ Coleção',fn:()=>openShop(sh,p)}]);}
@@ -6161,8 +6170,8 @@ function chipRow(key,label,vals,isColor,labels){if(key==='gender'&&!AVATAR.gende
   }).join('')+'</div>';
 }
 const PHASE_LOOKS={ // [estilo, cor de cima, cor de baixo, calçado] por fase, como em docs/art/personagens/04-roupas-por-fase.jpg
-  m:[['casual',2,6,'tênis'],['social',7,9,'loafer'],['terno',10,8,'sapato'],['alfaiataria',0,3,'oxford'],['luxo',12,2,'oxford']],
-  f:[['casual',7,6,'tênis'],['social',7,9,'sapatilha'],['terno',10,8,'salto'],['alfaiataria',0,3,'salto'],['luxo',13,2,'stiletto']]};
+  m:[['casual',2,6,'tênis'],['polo',7,9,'loafer'],['terno',10,8,'sapato'],['alfaiataria',0,3,'oxford'],['luxo',12,2,'oxford']],
+  f:[['casual',7,6,'tênis'],['polo',7,9,'sapatilha'],['terno',10,8,'salto'],['alfaiataria',0,3,'salto'],['luxo',13,2,'stiletto']]};
 const phaseLook=ph=>PHASE_LOOKS[genderOf()==='f'?'f':'m'][Math.max(0,Math.min(4,(ph||1)-1))];
 function avatarOptions(){
   const ranges=avatarTab==='Corpo'?['height','mass','shoulders','hips','waist']:

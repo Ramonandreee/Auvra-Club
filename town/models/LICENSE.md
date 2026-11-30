@@ -1,8 +1,8 @@
 # Personagens realistas — licenças
 
-Os modelos `m1..m5` (masculinos) e `f1..f5` (femininos), cada um em versão social (`m1.glb`) e casual (`m1c.glb`), mais as roupas por fase do personagem do jogador (`m1f1/f2/f4/f5`, `f1f1/f2/f4/f5`, ver `docs/art/personagens/04-roupas-por-fase.jpg`), foram gerados com **MakeHuman** através do
+Os modelos `m1..m5` (masculinos) e `f1..f5` (femininos), cada um em versão social (`m1.glb`) e casual (`m1c.glb`), mais as roupas por fase do personagem do jogador (`m1f1/f2/f4/f5`, `f1f1/f2/f4/f5`, ver `docs/art/personagens/04-roupas-por-fase.jpg`) e as roupas das lojas (`m1_*`, `f1_*`), foram gerados com **MakeHuman** através do
 **MPFB 2** (Blender 4.2), usando **somente assets CC0** dos pacotes oficiais da comunidade MakeHuman
-(`makehuman_system_assets`, `suits01/02`, `shirts01`, `pants01`, `shoes01`, `dress01`, `hair01`, `skins01-03`,
+(`makehuman_system_assets`, `suits01/02`, `shirts01`, `pants01`, `shoes01`, `dress01`, `skirts01`, `hair01`, `skins01-03`,
 `eyebrows01`, `eyelashes01` — versões `*_cc0.zip`). O corpo-base do MakeHuman também é CC0.
 
 CC0 = domínio público: uso livre, inclusive comercial, sem custo e sem obrigação de crédito. Mesmo assim,
@@ -28,6 +28,25 @@ registramos os autores:
 | clothes | toigo_male_suit_tie_and_jacket | MargaretToigo (MRT) | CC0 |
 | clothes | toigo_stiletto_booties | MargaretToigo (MRT) | CC0 |
 | clothes | toigo_wool_pants | MargaretToigo (MRT) | CC0 |
+| clothes | cortu_jeans_shorts | Cortu | CC0 |
+| clothes | cortu_cargo_pants | Cortu | CC0 |
+| clothes | male_casualsuit01 | MakeHuman | CC0 |
+| clothes | male_casualsuit03 | MakeHuman | CC0 |
+| clothes | male_casualsuit06 | MakeHuman | CC0 |
+| clothes | shoes02 | MakeHuman | CC0 |
+| clothes | female_sportsuit01 | MakeHuman | CC0 |
+| clothes | toigo_ankle_boots_female | MargaretToigo (MRT) | CC0 |
+| clothes | toigo_suit_with_jacket_and_bowtie | MargaretToigo (MRT) | CC0 |
+| clothes | toigo_suit_with_dinner_jacket | MargaretToigo (MRT) | CC0 |
+| clothes | toigo_keyhole_tank_top | MargaretToigo (MRT) | CC0 |
+| clothes | joepal_crude_t-shirt_female | Joel Palmius | CC0 |
+| clothes | toigo_turtleneck_halter_top | MargaretToigo (MRT) | CC0 |
+| clothes | toigo_long_full_skirt | MargaretToigo (MRT) | CC0 |
+| clothes | toigo_bodice-style_top | MargaretToigo (MRT) | CC0 |
+| clothes | toigo_tiered_skirt | MargaretToigo (MRT) | CC0 |
+| clothes | toigo_shift_dress | MargaretToigo (MRT) | CC0 |
+| clothes | toigo_camisole_dress_with_full_skirt | MargaretToigo (MRT) | CC0 |
+| clothes | toigo_strapless_ruffle_top_dress | MargaretToigo (MRT) | CC0 |
 | clothes | shoes01 | MakeHuman | CC0 |
 | clothes | male_casualsuit05 | MakeHuman | CC0 |
 | clothes | toigo_fisherman_sweater | MargaretToigo (MRT) | CC0 |
