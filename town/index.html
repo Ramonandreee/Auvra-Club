@@ -576,6 +576,8 @@
   .cgrid button:disabled{opacity:.45;cursor:not-allowed}
   .cgrid button.ghost{background:none;border-color:transparent;color:var(--dim)}
   .who .evico{font-size:30px;line-height:1;flex:none}
+  #perfBox{position:fixed;right:calc(8px + var(--sr));top:calc(170px + var(--st));z-index:7;pointer-events:none;background:rgba(8,12,18,.78);border:1px solid var(--line);border-radius:8px;padding:4px 8px;font:600 12px/1.35 var(--font);color:var(--cream);font-variant-numeric:tabular-nums;max-width:220px}
+  #perfBox b{color:var(--green)}#perfBox b.mid{color:#ffb21a}#perfBox b.low{color:var(--red)}
   /* cartão de decisão */
   .modal.decide{width:min(600px,calc(94 * var(--uw)))!important;padding:16px 18px!important}
   .who{display:flex;gap:12px;align-items:center}
@@ -620,6 +622,7 @@
 <div class="panel tray" id="tray"></div>
 <div class="hint" id="hint"></div>
 <div id="toast"></div>
+<div id="perfBox" hidden></div>
 <div id="fade"></div>
 <div id="menu" class="off"></div>
 
@@ -679,7 +682,7 @@ function tileHash(x,y,n){let h=(x*374761393+y*668265263)|0;h=(h^(h>>>13))*127412
 function readJSON(k){try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}}
 function writeJSON(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
 const isTouch=matchMedia('(pointer:coarse)').matches||('ontouchstart' in window&&navigator.maxTouchPoints>0);
-const SETTINGS=Object.assign({quality:isTouch?'media':'alta',sens:1,invertY:false,fullscreen:true,cycle:true,traffic:true,realistic:true,sound:true,music:true,volume:.6},readJSON('auvra_settings')||{});
+const SETTINGS=Object.assign({quality:isTouch?'media':'alta',sens:1,invertY:false,fullscreen:true,cycle:true,traffic:true,realistic:true,sound:true,music:true,volume:.6,perf:false},readJSON('auvra_settings')||{});
 function saveSettings(){writeJSON('auvra_settings',SETTINGS);}
 const QUAL={baixa:{pr:1,shadow:0,npc:12,crowd:16,cars:8,fog:420,aa:false},
             media:{pr:1.25,shadow:1024,npc:26,crowd:34,cars:14,fog:620,aa:true},
@@ -5056,7 +5059,7 @@ const DAY_SEC=900; /* 1 dia de jogo (07:00–23:00) = 15 min reais; 1 hora ≈ 5
 function modalOpen(){return !!document.getElementById('scrim');}
 function afterDay3d(){careerDaily();if(started&&lookScore()>=72){repUp('public',lookScore()>=90?.5:.25);}stocksDaily();contactsLife();if(SLEPT)S.energy+=homeEnergy();else if(started)toast('😴 Você virou a noite fora de casa — energia baixa. Durma em casa para recuperar tudo.');SLEPT=false;xmasDaily();dailyReport();HIST.push({d:S.day,n:Math.round(netWorth()),c:Math.round(S.cash)});if(HIST.length>400)HIST.splice(0,HIST.length-400);
   if(S.phase!==lastPhase){lastPhase=S.phase;paintGround();paintMiniBase();if(placing){paintOverlay();}}}
-function frame(now){const dt=Math.min((now-last)/1000,0.05);last=now;
+function frame(now){const dt=Math.min((now-last)/1000,0.05);last=now;perfTick(now);
   try{
     if(CAM.mode==='avatar'&&drawPreview(dt)){sndUpdate(dt);return;}
     const running=started&&!S.over&&S.speed>0&&!modalOpen()&&!menuOpen;
@@ -5386,6 +5389,33 @@ function actRows(m,rows){const box=m.querySelector('.mb');box.insertAdjacentHTML
   box.querySelectorAll('[data-ar]').forEach(b=>b.onclick=()=>{const r=rows[+b.dataset.ar];if(r&&!r.dis)r.fn();});}
 function choiceGrid(m,acts){const box=m.querySelector('.mb');box.insertAdjacentHTML('beforeend','<div class="cgrid">'+acts.map((a,i)=>'<button data-cg="'+i+'"'+(a.dis?' disabled':'')+(a.ghost?' class="ghost"':'')+'>'+noEmoji(a.t)+(a.d?'<span>'+a.d+'</span>':'')+'</button>').join('')+'</div>');
   box.querySelectorAll('[data-cg]').forEach(b=>b.onclick=()=>{const a=acts[+b.dataset.cg];if(a&&!a.dis&&a.fn)a.fn();});}
+
+/* ============================ DESEMPENHO ============================
+   Medidor opcional (Ajustes) e relatório de 20 s para ajustar o jogo com números do aparelho de verdade. */
+const PERF={n:0,t0:0,last:0,worst:0,fps:0,run:null};
+function perfTick(now){const ft=PERF.last?now-PERF.last:16.7;PERF.last=now;PERF.n++;if(ft>PERF.worst)PERF.worst=ft;
+  if(PERF.run&&!document.hidden){const r=renderer&&renderer.info.render;PERF.run.s.push(ft);if(r){PERF.run.calls+=r.calls;PERF.run.tris+=r.triangles;PERF.run.k++;}}
+  if(now-PERF.t0>=1000){PERF.fps=PERF.n*1000/Math.max(1,now-PERF.t0);PERF.n=0;PERF.t0=now;const box=document.getElementById('perfBox'),on=!!(SETTINGS.perf&&started);if(box.hidden===on)box.hidden=!on;
+    if(on){const r=renderer.info.render,f=Math.round(PERF.fps),cls=f>=50?'':f>=30?'mid':'low';box.innerHTML='<b class="'+cls+'">'+f+' fps</b> · pior '+Math.round(PERF.worst)+' ms<br>'+r.calls+' desenhos · '+Math.round(r.triangles/1000)+'k triângulos';}
+    PERF.worst=0;}
+  if(PERF.run&&now-PERF.run.t0>20000)perfDone();}
+function perfRun(){if(PERF.run)return;PERF.run={t0:performance.now(),s:[],calls:0,tris:0,k:0,int:INT.active?INT.active.kind:'rua'};toast('📊 Medindo por 20 s: ande e gire a câmera normalmente');}
+function perfDone(){const R=PERF.run;PERF.run=null;const s=R.s.filter(x=>x>0&&x<1000).sort((a,b)=>a-b);if(s.length<10)return toast('📊 Medição curta demais. Tente de novo com o app aberto.');
+  const mean=s.reduce((a,b)=>a+b,0)/s.length,p95=s[Math.floor(s.length*0.95)],p99=s[Math.floor(s.length*0.99)],slow=s.filter(x=>x>33.4).length/s.length;
+  const ua=navigator.userAgent,ios=(ua.match(/OS (\d+[_\d]*) like Mac/)||[])[1],dev=/iPhone/.test(ua)?'iPhone'+(ios?' iOS '+ios.replace(/_/g,'.'):''):/Android/.test(ua)?'Android':'Computador';
+  const info={aparelho:dev,dpr:devicePixelRatio,tela:innerWidth+'×'+innerHeight+(document.documentElement.classList.contains('rot')?' (em pé, girado)':''),qualidade:SETTINGS.quality,realistas:SETTINGS.realistic?'sim':'não',transito:SETTINGS.traffic?'sim':'não',lugar:R.int+(R.int==='rua'&&typeof xmasOn==='function'&&xmasOn()?' · Natal':'')+(typeof xmasSnow==='function'&&xmasSnow()?' · neve':''),pessoas:workers.length};
+  const res={fps:Math.round(1000/mean),fps5:Math.round(1000/p95),pior:Math.round(p99),travadas:Math.round(slow*100),desenhos:Math.round(R.calls/Math.max(1,R.k)),triangulos:Math.round(R.tris/Math.max(1,R.k)/1000)};
+  const txt='Auvra Club · desempenho ('+dateOf(S.day)+' '+fmtHour(nowHour())+')\n'+
+    'Média '+res.fps+' fps · pior 5% '+res.fps5+' fps · travada máx. '+res.pior+' ms · '+res.travadas+'% dos quadros acima de 33 ms\n'+
+    res.desenhos+' desenhos por quadro · '+res.triangulos+'k triângulos\n'+Object.entries(info).map(([k,v])=>k+': '+v).join(' · ');
+  writeJSON('auvra_perf_last',{res,info,at:Date.now()});
+  const verdict=res.fps>=50&&res.travadas<5?'Fluido':res.fps>=30?'Jogável, com quedas':'Pesado neste aparelho';
+  const m=modal('','Desempenho',
+    '<div class="bigv" style="color:'+(res.fps>=50?'var(--green)':res.fps>=30?'#ffb21a':'var(--red)')+'">'+res.fps+' fps</div><div class="bigs">'+verdict+' · média de 20 s</div>'+
+    '<div class="figs"><div>Pior 5%<b>'+res.fps5+' fps</b></div><div>Travada máx.<b>'+res.pior+' ms</b></div><div>Quadros lentos<b>'+res.travadas+'%</b></div><div>Desenhos<b>'+res.desenhos+'</b></div></div>'+
+    '<p class="small" style="margin-top:10px">'+Object.entries(info).map(([k,v])=>esc(k)+': '+esc(String(v))).join(' · ')+'</p>',
+    [{t:'📋 Copiar relatório',d:'Cole na conversa para eu ajustar o jogo',fn:()=>{const ok=()=>toast('📋 Relatório copiado');if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(ok,()=>{prompt('Copie o relatório:',txt);});else prompt('Copie o relatório:',txt);}},{t:'Fechar',fn:closeModal}]);
+  m.classList.add('decide');}
 function kpi(k,v,c){return '<div class="kpi"><div class="k">'+k+'</div><div class="v" style="color:'+(c||'var(--cream)')+'">'+v+'</div></div>';}
 function badges(co){return (co.managed?'<span class="tag">🧑‍✈️ gerida</span>':'')+(co.public?'<span class="tag">📊 aberta · você tem '+Math.round(stakeOf(co)*100)+'%</span>':(stakeOf(co)<1?'<span class="tag">🤝 você tem '+Math.round(stakeOf(co)*100)+'%</span>':''))+(co.acquired?'<span class="tag">🦈 adquirida</span>':'');}
 const after=(fn)=>()=>{fn();checkPhase();refreshHUD();refreshObj();};
@@ -6166,9 +6196,9 @@ function pageHTML(page){
     return '<div class="ph1">⚙️ Ajustes</div><div class="opt">Qualidade gráfica</div>'+seg('quality',[['baixa','Baixa'],['media','Média'],['alta','Alta']])+'<p class="small" style="margin-top:4px">Baixa = mais leve e menos bateria. Alta = sombras finas e mais gente na rua.</p>'+
       '<div class="opt">Sensibilidade da câmera</div><input class="rng" type="range" id="sSens" min="0.4" max="2" step="0.1" value="'+SETTINGS.sens+'">'+
       tog('sound','Som','Cidade, passos, carros, sinos e efeitos')+'<div class="opt">Volume</div><input class="rng" type="range" id="sVol" min="0" max="1" step="0.05" value="'+(SETTINGS.volume??.8)+'">'+tog('music','Música','Jazz suave no menu, na cobertura e no restaurante')+
-      tog('invertY','Inverter câmera vertical')+tog('realistic','Personagens realistas','Pessoas perto da câmera com modelos 3D detalhados. Desligue em aparelhos mais fracos')+tog('cycle','Ciclo de dia e noite','As janelas acendem à noite')+tog('traffic','Trânsito','Táxis e carros nas ruas')+tog('fullscreen','Tela cheia ao jogar','No celular, trava na horizontal')+
+      tog('invertY','Inverter câmera vertical')+tog('realistic','Personagens realistas','Pessoas perto da câmera com modelos 3D detalhados. Desligue em aparelhos mais fracos')+tog('cycle','Ciclo de dia e noite','As janelas acendem à noite')+tog('traffic','Trânsito','Táxis e carros nas ruas')+tog('fullscreen','Tela cheia ao jogar','No celular, trava na horizontal')+tog('perf','Medidor de desempenho','Mostra no canto os quadros por segundo e o pior travamento')+
       '<div class="mact">'+(isStandalone()?'':'<button class="mbtn" id="sInstall"><b>📲 Instalar app</b><span>Ícone na tela inicial, abre em tela cheia</span></button>')+
-      (started?'<button class="mbtn" id="sSave"><b>💾 Salvar agora</b><span>Neste aparelho e na nuvem</span></button>':'')+(ACCOUNT?'<button class="mbtn" id="sOut"><b>🚪 Sair da conta</b><span>'+esc(ACCOUNT.name)+' · '+esc(ACCOUNT.email||'')+'</span></button>':'')+'</div><p class="small" style="margin-top:10px">Multiplayer: '+esc(MP.status)+'</p>';}
+      (started?'<button class="mbtn" id="sSave"><b>💾 Salvar agora</b><span>Neste aparelho e na nuvem</span></button><button class="mbtn" id="sPerf"><b>📊 Medir desempenho (20 s)</b><span>Jogue normalmente; no fim sai um relatório para copiar</span></button>':'')+(ACCOUNT?'<button class="mbtn" id="sOut"><b>🚪 Sair da conta</b><span>'+esc(ACCOUNT.name)+' · '+esc(ACCOUNT.email||'')+'</span></button>':'')+'</div><p class="small" style="margin-top:10px">Multiplayer: '+esc(MP.status)+'</p>';}
   if(page==='help')return '<div class="ph1">❓ Como jogar</div><div class="mb">'+
     '<p><b>Controles:</b> joystick à esquerda anda (empurre até a borda para correr) · arraste a tela para girar a câmera · pinça = zoom · toque num prédio, pessoa ou no chão para ir até lá · o botão dourado à direita entra / conversa. No teclado, ande com WASD ou as setas e segure Shift para correr.</p>'+
     '<p><b>Começo:</b> você chega com $3k e mora numa quitinete. Num jogo novo, o mentor Graham Ashby guia os <b>primeiros passos</b> pelo celular (o cartão 🎓 no canto; dá para recolher ou pular). Faça <b>freelas</b> no notebook de casa 🏠 até juntar caixa para fundar a 1ª empresa com <b>🔨 Construir</b>: os terrenos verdes ficam liberados.</p>'+
@@ -6181,7 +6211,7 @@ function bindPage(page){const $=id=>document.getElementById(id);
   if(page==='perso')bindCharacter();
   if(page==='settings'){document.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{const k=b.dataset.set;let v=b.dataset.v;if(v==='true')v=true;else if(v==='false')v=false;SETTINGS[k]=v;saveSettings();if(k==='quality')applyQuality();if(k==='sound'){if(v){sndResume();}sndVolume();}if(k==='music')sndMusic();renderMenu('settings');});
     if($('sVol'))$('sVol').oninput=e=>{SETTINGS.volume=+e.target.value;saveSettings();sndVolume();};
-    $('sSens').oninput=e=>{SETTINGS.sens=+e.target.value;saveSettings();};if($('sInstall'))$('sInstall').onclick=installApp;if($('sOut'))$('sOut').onclick=logout;if($('sSave'))$('sSave').onclick=async()=>{saveLocal();await MP.saveCloud();toast('💾 Salvo');};}}
+    $('sSens').oninput=e=>{SETTINGS.sens=+e.target.value;saveSettings();};if($('sInstall'))$('sInstall').onclick=installApp;if($('sOut'))$('sOut').onclick=logout;if($('sSave'))$('sSave').onclick=async()=>{saveLocal();await MP.saveCloud();toast('💾 Salvo');};if($('sPerf'))$('sPerf').onclick=()=>{closeMenu();perfRun();};}}
 function openSettings(){openMenu('settings');}
 function confirmNew(){modal('🌱','Começar um novo império?',(hasSave()||started)?'<p>O save atual deste aparelho será substituído.</p>':'<p>Você chega a Wall Street com $3k.</p>',[{t:'Sim, começar do zero',fn:()=>{closeModal();wipeSave();LOCAL=null;startNew(true);}},{t:'Cancelar',fn:closeModal}]);}
 function needName(){if(AVATAR.name&&AVATAR.name.length>=2)return false;toast('Escolha seu nome e visual primeiro');renderMenu('perso');setTimeout(()=>{const i=document.getElementById('pName');if(i)i.focus();},50);return true;}
