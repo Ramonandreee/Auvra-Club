@@ -1013,5 +1013,509 @@
    "toigo_halter_dress_midi",
    "toigo_stiletto_booties"
   ]
+ },
+ {
+  "id": "m1_regata",
+  "macro": {
+   "gender": 1.0,
+   "age": 0.42,
+   "muscle": 0.62,
+   "weight": 0.5,
+   "height": 0.62,
+   "race": {
+    "caucasian": 0.85,
+    "african": 0.0,
+    "asian": 0.15
+   }
+  },
+  "skin": "young_caucasian_male",
+  "hair": "short02",
+  "eyebrows": "eyebrow010",
+  "clothes": [
+   "elvs_crude_t-shirt_male",
+   "cortu_jeans_shorts",
+   "shoes05"
+  ]
+ },
+ {
+  "id": "m1_moletom",
+  "macro": {
+   "gender": 1.0,
+   "age": 0.42,
+   "muscle": 0.62,
+   "weight": 0.5,
+   "height": 0.62,
+   "race": {
+    "caucasian": 0.85,
+    "african": 0.0,
+    "asian": 0.15
+   }
+  },
+  "skin": "young_caucasian_male",
+  "hair": "short02",
+  "eyebrows": "eyebrow010",
+  "clothes": [
+   "male_casualsuit06",
+   "shoes05"
+  ]
+ },
+ {
+  "id": "m1_esportivo",
+  "macro": {
+   "gender": 1.0,
+   "age": 0.42,
+   "muscle": 0.62,
+   "weight": 0.5,
+   "height": 0.62,
+   "race": {
+    "caucasian": 0.85,
+    "african": 0.0,
+    "asian": 0.15
+   }
+  },
+  "skin": "young_caucasian_male",
+  "hair": "short02",
+  "eyebrows": "eyebrow010",
+  "clothes": [
+   "elvs_crude_t-shirt_male",
+   "cortu_cargo_pants",
+   "shoes02"
+  ]
+ },
+ {
+  "id": "m1_cardiga",
+  "macro": {
+   "gender": 1.0,
+   "age": 0.42,
+   "muscle": 0.62,
+   "weight": 0.5,
+   "height": 0.62,
+   "race": {
+    "caucasian": 0.85,
+    "african": 0.0,
+    "asian": 0.15
+   }
+  },
+  "skin": "young_caucasian_male",
+  "hair": "short02",
+  "eyebrows": "eyebrow010",
+  "clothes": [
+   "male_casualsuit01",
+   "shoes01"
+  ]
+ },
+ {
+  "id": "m1_trico",
+  "macro": {
+   "gender": 1.0,
+   "age": 0.42,
+   "muscle": 0.62,
+   "weight": 0.5,
+   "height": 0.62,
+   "race": {
+    "caucasian": 0.85,
+    "african": 0.0,
+    "asian": 0.15
+   }
+  },
+  "skin": "young_caucasian_male",
+  "hair": "short02",
+  "eyebrows": "eyebrow010",
+  "clothes": [
+   "toigo_fisherman_sweater",
+   "toigo_wool_pants",
+   "shoes01"
+  ]
+ },
+ {
+  "id": "m1_jaqueta",
+  "macro": {
+   "gender": 1.0,
+   "age": 0.42,
+   "muscle": 0.62,
+   "weight": 0.5,
+   "height": 0.62,
+   "race": {
+    "caucasian": 0.85,
+    "african": 0.0,
+    "asian": 0.15
+   }
+  },
+  "skin": "young_caucasian_male",
+  "hair": "short02",
+  "eyebrows": "eyebrow010",
+  "clothes": [
+   "male_casualsuit05",
+   "toigo_ankle_boots_male"
+  ]
+ },
+ {
+  "id": "m1_social",
+  "macro": {
+   "gender": 1.0,
+   "age": 0.42,
+   "muscle": 0.62,
+   "weight": 0.5,
+   "height": 0.62,
+   "race": {
+    "caucasian": 0.85,
+    "african": 0.0,
+    "asian": 0.15
+   }
+  },
+  "skin": "young_caucasian_male",
+  "hair": "short02",
+  "eyebrows": "eyebrow010",
+  "clothes": [
+   "male_casualsuit03",
+   "shoes04"
+  ]
+ },
+ {
+  "id": "m1_tres-pecas",
+  "macro": {
+   "gender": 1.0,
+   "age": 0.42,
+   "muscle": 0.62,
+   "weight": 0.5,
+   "height": 0.62,
+   "race": {
+    "caucasian": 0.85,
+    "african": 0.0,
+    "asian": 0.15
+   }
+  },
+  "skin": "young_caucasian_male",
+  "hair": "short02",
+  "eyebrows": "eyebrow010",
+  "clothes": [
+   "male_elegantsuit01",
+   "shoes04"
+  ]
+ },
+ {
+  "id": "m1_smoking",
+  "macro": {
+   "gender": 1.0,
+   "age": 0.42,
+   "muscle": 0.62,
+   "weight": 0.5,
+   "height": 0.62,
+   "race": {
+    "caucasian": 0.85,
+    "african": 0.0,
+    "asian": 0.15
+   }
+  },
+  "skin": "young_caucasian_male",
+  "hair": "short02",
+  "eyebrows": "eyebrow010",
+  "clothes": [
+   "toigo_suit_with_jacket_and_bowtie",
+   "shoes04"
+  ]
+ },
+ {
+  "id": "m1_dinner",
+  "macro": {
+   "gender": 1.0,
+   "age": 0.42,
+   "muscle": 0.62,
+   "weight": 0.5,
+   "height": 0.62,
+   "race": {
+    "caucasian": 0.85,
+    "african": 0.0,
+    "asian": 0.15
+   }
+  },
+  "skin": "young_caucasian_male",
+  "hair": "short02",
+  "eyebrows": "eyebrow010",
+  "clothes": [
+   "toigo_suit_with_dinner_jacket",
+   "shoes04"
+  ]
+ },
+ {
+  "id": "f1_regata",
+  "macro": {
+   "gender": 0.0,
+   "age": 0.4,
+   "muscle": 0.5,
+   "weight": 0.45,
+   "height": 0.55,
+   "cupsize": 0.5,
+   "race": {
+    "caucasian": 0.9,
+    "african": 0.0,
+    "asian": 0.1
+   }
+  },
+  "skin": "young_caucasian_female",
+  "hair": "long01",
+  "eyebrows": "eyebrow007",
+  "clothes": [
+   "toigo_keyhole_tank_top",
+   "cortu_jeans_shorts",
+   "toigo_ballet_flats"
+  ]
+ },
+ {
+  "id": "f1_moletom",
+  "macro": {
+   "gender": 0.0,
+   "age": 0.4,
+   "muscle": 0.5,
+   "weight": 0.45,
+   "height": 0.55,
+   "cupsize": 0.5,
+   "race": {
+    "caucasian": 0.9,
+    "african": 0.0,
+    "asian": 0.1
+   }
+  },
+  "skin": "young_caucasian_female",
+  "hair": "long01",
+  "eyebrows": "eyebrow007",
+  "clothes": [
+   "female_sportsuit01",
+   "shoes05"
+  ]
+ },
+ {
+  "id": "f1_esportivo",
+  "macro": {
+   "gender": 0.0,
+   "age": 0.4,
+   "muscle": 0.5,
+   "weight": 0.45,
+   "height": 0.55,
+   "cupsize": 0.5,
+   "race": {
+    "caucasian": 0.9,
+    "african": 0.0,
+    "asian": 0.1
+   }
+  },
+  "skin": "young_caucasian_female",
+  "hair": "long01",
+  "eyebrows": "eyebrow007",
+  "clothes": [
+   "joepal_crude_t-shirt_female",
+   "cortu_cargo_pants",
+   "shoes05"
+  ]
+ },
+ {
+  "id": "f1_cardiga",
+  "macro": {
+   "gender": 0.0,
+   "age": 0.4,
+   "muscle": 0.5,
+   "weight": 0.45,
+   "height": 0.55,
+   "cupsize": 0.5,
+   "race": {
+    "caucasian": 0.9,
+    "african": 0.0,
+    "asian": 0.1
+   }
+  },
+  "skin": "young_caucasian_female",
+  "hair": "long01",
+  "eyebrows": "eyebrow007",
+  "clothes": [
+   "toigo_turtleneck_halter_top",
+   "toigo_wool_pants",
+   "toigo_ankle_boots_female"
+  ]
+ },
+ {
+  "id": "f1_trico",
+  "macro": {
+   "gender": 0.0,
+   "age": 0.4,
+   "muscle": 0.5,
+   "weight": 0.45,
+   "height": 0.55,
+   "cupsize": 0.5,
+   "race": {
+    "caucasian": 0.9,
+    "african": 0.0,
+    "asian": 0.1
+   }
+  },
+  "skin": "young_caucasian_female",
+  "hair": "long01",
+  "eyebrows": "eyebrow007",
+  "clothes": [
+   "toigo_fisherman_sweater",
+   "toigo_long_full_skirt",
+   "toigo_ankle_boots_female"
+  ]
+ },
+ {
+  "id": "f1_jaqueta",
+  "macro": {
+   "gender": 0.0,
+   "age": 0.4,
+   "muscle": 0.5,
+   "weight": 0.45,
+   "height": 0.55,
+   "cupsize": 0.5,
+   "race": {
+    "caucasian": 0.9,
+    "african": 0.0,
+    "asian": 0.1
+   }
+  },
+  "skin": "young_caucasian_female",
+  "hair": "long01",
+  "eyebrows": "eyebrow007",
+  "clothes": [
+   "male_casualsuit05",
+   "toigo_ankle_boots_female"
+  ]
+ },
+ {
+  "id": "f1_social",
+  "macro": {
+   "gender": 0.0,
+   "age": 0.4,
+   "muscle": 0.5,
+   "weight": 0.45,
+   "height": 0.55,
+   "cupsize": 0.5,
+   "race": {
+    "caucasian": 0.9,
+    "african": 0.0,
+    "asian": 0.1
+   }
+  },
+  "skin": "young_caucasian_female",
+  "hair": "long01",
+  "eyebrows": "eyebrow007",
+  "clothes": [
+   "female_elegantsuit01",
+   "toigo_stiletto_booties"
+  ]
+ },
+ {
+  "id": "f1_saia",
+  "macro": {
+   "gender": 0.0,
+   "age": 0.4,
+   "muscle": 0.5,
+   "weight": 0.45,
+   "height": 0.55,
+   "cupsize": 0.5,
+   "race": {
+    "caucasian": 0.9,
+    "african": 0.0,
+    "asian": 0.1
+   }
+  },
+  "skin": "young_caucasian_female",
+  "hair": "long01",
+  "eyebrows": "eyebrow007",
+  "clothes": [
+   "toigo_bodice-style_top",
+   "toigo_tiered_skirt",
+   "toigo_ballet_flats"
+  ]
+ },
+ {
+  "id": "f1_tres-pecas",
+  "macro": {
+   "gender": 0.0,
+   "age": 0.4,
+   "muscle": 0.5,
+   "weight": 0.45,
+   "height": 0.55,
+   "cupsize": 0.5,
+   "race": {
+    "caucasian": 0.9,
+    "african": 0.0,
+    "asian": 0.1
+   }
+  },
+  "skin": "young_caucasian_female",
+  "hair": "long01",
+  "eyebrows": "eyebrow007",
+  "clothes": [
+   "toigo_female_double-breasted_suit",
+   "toigo_stiletto_booties"
+  ]
+ },
+ {
+  "id": "f1_vestido",
+  "macro": {
+   "gender": 0.0,
+   "age": 0.4,
+   "muscle": 0.5,
+   "weight": 0.45,
+   "height": 0.55,
+   "cupsize": 0.5,
+   "race": {
+    "caucasian": 0.9,
+    "african": 0.0,
+    "asian": 0.1
+   }
+  },
+  "skin": "young_caucasian_female",
+  "hair": "long01",
+  "eyebrows": "eyebrow007",
+  "clothes": [
+   "toigo_shift_dress",
+   "toigo_stiletto_booties"
+  ]
+ },
+ {
+  "id": "f1_gala",
+  "macro": {
+   "gender": 0.0,
+   "age": 0.4,
+   "muscle": 0.5,
+   "weight": 0.45,
+   "height": 0.55,
+   "cupsize": 0.5,
+   "race": {
+    "caucasian": 0.9,
+    "african": 0.0,
+    "asian": 0.1
+   }
+  },
+  "skin": "young_caucasian_female",
+  "hair": "long01",
+  "eyebrows": "eyebrow007",
+  "clothes": [
+   "toigo_camisole_dress_with_full_skirt",
+   "toigo_stiletto_booties"
+  ]
+ },
+ {
+  "id": "f1_couture",
+  "macro": {
+   "gender": 0.0,
+   "age": 0.4,
+   "muscle": 0.5,
+   "weight": 0.45,
+   "height": 0.55,
+   "cupsize": 0.5,
+   "race": {
+    "caucasian": 0.9,
+    "african": 0.0,
+    "asian": 0.1
+   }
+  },
+  "skin": "young_caucasian_female",
+  "hair": "long01",
+  "eyebrows": "eyebrow007",
+  "clothes": [
+   "toigo_strapless_ruffle_top_dress",
+   "toigo_stiletto_booties"
+  ]
  }
 ]

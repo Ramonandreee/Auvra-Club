@@ -2,6 +2,17 @@
 
 Registro de versões da documentação de pré-produção. Segue versionamento semântico de documento (Major.Minor).
 
+## 2.34.0 — 2026-11-30
+- **feat(town): roupas das lojas revisadas — cada peça tem visual próprio no personagem realista.**
+  - Antes, várias peças diferentes caíam no mesmo modelo: o jogador pagava e o personagem não mudava.
+  - **22 modelos novos** gerados com MakeHuman/MPFB, só com assets CC0 (`m1_*`, `f1_*` em `tools/mh/cast.json`). Os nomes das peças agora descrevem o que se vê:
+    - **Masculino:** camiseta e bermuda; camiseta branca e jeans; camiseta e cargo; camisa jeans; suéter de tricô; jaqueta de couro e botas; camisa listrada e jeans; terno clássico; smoking; dinner jacket branco.
+    - **Feminino:** regata e short jeans; conjunto esportivo; camiseta e cargo; gola alta e calça; tricô e saia longa; jaqueta e botas; camisa e saia; blusa e saia rodada; tailleur trespassado; vestido tubinho; vestido de gala; alta-costura.
+  - **Saem da vitrine** as peças sem modelo realista que as diferencie: blazer, smart, trench, old money, bespoke e colete. Quem já comprou continua com elas.
+  - **Cores de vitrine:** vestir uma peça pela loja aplica as cores sugeridas dela (por exemplo, tubinho preto, gala marinho, alta-costura bordô, tricô caramelo). O editor continua permitindo trocar.
+  - **Visual da fase 2:** passa a ser "Polo e chino" ("Blusa e calça" no feminino).
+  - **Tingimento:** blusas e regatas por fora da calça não têm mais emenda na cintura, e as saias ficam lisas.
+
 ## 2.33.1 — 2026-11-30
 - **fix(town): responsividade revisada em 10 telas.**
   - **Telas testadas:** iPhone SE, 13 e Pro Max (deitado e em pé), Android, iPad (deitado e em pé) e computador, em 11 telas cada: abertura, login, menu, personagem, ajustes, HUD, GPS, celular, banco, vagas e mapa. Uma checagem automática procura qualquer elemento saindo da tela.
