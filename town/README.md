@@ -59,12 +59,12 @@ história real; a **Bolsa** abre o pregão (Mercado) e o **23 Wall** abre o banc
    se completa sozinho quando a ação acontece no mundo (não há botão "próximo"): dar uma volta → ir para
    casa → 1º freela no notebook (o mentor indica um cliente: +$400) → ler a mensagem no celular → juntar $3,8k
    (loja de $3,5k + reserva) → puxar conversa com alguém na rua → fundar a empresa (a obra da 1ª fica
-   pronta no dia seguinte) → dormir em casa → contratar o 1º funcionário (presente de $500). Rota no
+   pronta no dia seguinte) → dormir em casa → entrevistar o 1º candidato, que mostra quanto ele rende e quanto custa (presente de $500). Rota no
    GPS e brilho dourado no botão certo em cada passo. Dá para recolher (–) ou pular. O estado vai no
    save, por servidor; saves antigos que já passaram do começo não veem o guia.
    Em seguida vem o **primeiro mês** (mesmo cartão, 7 metas até a fase 2, seguindo o caminho que o simulador mostra que
    funciona): conhecer o gerente do banco na praça → otimizar a operação (+$150) → fechar um contrato com o cliente
-   corporativo (relação 25) → ampliar a loja (+$400) → ter 3 funcionários (+$300) → chegar a $10k (+$500) → fase 2
+   corporativo (relação 25) → ampliar a loja (+$400) → contratar alguém que se pague (+$300) → chegar a $10k (+$500) → fase 2
    (+$1.000 e a tela "Primeiro mês concluído"). Dá para pular. Saves na fase 2 ou depois não veem o primeiro mês.
 1. **Sobrevivência:** você começa com **$3k**. Faça **freelas** no notebook de casa 🏠
    (gasta ⚡ energia, que renova todo dia), cursos e **banco** (empréstimo com juros que sobem na
