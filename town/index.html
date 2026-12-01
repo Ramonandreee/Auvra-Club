@@ -2354,7 +2354,7 @@ function texAvg(tex){if(!tex||!tex.image)return new THREE.Color(.5,.4,.35);if(AV
 // recolor no shader: a luminância da textura vira a cor escolhida (preserva partes claras como camisa/branco do olho)
 const FAB={},FAB_REP={la:7,malha:9,couro:5,pele:38};
 // pele em 2048 px com o rosto refeito no ChatGPT (mesmo mapa UV, conferido ponto a ponto); só no personagem do jogador
-const SKIN_HD={m1:1,f1:1},SKIN_NPC={m1:1,f1:1},SKIN_T={},SKIN_CB={}; // SKIN_NPC: peles refeitas em 1024 px para as pessoas da rua (mesmo peso das originais)
+const SKIN_HD={m1:1,f1:1},SKIN_NPC={m1:1,f1:1,m2:1,m3:1,m4:1,m5:1,f2:1,f3:1,f4:1,f5:1},SKIN_T={},SKIN_CB={}; // SKIN_NPC: peles refeitas em 1024 px para as pessoas da rua (mesmo peso das originais)
 function skinHD(id,cb,npc){if(!(npc?SKIN_NPC:SKIN_HD)[id]||!fabOn())return null;const kk=(npc?'n:':'')+id,t=SKIN_T[kk];if(t&&t.image)return t;(SKIN_CB[kk]=SKIN_CB[kk]||[]).push(cb);if(t)return null;
   const n=SKIN_T[kk]=new THREE.TextureLoader().load('models/skin/'+(npc?'npc/':'')+id+'.jpg',()=>{const L=SKIN_CB[kk]||[];SKIN_CB[kk]=[];for(const f of L)try{f();}catch(e){}});n.flipY=false;n.colorSpace=THREE.SRGBColorSpace;n.anisotropy=4;return null;}
 function fabTex(k,normal,rep){const id=k+(normal?'_n':'')+'@'+(rep||FAB_REP[k]);if(FAB[id])return FAB[id];const t=new THREE.TextureLoader().load('models/tex/'+k+(normal?'_n':'')+'.jpg');
