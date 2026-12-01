@@ -2,6 +2,13 @@
 
 Registro de versões da documentação de pré-produção. Segue versionamento semântico de documento (Major.Minor).
 
+## 2.37.1 — 2026-12-01
+- **feat(town): carros mais detalhados.**
+  - **Acabamento por peça:** pintura brilhante que reflete o céu, vidro escuro reflexivo, pneu de borracha fosca, cromados e plásticos foscos. Cada carro continua sendo um único objeto, com um único material: o acabamento vem de um atributo `pbr` por vértice, inferido pela cor da peça.
+  - **Faróis e lanternas:** acendem à noite (faróis brancos, lanternas vermelhas, o luminoso do táxi). Durante o dia ficam levemente acesos.
+  - **Bug corrigido:** faróis e lanternas ficavam enterrados dentro da carroceria e não apareciam.
+  - **Detalhes novos:** rodas com 5 raios e cubo, frisos das portas e soleira, e maçanetas cromadas.
+
 ## 2.37.0 — 2026-12-01
 - **feat(town): casa e escritório da empresa com mais detalhes, no padrão das lojas.**
   - **Casa (todas as categorias):**
