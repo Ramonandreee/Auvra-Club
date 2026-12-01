@@ -2521,10 +2521,12 @@ function realStyle(g){const d=g.userData,r=d.real;if(!r)return;const L=d.look,pl
       for(let i=0;i<P_.count;i++)if(P_.getY(i)>y1-.05){zs+=P_.getZ(i);n++;}const cy=y1-.1,cz=n?zs/n:0;
       for(let i=0;i<P_.count;i++){const y=P_.getY(i),w=sstep(cy-.2,cy-.06,y),k=1+(.04+hw)*w;P_.setX(i,P_.getX(i)*k);P_.setZ(i,cz+(P_.getZ(i)-cz)*(1+(.04+hw*.5)*w));if(y>cy)P_.setY(i,cy+(y-cy)*(1+.05*w));}
       P_.needsUpdate=true;
-      if(HAIR_TRIM[hair]&&geo.index){const I=geo.index.array,keep=[],cut=HAIR_TRIM[hair]==='tail'?(v=>P_.getY(v)<y1-.13&&P_.getZ(v)<cz-.035):(v=>P_.getY(v)<y1-.085&&P_.getZ(v)>cz+.04&&Math.abs(P_.getX(v))<.078);
+      if(HAIR_TRIM[hair]===1){const lim=y1-.05;for(let v=0;v<P_.count;v++){const z=P_.getZ(v),y=P_.getY(v),f=sstep(cz+.0,cz+.04,z)*(1-sstep(.08,.11,Math.abs(P_.getX(v))));if(f>0&&y<lim){const ny=lim-(lim-y)*.22;P_.setY(v,y+(ny-y)*f);P_.setZ(v,z+.016*f);}}P_.needsUpdate=true;} // franja levantada para a testa, sem recorte
+      else if(HAIR_TRIM[hair]&&geo.index){const I=geo.index.array,keep=[],cut=HAIR_TRIM[hair]==='tail'?(v=>P_.getY(v)<y1-.13&&P_.getZ(v)<cz-.035):(v=>P_.getY(v)<y1-.085&&P_.getZ(v)>cz+.04&&Math.abs(P_.getX(v))<.078);
         for(let t=0;t<I.length;t+=3){if(cut(I[t])||cut(I[t+1])||cut(I[t+2]))continue;keep.push(I[t],I[t+1],I[t+2]);}geo.setIndex(keep);}
       geo.computeBoundingSphere();
-      const m=new THREE.SkinnedMesh(geo,tintMat(src.material,d.look.hair??0x3a2a1e,2,3,.9));m.frustumCulled=false;m.userData.name=want+(HAIR_TRIM[hair]?'~t':'');m.userData.hw=hw;
+      const hm_=tintMat(src.material,d.look.hair??0x3a2a1e,2,3,.9);if(SETTINGS.quality!=='baixa'){hm_.alphaTest=0;hm_.alphaHash=true;hm_.alphaToCoverage=false;hm_.needsUpdate=true;}
+      const m=new THREE.SkinnedMesh(geo,hm_);m.frustumCulled=false;m.userData.name=want+(HAIR_TRIM[hair]?'~t':'');m.userData.hw=hw;
       r.obj.add(m);m.bind(new THREE.Skeleton(bones,src.skeleton.boneInverses),src.bindMatrix);r.hair=m;
       r.obj.traverse(q=>{if(q.isMesh&&q.userData.ownGeo&&/\.body$/.test((q.userData.base||q.material).name||''))setScalp(q,scalpMask(q,m,H));});});}
   if(!want)r.obj.traverse(q=>{if(q.isMesh&&q.userData.ownGeo)setScalp(q,new Float32Array(q.geometry.attributes.position.count));});
@@ -6403,13 +6405,27 @@ function pageHTML(page){
       tog('invertY','Inverter câmera vertical')+tog('realistic','Personagens realistas','Pessoas perto da câmera com modelos 3D detalhados. Desligue em aparelhos mais fracos')+tog('cycle','Ciclo de dia e noite','As janelas acendem à noite')+tog('traffic','Trânsito','Táxis e carros nas ruas')+tog('fullscreen','Tela cheia ao jogar','No celular, trava na horizontal')+tog('perf','Medidor de desempenho','Mostra no canto os quadros por segundo e o pior travamento')+
       '<div class="mact">'+(isStandalone()?'':'<button class="mbtn" id="sInstall"><b>📲 Instalar app</b><span>Ícone na tela inicial, abre em tela cheia</span></button>')+
       (started?'<button class="mbtn" id="sSave"><b>💾 Salvar agora</b><span>Neste aparelho e na nuvem</span></button><button class="mbtn" id="sPerf"><b>📊 Medir desempenho (20 s)</b><span>Jogue normalmente; no fim sai um relatório para copiar</span></button>':'')+(ACCOUNT?'<button class="mbtn" id="sOut"><b>🚪 Sair da conta</b><span>'+esc(ACCOUNT.name)+' · '+esc(ACCOUNT.email||'')+'</span></button>':'')+'</div><p class="small" style="margin-top:10px">Multiplayer: '+esc(MP.status)+'</p>';}
-  if(page==='help')return '<div class="ph1">❓ Como jogar</div><div class="mb">'+
-    '<p><b>Controles:</b> joystick à esquerda anda (empurre até a borda para correr) · arraste a tela para girar a câmera · pinça = zoom · toque num prédio, pessoa ou no chão para ir até lá · o botão dourado à direita entra / conversa. No teclado, ande com WASD ou as setas e segure Shift para correr.</p>'+
-    '<p><b>Começo:</b> você chega com $3k e mora numa quitinete. Num jogo novo, o mentor Graham Ashby guia os <b>primeiros passos</b> pelo celular (o cartão 🎓 no canto; dá para recolher ou pular). Faça <b>freelas</b> no notebook de casa 🏠 até juntar caixa para fundar a 1ª empresa com <b>🔨 Construir</b>: os terrenos verdes ficam liberados.</p>'+
-    '<p><b>Wall Street de verdade:</b> a <b>Bolsa</b> (colunas, bandeira) abre o pregão · o <b>23 Wall</b> é o banco · na praça em frente à Bolsa estão os contatos (anel dourado): investidora, banqueiro, mentor, cliente, headhunter.</p>'+
-    '<p><b>Crescer:</b> expanda e contrate dentro de cada empresa — o prédio cresce junto. Compre concorrentes (placa vermelha), abra capital e cuidado com aquisições hostis dos amigos.</p>'+
-    '<p><b>Fases:</b> Sobrevivência → Crescimento → Escala → Influência → Legado. A cada fase, mais terrenos de Lower Manhattan se abrem.</p>'+
-    '<p class="small">Mapa: traçado das ruas calibrado com dados © colaboradores do OpenStreetMap (ODbL); altura e época dos prédios a partir do NYC Open Data (Building Footprints). Empresas, bancos e marcas do jogo são fictícios.</p></div>';
+  if(page==='help'){const R=(ic,t,d)=>prow({lead:picT(ic),t,d,cls:'nolink'}),phs=PHASES.map(p=>'<span class="st'+(started&&S.phase===p.n?' me':'')+'">'+p.n+' · '+p.name+'</span>').join(' ');
+    return '<div class="ph1">Como jogar</div><div class="mb helpg">'+
+    '<p class="psub">Você chega a Wall Street com $3k e uma quitinete. O objetivo é construir um império: empresas, patrimônio e influência.</p>'+
+    '<div class="sec">Controles</div>'+
+    R('perso','Andar e correr',isTouch?'Analógico à esquerda. Botão de correr à direita. Empurre o analógico para a frente até a borda para travar a caminhada reto; um toque solta.':'WASD ou setas para andar, Shift para correr.')+
+    R('online','Câmera',isTouch?'Arraste a tela para olhar em volta; pinça para aproximar.':'Arraste com o mouse; roda para aproximar.')+
+    R('enter','Agir','O botão dourado aparece perto de portas e pessoas: Entrar, Conversar, Usar.')+
+    '<div class="sec">Primeiros dias</div>'+
+    R('home','Casa','Freelas no notebook dão dinheiro e gastam energia. Durma na cama para o dia passar e a energia voltar.')+
+    R('msg','Mentor','Graham Ashby guia os primeiros passos pelo celular. O cartão no canto mostra a meta atual.')+
+    R('build','Primeira empresa','Junte caixa, toque em ▦ → Construir e escolha um terreno verde. A obra fica pronta no dia seguinte.')+
+    '<div class="sec">O celular</div>'+
+    R('phone','Tudo à mão','Agenda, Mensagens, Contatos, Banco, Investir, Mercado, Vagas, Notícias e o Rydr para chamar carro.')+
+    R('pin','GPS','Escolha um destino no mapa ou na agenda: uma seta azul no chão e o cartão do GPS mostram o caminho.')+
+    '<div class="sec">Crescer</div>'+
+    R('contatos','Contatos','Na praça em frente à Bolsa, quem tem anel dourado é contato: banqueiro, investidora, mentor, cliente, headhunter. Relação alta abre crédito, contratos e sócios.')+
+    R('emp','Empresas','Entre na sua empresa para contratar e otimizar. Contrate quem se paga: o cartão do candidato mostra quanto rende e quanto custa.')+
+    R('market','Bolsa e mercado','Invista em ações, compre concorrentes, abra capital — e cuidado com aquisições hostis de outros jogadores.')+
+    R('tag','Estilo','As lojas de roupa têm provador: veja a peça em você antes de comprar. Estilo melhora negociações, entrevistas e contatos.')+
+    '<div class="sec">Fases</div><p class="psub" style="line-height:2">'+phs+'</p><p class="psub">Cada fase abre mais terrenos de Lower Manhattan e novas oportunidades. Com 5 dias seguidos no vermelho, você quebra.</p>'+
+    '<p class="small" style="margin-top:14px;opacity:.7">Mapa calibrado com dados © colaboradores do OpenStreetMap (ODbL); altura e época dos prédios do NYC Open Data (Building Footprints). Empresas, bancos e marcas do jogo são fictícios.</p></div>';}
   return '';}
 function bindPage(page){const $=id=>document.getElementById(id);
   if(page==='perso')bindCharacter();
