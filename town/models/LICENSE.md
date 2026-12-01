@@ -104,3 +104,6 @@ Para regenerar ou criar novos personagens: `tools/mh/README.md`.
 
 ## Helicóptero (`tex/heli/`)
 `cabine.webp`: vista de dentro da cabine, gerada para o projeto no gerador de imagens do ChatGPT a pedido do dono do projeto, que detém os direitos de uso. Os vidros vieram em magenta e foram recortados para transparência; a imagem foi reduzida para 1536×768 em WebP. O exterior do helicóptero é modelado em código a partir de uma folha de vistas técnicas também gerada no ChatGPT (não incluída no jogo). Uso livre dentro do Auvra Club.
+
+## Carros (`cars/`)
+`car0..5.webp` (sedã usado, sedã executivo, SUV de luxo, esportivo, supercarro e limusine) são as folhas de vistas técnicas geradas no ChatGPT para o projeto, a pedido do dono do projeto, que detém os direitos de uso. Cada uma foi reduzida para 1024 px e ganhou uma máscara no alfa (pintura e luzes). Os modelos 3D são montados em código a partir dos contornos dessas vistas (scripts em `tools/cars/`). `int*.webp` são as vistas de dentro de cada carro, também do ChatGPT, com os vidros (magenta) recortados. Carros fictícios, sem marcas. Uso livre dentro do Auvra Club.
