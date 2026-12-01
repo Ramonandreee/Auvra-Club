@@ -2,6 +2,11 @@
 
 Registro de versões da documentação de pré-produção. Segue versionamento semântico de documento (Major.Minor).
 
+## 2.35.2 — 2026-12-01
+- **feat(town): pele refeita no ChatGPT para as 10 pessoas.**
+  - m2–m5 e f2–f5 ganharam pele nova, com poros, variação natural de cor e marcas de idade nas pessoas mais velhas. São usadas nas pessoas da rua, em 1024 px, cerca de 70 KB cada.
+  - **Realinhamento automático:** as imagens do ChatGPT vieram deslocadas (até 30 px) e um pouco esticadas na vertical. A montagem (`apply_skin.py`, no scratchpad) mede olhos, nariz, boca e orelhas, calcula escala e posição por eixo por mínimos quadrados e realinha a imagem. Olhos, nariz e boca ficaram a no máximo 4 px do lugar. A fenda dos olhos é restaurada do original, porque o olho 3D a cobre.
+
 ## 2.35.1 — 2026-12-01
 - **feat(town): pele refeita também nas pessoas da rua.**
   - As pessoas da rua que usam a base m1/f1 (jaqueta, suéter, polo, vestidos…) passam a usar a pele refeita no ChatGPT, em 1024 px (`models/skin/npc/`). É o mesmo peso da textura original, e o tom de cada pessoa é mantido.
