@@ -2,6 +2,17 @@
 
 Registro de versões da documentação de pré-produção. Segue versionamento semântico de documento (Major.Minor).
 
+## 2.35.3 — 2026-12-01
+- **perf(town): abertura muito mais leve.**
+  - **Antes:** atrás da tela de login o jogo baixava cerca de 37 MB, com 22 modelos realistas de pessoas da rua de 1,5 a 2 MB cada, todos ao mesmo tempo.
+  - **Agora, em ordem:**
+    1. até o login, só a página e o motor 3D (cerca de 1 MB);
+    2. o seu personagem, logo depois que a conta abre e já com a roupa certa;
+    3. as pessoas da rua, só depois de tocar em **Jogar**.
+  - **Fila de download:** no máximo 2 modelos por vez, com o seu personagem, a prévia e o provador sempre na frente.
+  - Depois do primeiro download, o service worker guarda os modelos no aparelho.
+- **fix(town): a prévia da tela Personagem voltou a usar o modelo realista.** Desde a 2.34.2 ela ficava presa no modelo simples, porque a troca de visual zerava a decisão "simples × realista", que só deve valer para as pessoas da rua.
+
 ## 2.35.2 — 2026-12-01
 - **feat(town): pele refeita no ChatGPT para as 10 pessoas.**
   - m2–m5 e f2–f5 ganharam pele nova, com poros, variação natural de cor e marcas de idade nas pessoas mais velhas. São usadas nas pessoas da rua, em 1024 px, cerca de 70 KB cada.
