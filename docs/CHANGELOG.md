@@ -2,6 +2,12 @@
 
 Registro de versões da documentação de pré-produção. Segue versionamento semântico de documento (Major.Minor).
 
+## 2.35.4 — 2026-12-01
+- **fix(town): linha do cabelo.**
+  - **Corte "curto" e os demais:** a borda dos fios usa transparência pontilhada (`alphaHash`) no lugar do recorte seco, e a franja parece de fios em vez de serrilhada. Fica desligada na qualidade baixa.
+  - **Corte "médio":** a franja deixou de ser cortada com recorte poligonal e passou a ser levantada suavemente para a testa, penteada para cima, sem cobrir as sobrancelhas.
+- **feat(town): "Como jogar" reescrito no visual novo.** Linhas com ícone em 5 seções: Controles, Primeiros dias, O celular, Crescer e Fases. As fases aparecem como etiquetas, com a sua fase atual em destaque. O texto cobre a trava da caminhada, o GPS, os apps do celular, os contatos da praça, contratar quem se paga, a Bolsa e o provador das lojas.
+
 ## 2.35.3 — 2026-12-01
 - **perf(town): abertura muito mais leve.**
   - **Antes:** atrás da tela de login o jogo baixava cerca de 37 MB, com 22 modelos realistas de pessoas da rua de 1,5 a 2 MB cada, todos ao mesmo tempo.
