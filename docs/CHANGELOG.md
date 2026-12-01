@@ -2,6 +2,12 @@
 
 Registro de versões da documentação de pré-produção. Segue versionamento semântico de documento (Major.Minor).
 
+## 2.38.0 — 2026-12-01
+- **feat(town): árvores de verdade e rua com detalhes de Nova York.**
+  - **Árvores:** as bolas verdes de baixo polígono foram substituídas por árvores com tronco com casca, galhos e copa feita de cachos de folhas recortadas. Há 3 formatos, e cada árvore tem giro, tamanho e tom de verde próprios. As folhas balançam com o vento e a sombra no chão sai recortada. O custo para o celular fica praticamente igual ao das árvores antigas (tudo instanciado).
+  - **Calçada:** hidrantes, lixeiras de arame, caixas de jornal coloridas e caixas de correio azuis (sem marca), sempre no meio-fio. Ficam longe de esquinas, postes, árvores, entradas do metrô e portas, e todos têm colisão.
+  - **Asfalto:** tampas de bueiro de ferro e remendos com rachaduras espalhados pelas ruas.
+
 ## 2.37.3 — 2026-12-01
 - **fix(town): metrô, helicóptero e Bowling Green.**
   - **Entradas do metrô:** saíram das esquinas e foram para o meio da calçada, encostadas no meio-fio, sem invadir a faixa de pedestres. Cada uma procura um lugar livre de postes, semáforos, placas e árvores. A colisão agora segue a orientação da escada, então o personagem não atravessa mais as grades. Degraus de granito e globos na boca da escada.
