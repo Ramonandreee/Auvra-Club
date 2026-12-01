@@ -1337,7 +1337,7 @@ function lobbyPortal(B,g){const F=g.F,face=g.face,yaw=YAW[face],W=F.w*TS-0.3,D=F
   sbox(P,MAT.stone,c,3.95,0.14,w,0.3,0.28);sbox(P,MAT.stone,c,0,0.12,w,0.22,0.24); // cornija e rodapé
   if(!MAT.lobbyG){MAT.lobbyG=std({color:0x1d2a36,roughness:.08,metalness:.6,envMapIntensity:1.2,emissive:new THREE.Color(0xffd9a0),emissiveIntensity:0});NIGHT_MATS.push({mat:MAT.lobbyG,k:1.1});}
   if(!shop){sbox(P,MAT.lobbyG,0,2.72,0.05,dw,1.05,0.03);for(let k=-1;k<=1;k++)sbox(P,MAT.gold,k*dw/3,2.72,0.07,0.05,1.05,0.04);sbox(P,MAT.gold,0,2.68,0.07,dw+0.16,0.06,0.05); // bandeira
-    sbox(P,MAT.canopy,0,3.72,0.75,Math.min(w-0.9,3.4),0.16,1.5);for(const sx of [-1,1])sbox(P,MAT.steel,sx*Math.min(w-0.9,3.4)/2*0.86,3.72,1.45,0.04,0.04,0.04);} // marquise
+    sbox(P,MAT.canopy,0,3.72,0.75,Math.min(w-0.9,3.4),0.16,1.5);for(const sx of [-1,1]){const L=Math.hypot(1.4,0.7),g=new THREE.BoxGeometry(0.035,0.035,L);g.rotateX(Math.atan2(0.7,1.4));g.translate(sx*Math.min(w-0.9,3.4)/2*0.8,3.88+0.35,0.7);P.add(MAT.steel,g);}for(const sx of [-1,1])sbox(P,MAT.steel,sx*Math.min(w-0.9,3.4)/2*0.86,3.72,1.45,0.04,0.04,0.04);} // marquise
   for(const sx of [-1,1]){const lx=sx*(dw/2+(shop?0.3:0.45));sbox(P,MAT.gold,lx,1.95,0.08,0.14,0.05,0.16);sbox(P,MAT.bulb,lx,2.0,0.12,0.11,0.26,0.11);sbox(P,MAT.gold,lx,2.26,0.12,0.15,0.04,0.15);} // arandelas
   P.xform(new THREE.Matrix4().makeRotationY(yaw).setPosition(x+Math.sin(yaw)*dist,0,z+Math.cos(yaw)*dist));return P;}
 function awning(B,x,z,W,D,face){const w=((face==='e'||face==='w')?D:W)*0.8;atFront(B,MAT.awning,new THREE.BoxGeometry(w,0.1,1.5).rotateX(0.32).translate(0,3.7,0),x,z,W,D,face,0.7);}
@@ -2973,6 +2973,11 @@ function buildCarModel(type,col,taxi){
 function trafficKind(i){if(i===3)return 'bus';if(i%6===5)return 'moto';const r=Math.random();return r<0.28?'taxi':r<0.33?'taxivan':r<0.47?'sedan':r<0.6?'suv':r<0.69?'hatch':r<0.75?'coupe':r<0.82?'pickup':r<0.9?'van':r<0.94?'black':'truck';}
 
 /* ============================ CENA ============================ */
+/* chão com buracos onde ficam as escadas do metrô (a escadaria desce de verdade) */
+function subwayHoles(){return decor.filter(d=>d.kind==='subway').map(d=>{const x=d.gx*TS,z=d.gy*TS,ha=1.97,hc=0.99;return d.o==='x'?[x-ha,z-hc,x+ha,z+hc]:[x-hc,z-ha,x+hc,z+ha];});}
+function holedPlane(x0,z0,w,h,holes){const V=(a,b)=>new THREE.Vector2(a,b);const sh=new THREE.Shape([V(x0,-z0),V(x0+w,-z0),V(x0+w,-(z0+h)),V(x0,-(z0+h))]);
+  for(const [a0,b0,a1,b1] of holes)sh.holes.push(new THREE.Path([V(a0,-b0),V(a0,-b1),V(a1,-b1),V(a1,-b0)]));
+  const g=new THREE.ShapeGeometry(sh);g.rotateX(-Math.PI/2);const P=g.attributes.position,uv=g.attributes.uv;for(let i=0;i<P.count;i++)uv.setXY(i,(P.getX(i)-x0)/w,1-(P.getZ(i)-z0)/h);uv.needsUpdate=true;return g;}
 let groundMesh=null, cityGroup=null, dynGroup=null, heroMesh=null, heroRing=null, ghostMesh=null;
 const pickables=[]; const SIG={}; const STEAM=[]; const LANES=[]; const INTERS=[]; const CARS=[]; const CROWD=[]; const NPC_POOL=[];
 let lightT=0;
@@ -2991,10 +2996,10 @@ function initScene(){
   initMaterials();buildSky();
   const MWm=MAPW*TS,MHm=MAPH*TS;
   groundTex=texFrom(groundCanvas.c);groundTex.wrapS=groundTex.wrapT=THREE.ClampToEdgeWrapping;groundTex.anisotropy=8;MAT.ground.map=groundTex;MAT.ground.needsUpdate=true;
-  groundMesh=new THREE.Mesh(new THREE.PlaneGeometry(MWm,MHm),MAT.ground);groundMesh.rotation.x=-Math.PI/2;groundMesh.position.set(MWm/2,0,MHm/2);groundMesh.receiveShadow=true;scene.add(groundMesh);pickables.push(groundMesh);
+  const HOLES=subwayHoles();groundMesh=new THREE.Mesh(holedPlane(0,0,MWm,MHm,HOLES),MAT.ground);groundMesh.receiveShadow=true;scene.add(groundMesh);pickables.push(groundMesh);
   paintOverlay();overlayTex=texFrom(overlayCanvas.c);overlayTex.wrapS=overlayTex.wrapT=THREE.ClampToEdgeWrapping;
   overlayMesh=new THREE.Mesh(new THREE.PlaneGeometry(MWm,MHm),new THREE.MeshBasicMaterial({map:overlayTex,transparent:true,depthWrite:false}));overlayMesh.rotation.x=-Math.PI/2;overlayMesh.position.set(MWm/2,0.05,MHm/2);overlayMesh.visible=false;scene.add(overlayMesh);
-  const outer=new THREE.Mesh(new THREE.PlaneGeometry(5000,5000),MAT.concrete);outer.rotation.x=-Math.PI/2;outer.position.set(MWm/2,-0.08,MHm/2);outer.receiveShadow=true;scene.add(outer);
+  const outer=new THREE.Mesh(holedPlane(MWm/2-2500,MHm/2-2500,5000,5000,HOLES),MAT.concrete);outer.position.y=-0.08;outer.receiveShadow=true;scene.add(outer);
   for(const [w,h,x,z] of [[1500,5000,(70+OX)*TS+750,MHm/2],[1500,5000,2*TS-750,MHm/2],[5000,1500,MWm/2,(MAPH-2)*TS+750]]){const wm=new THREE.Mesh(new THREE.PlaneGeometry(w,h),MAT.water);wm.rotation.x=-Math.PI/2;wm.position.set(x,-0.04,z);scene.add(wm);} // East River, Hudson e a baía
   cityGroup=new THREE.Group();scene.add(cityGroup);dynGroup=new THREE.Group();scene.add(dynGroup);
   const SB=new Batch();
@@ -3020,7 +3025,16 @@ function buildStreetStatic(SB){
     if(d.kind==='subway'){const ox=d.o==='x',L_=(c,a)=>ox?[x+a,z+c]:[x+c,z+a],S_=(w,dd)=>ox?[dd,w]:[w,dd]; // c = de lado a lado, a = ao longo da calçada
       for(const [c,a] of [[-1.1,-2],[1.1,-2],[-1.1,2],[1.1,2]]){const [px,pz]=L_(c,a);sbox(SB,MAT.green,px,0,pz,0.1,1.1,0.1);}
       for(const c of [-1.1,1.1]){const [px,pz]=L_(c,0),[w,dd]=S_(0.08,4);sbox(SB,MAT.green,px,1.05,pz,w,0.08,dd);}{const [px,pz]=L_(0,2),[w,dd]=S_(2.2,0.08);sbox(SB,MAT.green,px,1.05,pz,w,0.08,dd);}
-      {const [w,dd]=S_(2.1,3.9);sbox(SB,MAT.dark,x,0,z,w,0.03,dd);}for(let k=0;k<6;k++){const [px,pz]=L_(0,-1.6+k*0.62),[w,dd]=S_(1.9,0.06);sbox(SB,MAT.granS,px,0.031,pz,w,0.012,dd);} // degraus
+      {const M_=metroMats(),LB=new Batch(),bx=(m,a,y,c,la,h,lc)=>LB.add(m,xf(new THREE.BoxGeometry(la,h,lc),a,y+h/2,c)),pl=(m,w,h,a,y,c,ry,ra,rb)=>LB.add(m,uvS(xf(new THREE.PlaneGeometry(w,h),a,y,c,ry||0),ra||1,rb||1));
+        for(let i=0;i<12;i++){const a0=-1.97+i*0.3,top=-(i+1)*0.25;bx(MAT.granS,a0+0.15,-3.35,0,0.3,top+3.35,1.98);bx(MAT.steel,a0+0.03,top-0.005,0,0.06,0.012,1.9);} // degraus com focinho de metal
+        bx(MAT.granS,2.9,-3.35,0,2.6,0.35,1.98);                                                                              // patamar lá embaixo
+        for(const sc of [-1,1]){pl(M_.tile,6.2,3.35,1.13,-1.675,sc*0.99,sc>0?Math.PI:0,4.2,2.2);                              // paredes de azulejo
+          LB.add(MAT.green,(()=>{const L=Math.hypot(3.6,3.0),g=new THREE.BoxGeometry(L,0.05,0.05);g.rotateZ(-Math.atan2(3.0,3.6));g.translate(-0.17,-0.6,sc*0.9);return g;})()); // corrimão
+          bx(MAT.granS,0,-0.02,sc*1.05,4.18,0.08,0.14);}                                                                     // borda de granito
+        for(const sa of [-1,1])bx(MAT.granS,sa*2.04,-0.02,0,0.14,0.08,2.24);
+        pl(M_.tile,1.98,0.9,1.97,-0.45,0,-Math.PI/2,1.3,0.6);LB.add(M_.ceil,xf(new THREE.PlaneGeometry(2.3,1.98).rotateX(Math.PI/2),3.12,-0.9,0));    // verga e teto da passagem
+        LB.add(M_.glow,xf(new THREE.PlaneGeometry(1.98,2.1),4.2,-2.0,0,-Math.PI/2));LB.add(M_.sign,xf(new THREE.BoxGeometry(0.04,0.3,1.4),1.95,-0.6,0));// luz da estação no fundo
+        LB.xform(new THREE.Matrix4().makeRotationY(ox?0:-Math.PI/2).setPosition(x,0,z));LB.into(SB);}
       for(const c of [-1.1,1.1]){const [px,pz]=L_(c,-2);cyl(SB,MAT.green,px,0,pz,0.05,0.07,2.3,8);SB.add(MAT.globe,xf(new THREE.SphereGeometry(0.24,12,8),px,2.5,pz));}}
     else if(d.kind==='bollard')sbox(SB,MAT.granS,x,0,z,0.75,0.9,0.75);
     else if(d.kind==='table'){}else if(d.kind==='table_'){const um=[MAT.canvas,MAT.green,MAT.canvasR][d.c]||MAT.canvas;cyl(SB,MAT.dark,x,0,z,0.32,0.32,0.06,10);cyl(SB,MAT.dark,x,0,z,0.04,0.04,0.74,6);cyl(SB,MAT.dark,x,0.74,z,0.42,0.42,0.04,14);
@@ -3597,7 +3611,7 @@ function goTo(x,y,cb){if(!hero)return cb&&cb();if(Math.hypot(hero.x-x,hero.y-y)<
   hero.path=INT.active?null:(planRoute(M(hero.x),M(hero.y),M(x),M(y),'walk')||null);if(hero.path)hero.path.shift();}
 let RUN=false,runIdle=0;
 function setRun(v){RUN=v;const b=document.getElementById('runBtn');if(b)b.classList.toggle('on',v);}
-function updateHero(dt){if(SLEEPFX)return;if(hero&&hero.ride)return;if(RUN&&!(joy.x||joy.y)&&!(hero&&hero.auto)){runIdle+=dt;if(runIdle>0.8)setRun(false);}if(!hero||!heroMesh)return;if(PCAR&&PCAR.driving){heroRing.visible=false;return;}let vx=0,vz=0,spd=0;const canMove=started&&!menuOpen&&!modalOpen();
+function updateHero(dt){if(SLEEPFX)return;if(STAIRWALK&&hero&&heroMesh){stairTick(dt);return;}if(hero&&hero.ride)return;if(RUN&&!(joy.x||joy.y)&&!(hero&&hero.auto)){runIdle+=dt;if(runIdle>0.8)setRun(false);}if(!hero||!heroMesh)return;if(PCAR&&PCAR.driving){heroRing.visible=false;return;}let vx=0,vz=0,spd=0;const canMove=started&&!menuOpen&&!modalOpen();
   const keyX=((keys.d||keys.arrowright)?1:0)-((keys.a||keys.arrowleft)?1:0);
   const keyY=((keys.s||keys.arrowdown)?1:0)-((keys.w||keys.arrowup)?1:0);
   const ix=joy.x+keyX,iy=joy.y+keyY;
@@ -3719,7 +3733,7 @@ function updateInteract(){const act=document.getElementById('actBtn'),lbl=docume
   else if(best.kind==='iperson'){const p=best.p;ico='💬';txt=p.cand?'Entrevistar':'Falar';sub=p.cand?'Candidato(a) · '+p.cand.e.name+' · '+p.cand.e.role:p.e?p.e.name+' · '+p.e.role+(p.e.offer?' · 📞 proposta':''):'Puxar conversa';}
   const key=best.kind+ico+txt+sub;if(act.dataset.k!==key){act.dataset.k=key;act.querySelector('.ai').innerHTML=icon(best.kind==='c'||best.kind==='ped'||best.kind==='iperson'||best.kind==='mp'?'chat':(best.kind==='car'||best.kind==='taxi')?'car':'enter');act.querySelector('.al').textContent=txt;lbl.innerHTML=esc(sub);}
   act.classList.add('on');lbl.classList.add('on');}
-function doInteract(t){t=t||interactTarget;if(!t)return;if(t.kind==='metro'){metroEnter(t.st);return;}if(t.kind==='gb'){gbEnter(t.g);return;}if(t.kind==='mp'){openPlayer(t.r);return;}if(t.kind==='sit'){heroSit(t.s);return;}
+function doInteract(t){t=t||interactTarget;if(!t||STAIRWALK)return;if(t.kind==='metro'){metroEnter(t.st);return;}if(t.kind==='gb'){gbEnter(t.g);return;}if(t.kind==='mp'){openPlayer(t.r);return;}if(t.kind==='sit'){heroSit(t.s);return;}
   if(t.kind==='b'){const b=t.b,ex=bFront(b);if(b.co&&b.co.build>0)openSite(b.co);else if(b.co)enterInterior({kind:'office',co:b.co,title:b.co.name,exit:ex});else if(b.rv)enterInterior({kind:'rival',rv:b.rv,title:b.rv.name,exit:ex});}
   else if(t.kind==='sp'){const sp=SPECIAL[t.k];if(t.k==='home')gbEnter(sp.gb);else if(t.k==='dealer')enterInterior({kind:'dealer',title:'Manhattan Motors',exit:sp.front});else if(t.k==='rest')enterInterior({kind:'restaurant',title:'The Exchange Grill',exit:sp.front,key:'rest'});else if(t.k==='shop:ravelle'&&netWorth()<1e6&&S.phase<4)modal('👑','Atelier Ravelle','<p class="quote">"Boa tarde. Trabalhamos apenas com hora marcada."</p><p class="small">O ateliê atende clientes com patrimônio a partir de '+money(1e6)+' (o seu: '+money(netWorth())+'). Volte quando o seu nome chegar antes de você.</p>',[{t:'Ok',fn:closeModal}]);else if(t.k.startsWith('shop:'))enterInterior({kind:'shop',shop:t.k.slice(5),title:sp.name,exit:sp.front,key:t.k});else if(t.k.startsWith('broker:'))enterInterior({kind:'broker',broker:t.k.slice(7),title:sp.name,exit:sp.front,key:t.k});else{const j=JOBS.find(x=>'job:'+x.id===t.k);enterInterior({kind:'job',job:j,title:j.co,exit:sp.front,key:t.k});}}
   else if(t.kind==='meet')startMeeting(t.a);
@@ -4934,7 +4948,16 @@ function buildSalao(B,spec){const I=imat(),W=26,D=16,H=7;buildRoom(B,W,D,I.marbl
 function buildBanco(B,spec){const I=imat(),W=20,D=14,H=6;buildRoom(B,W,D,I.marbleF,{H});for(let i=0;i<4;i++){const x=-6+i*4;fCounter(B,x,-D/2+2.4,3,I.deskDark);B.add(I.glass,xf(new THREE.PlaneGeometry(3,1.1),x,1.65,-D/2+2.4));B.add(I.gold,xf(new THREE.BoxGeometry(3,0.06,0.08),x,2.22,-D/2+2.4));if(i)addIntPerson(seededLook(spec.key+i,'banker'),x,-D/2+1.6,0,'stand');}
   gbStaff(spec,-6,-D/2+1.6,0,'caixa','Gerente do banco','banker','stand');bancoExtras(B,W,D);for(const x of [-W/2+1.2,W/2-1.2])fPlant(B,x,D/2-1.4,1.2);fSofa(B,0,D/2-3.4,Math.PI,3);}
 /* ============================ METRÔ: descer a escada, pegar o trem e sair em outra estação ============================ */
-let METRO=null;const METRO_FARE=3;
+let METRO=null,STAIRWALK=null;const METRO_FARE=3;
+/* anda pela escada (posição e altura do personagem seguem uma linha 3D) */
+function stairWalk(P,v,done){P=[[M(hero.x),HEROY,M(hero.y)],...P];STAIRWALK={P,cum:polyPrep(P),s:0,v,done};STAIRWALK.len=STAIRWALK.cum[STAIRWALK.cum.length-1];hero.auto=false;hero.sit=null;closeModal();}
+function stairTick(dt){const o=STAIRWALK;o.s=Math.min(o.len,o.s+o.v*dt);const q=polyAt(o.P,o.cum,o.s);hero.x=PX(q.x);hero.y=PX(q.z);HEROY=q.y;if(o.s<o.len-0.05)hero.heading=turnToward(hero.heading,q.yaw,dt*3);
+  heroMesh.position.set(q.x,q.y,q.z);heroMesh.rotation.y=hero.heading;animPerson(heroMesh,o.v,dt,false);heroRing.visible=false;if(o.s>=o.len){const cb=o.done;STAIRWALK=null;cb&&cb();}}
+function stLocal(st,pts){const A=st.d.o==='x'?[1,0]:[0,1];return pts.map(([a,y])=>[st.x+A[0]*a,y,st.z+A[1]*a]);}
+function metroExit(){const spec=INT.active,st=metroStations()[spec.st],D=INT.D,ox=IORIG.x,oz=IORIG.z;
+  stairWalk([[ox,0,oz+D/2-0.4],[ox,0,oz+D/2+0.05],[ox,3.0,oz+D/2+4.25],[ox,3.0,oz+D/2+5.4]],1.7,()=>metroFx(st.name,'Subindo para a rua',()=>{HEROY=0;exitInterior();
+    const P=stLocal(st,[[3.4,-3.0],[1.6,-3.0],[-2.05,0],[-2.9,0]]);hero.x=PX(P[0][0]);hero.y=PX(P[0][2]);HEROY=-3;const A=st.d.o==='x'?[1,0]:[0,1];hero.heading=Math.atan2(-A[0],-A[1]);CAM.yaw=hero.heading;CAM.pitch=0.85;CAM.dist=5.2;CAM.init=false;
+    stairWalk(P.slice(1),1.7,()=>{HEROY=0;refreshHUD();});},800));}
 function metroStations(){if(METRO)return METRO;METRO=[];const subs=decor.filter(d=>d.kind==='subway');
   for(const d of subs){const ox=d.o==='x',x=d.gx*TS,z=d.gy*TS,A=ox?[1,0]:[0,1],P=ox?[0,1]:[1,0];
     let curb=null;for(const sg of [-1,1])for(let v=2;v<=7&&!curb;v+=1){const n=streetAt(x+P[0]*v*sg,z+P[1]*v*sg);if(n)curb=n;}
@@ -4944,9 +4967,10 @@ function metroStations(){if(METRO)return METRO;METRO=[];const subs=decor.filter(
   return METRO;}
 function metroNear(){let best=null,bd=TILE*1.25;for(const st of metroStations()){const d=Math.hypot(hero.x-st.exit[0],hero.y-st.exit[1]);if(d<bd){bd=d;best=st;}}return best?{st:best,d:bd}:null;}
 function metroFx(t,sub,done,ms){const fd=document.getElementById('fade');fd.innerHTML='<div>🚇</div><b>'+esc(t)+'</b><span>'+esc(sub)+'</span>';fd.classList.add('on');setTimeout(()=>{done();fd.classList.remove('on');refreshHUD();},ms||1500);}
-function metroEnter(st,arrive){const i=metroStations().indexOf(st);const go=()=>{enterInterior({kind:'metro',st:i,exit:st.exit,title:'Estação '+st.name,noFx:1,arrive:!!arrive});
+function metroEnter(st,arrive){const i=metroStations().indexOf(st);const go=()=>{HEROY=0;enterInterior({kind:'metro',st:i,exit:st.exit,title:'Estação '+st.name,noFx:1,arrive:!!arrive});
+    if(!arrive){const D=INT.D,ox=IORIG.x,oz=IORIG.z;hero.x=PX(ox);hero.y=PX(oz+D/2+5.2);HEROY=3;hero.heading=Math.PI;CAM.yaw=0;CAM.pitch=0.3;CAM.dist=5;CAM.init=false;stairWalk([[ox,3.0,oz+D/2+4.25],[ox,0,oz+D/2+0.05],[ox,0,oz+D/2-1.6]],1.7,()=>{HEROY=0;});}
     if(arrive){hero.x=PX(IORIG.x+2.2);hero.y=PX(IORIG.z-0.2);hero.heading=Math.PI;CAM.yaw=0;CAM.pitch=0.22;CAM.dist=5.5;CAM.init=false;}};
-  if(arrive)go();else metroFx('Estação '+st.name,'Descendo para a plataforma',go,900);}
+  if(arrive)go();else{const A=st.d.o==='x'?[1,0]:[0,1];hero.heading=Math.atan2(A[0],A[1]);CAM.yaw=hero.heading+Math.PI;CAM.pitch=0.42;stairWalk(stLocal(st,[[-2.9,0],[-2.05,0],[1.6,-3.0],[3.3,-3.0]]),1.7,()=>metroFx('Estação '+st.name,'Descendo para a plataforma',go,800));}}
 /* materiais da estação (uma vez) */
 const MMAT={};function metroMats(){if(MMAT.ok)return MMAT;MMAT.ok=1;
   const {c,g}=makeCanvas(256,256);g.fillStyle='#bdb8ad';g.fillRect(0,0,256,256);for(let y=0;y<8;y++)for(let x=0;x<4;x++){const v=236+((x*7+y*13)%9);g.fillStyle='rgb('+v+','+(v-2)+','+(v-8)+')';g.fillRect(x*64+2,y*32+2,60,28);g.fillStyle='rgba(255,255,255,.35)';g.fillRect(x*64+4,y*32+3,56,4);}
@@ -4957,7 +4981,7 @@ const MMAT={};function metroMats(){if(MMAT.ok)return MMAT;MMAT.ok=1;
   MMAT.wood=std({color:0x6b4a2e,roughness:.7});MMAT.sign=std({color:0x111111,roughness:.5});
   MMAT.car=std({color:0xb9bdc2,roughness:.3,metalness:.85,envMapIntensity:1.2});MMAT.win=std({color:0x1a2430,roughness:.1,metalness:.3,emissive:new THREE.Color(0xdde6f0),emissiveIntensity:.55});
   MMAT.door=std({color:0x8e9297,roughness:.3,metalness:.8});MMAT.dwin=std({color:0x1a2430,roughness:.1,emissive:new THREE.Color(0xdde6f0),emissiveIntensity:.45});MMAT.stripe=std({color:0x8a2be2,roughness:.5});
-  MMAT.dark=std({color:0x18191b,roughness:.7});MMAT.head=new THREE.MeshBasicMaterial({color:0xfff6d8});MMAT.named={};return MMAT;}
+  MMAT.dark=std({color:0x18191b,roughness:.7});MMAT.glow=new THREE.MeshBasicMaterial({color:0xffe2b0,fog:true});MMAT.head=new THREE.MeshBasicMaterial({color:0xfff6d8});MMAT.named={};return MMAT;}
 function metroNameMat(name){const M_=metroMats();if(M_.named[name])return M_.named[name];const {c,g}=makeCanvas(1024,128);g.fillStyle='#141414';g.fillRect(0,0,1024,128);g.strokeStyle='#c9a24a';g.lineWidth=6;g.strokeRect(8,8,1008,112);
   g.fillStyle='#f4f1ea';g.font='600 64px Georgia,serif';g.textAlign='center';g.textBaseline='middle';g.fillText(name.toUpperCase(),512,68,960);return M_.named[name]=std({map:texFrom(c),roughness:.4});}
 function buildMetro(B,spec){const M_=metroMats(),st=metroStations()[spec.st],W=34,D=11,H=3.9,z0=-D/2,ed=-1.5;INT.W=W;INT.D=D;INT.H=H;
@@ -4968,21 +4992,28 @@ function buildMetro(B,spec){const M_=metroMats(),st=metroStations()[spec.st],W=3
   B.add(M_.tile,uvS(xf(new THREE.PlaneGeometry(W,H+1.2),0,(H-1.2)/2,z0),W/3,(H+1.2)/3));                                 // parede do outro lado dos trilhos
   B.add(M_.band,uvS(xf(new THREE.PlaneGeometry(W,0.35),0,2.95,z0+0.01),W/2,1));B.add(M_.band,uvS(xf(new THREE.PlaneGeometry(W,0.35),0,2.95,D/2-0.01,Math.PI),W/2,1));
   const nm=metroNameMat(st.name);for(const x of [-10,0,10])B.add(nm,xf(new THREE.PlaneGeometry(4.6,0.58),x,1.9,z0+0.02));
-  B.add(M_.tile,uvS(xf(new THREE.PlaneGeometry(W,H),0,H/2,D/2,Math.PI),W/3,H/3));                                         // parede do lado da plataforma
+  {const ow=1.3,oh=2.8;for(const sx of [-1,1])B.add(M_.tile,uvS(xf(new THREE.PlaneGeometry(W/2-ow,H),sx*(ow+(W/2-ow)/2),H/2,D/2,Math.PI),(W/2-ow)/3,H/3));
+   B.add(M_.tile,uvS(xf(new THREE.PlaneGeometry(2*ow,H-oh),0,oh+(H-oh)/2,D/2,Math.PI),2*ow/3,(H-oh)/3));}                        // parede do lado da plataforma, com a boca da escada
   for(const sx of [-1,1]){B.add(M_.tile,uvS(xf(new THREE.PlaneGeometry(D/2-ed,H),sx*W/2,H/2,(D/2+ed)/2,-sx*Math.PI/2),(D/2-ed)/3,H/3));B.add(M_.void,xf(new THREE.PlaneGeometry(ed-z0,H+1.2),sx*(W/2+60),(H-1.2)/2,(ed+z0)/2,-sx*Math.PI/2));}
   B.add(M_.ceil,xf(new THREE.PlaneGeometry(W+140,D).rotateX(Math.PI/2),0,H,0));for(let x=-W/2+2;x<W/2;x+=4)B.add(M_.tube,xf(new THREE.BoxGeometry(1.4,0.05,0.12),x,H-0.05,1.2));
   for(let x=-W/2+3;x<W/2-1;x+=5){B.add(M_.col,xf(new THREE.BoxGeometry(0.3,H,0.3),x,H/2,ed+0.8));B.add(M_.col,xf(new THREE.BoxGeometry(0.42,0.08,0.42),x,H-0.04,ed+0.8));obst(x,ed+0.8,0.4,0.4);
     B.add(M_.sign,xf(new THREE.BoxGeometry(0.34,0.28,0.34),x,2.3,ed+0.8));}
-  for(const x of [-12,-6,6,12]){B.add(M_.wood,xf(new THREE.BoxGeometry(2.2,0.08,0.45),x,0.45,3.6));B.add(M_.wood,xf(new THREE.BoxGeometry(2.2,0.5,0.06),x,0.72,3.85));for(const sx of [-1,1])B.add(M_.dark,xf(new THREE.BoxGeometry(0.06,0.45,0.4),x+sx*0.95,0.22,3.6));obst(x,3.7,2.2,0.6);addSitSpot(x,3.55,Math.PI);}
+  for(const x of [-12,-6,6,12]){for(let k=0;k<3;k++)B.add(M_.wood,xf(new THREE.BoxGeometry(2.2,0.04,0.13),x,0.46,3.45+k*0.15));for(let k=0;k<2;k++)B.add(M_.wood,xf(new THREE.BoxGeometry(2.2,0.12,0.03),x,0.66+k*0.17,3.84+k*0.04,0,-0.18));
+    for(const sx of [-1,1]){B.add(M_.dark,xf(new THREE.BoxGeometry(0.05,0.44,0.05),x+sx*0.95,0.22,3.4));B.add(M_.dark,xf(new THREE.BoxGeometry(0.05,0.9,0.05),x+sx*0.95,0.45,3.82));B.add(M_.dark,xf(new THREE.BoxGeometry(0.05,0.04,0.5),x+sx*0.95,0.43,3.6));}obst(x,3.7,2.2,0.6);addSitSpot(x,3.55,Math.PI);}
   // escada para a rua (fundo da plataforma)
-  B.add(M_.void,xf(new THREE.PlaneGeometry(2.6,2.6),0,1.3,D/2-0.02,Math.PI));for(let k=0;k<7;k++)B.add(M_.plat,xf(new THREE.BoxGeometry(2.5,0.18,0.3),0,0.09+k*0.18,D/2-0.1-k*0.0));
-  for(const sx of [-1,1])B.add(M_.col,xf(new THREE.BoxGeometry(0.06,0.06,1.6),sx*1.25,1.0,D/2-0.8));
-  {const {c,g}=makeCanvas(256,64);g.fillStyle='#141414';g.fillRect(0,0,256,64);g.fillStyle='#fff';g.font='700 30px Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('⬆  SAÍDA · RUA',128,34);const m=std({map:texFrom(c),roughness:.5});INT.mats&&INT.mats.push(m);B.add(m,xf(new THREE.PlaneGeometry(1.8,0.45),0,2.85,D/2-0.03,Math.PI));}
+  {const z1=D/2;for(let i=0;i<12;i++){const top=(i+1)*0.25,zc=z1+i*0.35+0.175;B.add(MAT.granS,xf(new THREE.BoxGeometry(2.6,top,0.35),0,top/2,zc));B.add(MAT.steel,xf(new THREE.BoxGeometry(2.5,0.012,0.05),0,top+0.004,zc-0.15));}
+   B.add(MAT.granS,xf(new THREE.BoxGeometry(2.6,3.0,2.2),0,1.5,z1+4.2+1.1));                                              // patamar de cima
+   for(const sx of [-1,1]){B.add(M_.tile,uvS(xf(new THREE.PlaneGeometry(6.6,6.2),sx*1.3,3.1,z1+3.3,-sx*Math.PI/2),2.2,2));
+     const L=Math.hypot(4.2,3.0),g=new THREE.BoxGeometry(0.05,0.05,L);g.rotateX(-Math.atan2(3.0,4.2));g.translate(sx*1.18,0.9+1.5,z1+2.1);B.add(MAT.green,g);}
+   {const L=Math.hypot(4.2,3.0),g=new THREE.PlaneGeometry(2.6,L).rotateX(Math.PI/2);g.rotateX(-Math.atan2(3.0,4.2));g.translate(0,2.8+1.5,z1+2.1);B.add(M_.ceil,g);}
+   B.add(M_.ceil,xf(new THREE.PlaneGeometry(2.6,2.4).rotateX(Math.PI/2),0,5.8,z1+5.4));B.add(M_.tube,xf(new THREE.BoxGeometry(0.12,0.04,1.2),0,5.76,z1+5.2));
+   B.add(M_.glow,xf(new THREE.PlaneGeometry(2.6,2.8),0,4.4,z1+6.4,Math.PI));}                                             // luz do dia lá em cima
+  {const {c,g}=makeCanvas(256,64);g.fillStyle='#141414';g.fillRect(0,0,256,64);g.fillStyle='#fff';g.font='700 30px Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('⬆  SAÍDA · RUA',128,34);const m=std({map:texFrom(c),roughness:.5});INT.mats&&INT.mats.push(m);B.add(m,xf(new THREE.PlaneGeometry(1.8,0.45),0,3.35,D/2-0.03,Math.PI));}
   {const {c,g}=makeCanvas(256,64);g.fillStyle='#141414';g.fillRect(0,0,256,64);g.fillStyle='#ffd24a';g.font='700 26px Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('Trens · Downtown / Uptown',128,34);const m=std({map:texFrom(c),roughness:.5});INT.mats&&INT.mats.push(m);B.add(m,xf(new THREE.PlaneGeometry(1.7,0.33),0,3.3,ed+0.95));}
   // mapa da linha (onde se escolhe o destino)
   B.add(M_.dark,xf(new THREE.BoxGeometry(1.5,1.9,0.12),-3.2,1.0,D/2-0.08));B.add(M_.tube,xf(new THREE.PlaneGeometry(1.3,1.5),-3.2,1.15,D/2-0.15,Math.PI));obst(-3.2,D/2-0.1,1.5,0.3);
   prop(-3.2,D/2-0.9,'🗺️','Mapa do metrô','Escolher a estação e pegar o trem',()=>metroMap(spec.st),1.4);prop(0,ed+0.5,'🚇','Pegar o trem','Escolher a estação de destino',()=>metroMap(spec.st),1.8);
-  prop(0,D/2-0.9,'⬆️','Subir','Voltar para a rua · '+st.name,exitWithFx,1.3);
+  prop(0,D/2-0.9,'⬆️','Subir','Voltar para a rua · '+st.name,metroExit,1.5);
   obst(0,(ed+z0)/2-0.05,W+2,ed-z0+0.3);                                                                                  // não cair nos trilhos
   const r=rngSeed((spec.st+1)*7919+((S&&S.day)||0));for(let i=0;i<4;i++)addIntPerson(randomLook(r,'street'),-13+i*7.5+r()*2,0.4+r()*1.8,Math.PI*(r()<.5?0:1)+r()*0.6,'stand');
   // o trem (grupo próprio, anda pelos trilhos)
