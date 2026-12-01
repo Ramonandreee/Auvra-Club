@@ -2,6 +2,17 @@
 
 Registro de versões da documentação de pré-produção. Segue versionamento semântico de documento (Major.Minor).
 
+## 2.34.2 — 2026-12-01
+- **fix(town): pessoas da rua não trocam mais de aparência, e todos têm a mesma altura.**
+  - **Causa da troca:** só as 6 pessoas mais próximas ficavam na versão realista. Ao andar ou girar a câmera esse grupo mudava, e as pessoas alternavam entre a versão simples e a realista. A realista ainda vinha com outra roupa e outras cores, então parecia outra pessoa.
+  - **Decisão única:** a escolha entre versão simples e realista acontece uma vez só, quando a pessoa chega a cerca de 18 m, e vale até ela passar de 22 m. Numa simulação de 80 s andando e girando a câmera, as trocas perto da câmera caíram de 36 para 6, e as 6 restantes são pessoas que a simulação recria do nada a menos de 15 m.
+  - **Mesma aparência nas duas versões:**
+    - a realista usa as mesmas cores de roupa e de cabelo e os mesmos acessórios da simples;
+    - a roupa sorteada para pessoas da rua passou a ser uma que as duas versões mostram igual: terno/tailleur ou camiseta e calça.
+  - **Altura padrão:** todos os personagens têm a mesma altura (jogador, outros jogadores e pessoas da rua).
+    - Os modelos realistas, que iam de 1,26 m a 1,78 m na base da cabeça, foram normalizados para 1,61 m, igual ao modelo simples.
+    - O controle "Altura" saiu do editor.
+
 ## 2.34.1 — 2026-11-30
 - **feat(town): provador nas lojas.**
   - Ao tocar numa peça, o cartão mostra o seu personagem realista em 3D vestindo a peça, já com as cores de vitrine.
