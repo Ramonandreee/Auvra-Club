@@ -2312,7 +2312,12 @@ function realKeyFor(L){const g=(L.gender||(L.build==='B'?'f':'m'))==='f'?'f':'m'
   const pool=lum<.36?['2','2','5']:gray?['4','4','1']:['1','3','5','1','3'];
   return g+pool[h%pool.length]+v;}
 function realBudget(){return SETTINGS.realistic===false?0:SETTINGS.quality==='baixa'?3:SETTINGS.quality==='alta'?10:6;}
-function realLoad(key){mocapLoad();if(REAL.assets[key]||REAL.loading[key]||REAL.failed[key])return;REAL.loading[key]=1;REAL.loader=REAL.loader||new GLTFLoader();
+const REAL_Q={q:[],busy:0,MAX:2};
+function realLoad(key,pri){mocapLoad();if(REAL.assets[key]||REAL.loading[key]||REAL.failed[key])return;const i=REAL_Q.q.findIndex(x=>x.key===key);
+  if(i>=0){if(pri&&!REAL_Q.q[i].pri){REAL_Q.q[i].pri=1;}}else REAL_Q.q.push({key,pri:pri?1:0});realPump();}
+function realPump(){while(REAL_Q.busy<REAL_Q.MAX&&REAL_Q.q.length){REAL_Q.q.sort((a,b)=>b.pri-a.pri);const it=REAL_Q.q.shift();if(REAL.assets[it.key]||REAL.loading[it.key]||REAL.failed[it.key])continue;REAL_Q.busy++;realFetch(it.key);}}
+function realDone(){REAL_Q.busy=Math.max(0,REAL_Q.busy-1);realPump();}
+function realFetch(key){REAL.loading[key]=1;REAL.loader=REAL.loader||new GLTFLoader();
   REAL.loader.load('models/'+key+'.glb',gl=>{const sc=gl.scene;sc.updateMatrixWorld(true);const OVER=/sweater|casualsuit|crude|tank|_top|turtleneck|bodice/i;let over=false;sc.traverse(o=>{if(o.isMesh&&OVER.test(o.material.name||''))over=true;}); // blusa por fora da calça: a calça não vem para a frente
     sc.traverse(o=>{if(!o.isMesh)return;const m=o.material,cut=/hair|brow|lash|short0|long0|bob|ponytail|braid/i.test(m.name);
       m.transparent=false;m.alphaTest=cut?(QUAL[SETTINGS.quality].aa?.16:.38):0;m.alphaToCoverage=cut&&!!QUAL[SETTINGS.quality].aa;m.depthWrite=true;m.side=cut?THREE.DoubleSide:THREE.FrontSide;m.envMapIntensity=.45;
@@ -2338,7 +2343,7 @@ function realLoad(key){mocapLoad();if(REAL.assets[key]||REAL.loading[key]||REAL.
       off['calf_'+sd]=new THREE.Quaternion().setFromUnitVectors(dirOf('calf_'+sd,'foot_'+sd),new THREE.Vector3(0,-1,0));
       off['foot_'+sd]=off['calf_'+sd];}
     const pel=by('pelvis');REAL.assets[key]={scene:sc,rest,map,off,pelvis:pel,headY:rest[by('head')].wpos.y,pelvisUp:new THREE.Vector3(0,1,0).applyQuaternion(rest[pel].pWorld.clone().invert())};REAL.loading[key]=0;
-    for(const g of [...REAL.waiting]){REAL.waiting.delete(g);if(g.userData)realSync(g,g.userData.lod??1);}},undefined,()=>{REAL.loading[key]=0;REAL.failed[key]=1;});}
+    for(const g of [...REAL.waiting]){REAL.waiting.delete(g);if(g.userData)realSync(g,g.userData.lod??1);}realDone();},undefined,()=>{REAL.loading[key]=0;REAL.failed[key]=1;realDone();});}
 function realAttach(g,key){const a=REAL.assets[key],d=g.userData;const obj=cloneSkinned(a.scene);const bones=[];obj.traverse(o=>{if(o.isBone)bones.push(o);});
   obj.traverse(o=>{if(o.isMesh)o.castShadow=g===heroMesh&&SETTINGS.quality!=='baixa';});
   d.real={obj,bones,key,a,W:a.rest.map(()=>new THREE.Quaternion())};g.add(obj);realStyle(g);}
@@ -2525,9 +2530,9 @@ function realStyle(g){const d=g.userData,r=d.real;if(!r)return;const L=d.look,pl
   if(!want)r.obj.traverse(q=>{if(q.isMesh&&q.userData.ownGeo)setScalp(q,new Float32Array(q.geometry.attributes.position.count));});
   if(r.hair)r.hair.material.userData.tint.col.set(hc);}
 function realDrop(g){const d=g.userData;if(!d.real)return;g.remove(d.real.obj);d.real=null;}
-function realSync(g,lod){const d=g.userData;if(!d||!d.look)return;const want=lod<2&&d.realOK!==false&&realBudget()>0;const key=realKeyFor(d.look);
+function realSync(g,lod){const d=g.userData;if(!d||!d.look)return;const mine=(g===heroMesh&&HERO_OK)||g===preview||(typeof TRY!=='undefined'&&TRY&&TRY.g===g);const want=lod<2&&d.realOK!==false&&realBudget()>0&&(mine||started);const key=realKeyFor(d.look);
   if(d.real&&d.real.key!==key)realDrop(g);
-  if(want&&!d.real){if(REAL.assets[key])realAttach(g,key);else{REAL.waiting.add(g);realLoad(key);}}
+  if(want&&!d.real){if(REAL.assets[key])realAttach(g,key);else{REAL.waiting.add(g);realLoad(key,mine);}}
   const on=!!(want&&d.real);if(d.real)d.real.obj.visible=on;d.mesh.visible=!on;}
 function realRestyle(g){if(g&&g.userData&&g.userData.real)realStyle(g);}
 /* ---- movimento de verdade: captura de movimento (Quaternius, Universal Animation Library, CC0) ----
@@ -2743,7 +2748,7 @@ function workerLook(worker){
 function setPersonLook(group,look){
   const data=group.userData, lod=data.lod;
   releasePersonAsset(data.asset);
-  data.asset=null;data.lod=null;data.realDec=false;data.realOK=false;const sameKey=data.real&&data.real.key===realKeyFor(look);data.look=look;if(!sameKey)realDrop(group);else realStyle(group);
+  data.asset=null;data.lod=null;data.realDec=false;delete data.realOK;const sameKey=data.real&&data.real.key===realKeyFor(look);data.look=look;if(!sameKey)realDrop(group);else realStyle(group);
   group.scale.setScalar(1);
   personLOD(group,lod);
 }
@@ -5196,7 +5201,7 @@ document.addEventListener('touchend',()=>{if(!RS)return;const r=RS;RS=null;if(r.
   const step=()=>{if(Math.abs(vx)+Math.abs(vy)<0.4)return;r.el.scrollTop+=vy;r.el.scrollLeft+=vx;vx*=0.93;vy*=0.93;requestAnimationFrame(step);};requestAnimationFrame(step);
   if(r.moved>10){const kill=ev=>{ev.stopPropagation();ev.preventDefault();};document.addEventListener('click',kill,{capture:true,once:true});setTimeout(()=>document.removeEventListener('click',kill,{capture:true}),80);}},{capture:true});
 /* ============================ CONTA: abertura → login/cadastro → jogo ============================ */
-let ACCOUNT=null, SLEPT=false;
+let ACCOUNT=null, SLEPT=false, HERO_OK=false; // HERO_OK: o visual da sua conta já foi aplicado (só então baixa o modelo realista)
 const AUTH_ERR=[[/invalid login/i,'E-mail ou senha incorretos.'],[/already registered|already been registered/i,'Este e-mail já tem uma conta. Entre com ele.'],[/database error saving new user|username_taken/i,'Esse nome de usuário já existe. Escolha outro.'],
   [/username_invalid/i,'Nome de usuário inválido.'],[/password should be at least/i,'A senha precisa ter pelo menos 6 caracteres.'],[/email not confirmed/i,'Confirme seu e-mail pelo link que enviamos e depois entre.'],
   [/not authorized|rate limit|too many/i,'Não foi possível enviar o e-mail agora. Tente de novo em alguns minutos.'],[/invalid email|unable to validate email/i,'E-mail inválido.'],[/fetch|network/i,'Sem conexão com o servidor. Confira a internet.']];
@@ -5234,7 +5239,7 @@ async function enterAccount(){let uname=null;try{const {data}=await MP.sb.from('
   try{if(!localStorage.getItem(SAVE_KEY)&&localStorage.getItem('bs_town_v2')){localStorage.setItem(SAVE_KEY,localStorage.getItem('bs_town_v2'));localStorage.removeItem('bs_town_v2');}}catch(e){}
   LOCAL=readLocal();{let cloud=null;try{cloud=await MP.loadCloud();}catch(e){}const sc=d=>d&&d.S?(d.savedAt||0)+d.S.day*1e3:-1; // o save mais recente vence (aparelho × nuvem)
     if(cloud&&cloud.S&&(!LOCAL||!LOCAL.S||sc(cloud)>sc(LOCAL))){LOCAL=cloud;try{localStorage.setItem(SAVE_KEY,JSON.stringify(cloud));}catch(e){}}}
-  if(hasSave())loadGame(LOCAL);else newGame(uname);S.name=uname;rebuildHero();paintMiniBase();
+  if(hasSave())loadGame(LOCAL);else newGame(uname);S.name=uname;HERO_OK=true;rebuildHero();paintMiniBase();
   mpReady=MP.begin();mpReady.then(()=>{mpDone=true;const el=document.getElementById('mNet');if(el)el.textContent=netLabel();if(menuOpen&&document.getElementById('menu').classList.contains('home'))renderMenu('home');});openMenu('home');hideLoading();}
 async function logout(){try{saveLocal();await MP.saveCloud();await MP.sb.auth.signOut();}catch(e){}location.reload();}
 
