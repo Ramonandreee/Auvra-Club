@@ -4174,7 +4174,7 @@ function enterWithDoor(spec,go){const ex=spec.exit;const goIn=()=>{spec.walkIn=1
   approach(fx,fy,()=>{hero.heading=Math.atan2(d.dx,d.dy);const walkIn=()=>flatWalk([[M(d.ex)+d.dx*0.35,M(d.ey)+d.dy*0.35]],1.5,()=>doorFx(()=>{goIn();setTimeout(()=>dropDoor(g),400);}));
       if(open)walkIn();else{open=1;animDoor(g,0,1,380,walkIn);}},
     {msg:'Indo até a porta',near:()=>{open=1;animDoor(g,0,1,450);},nearR:0.75,onCancel:()=>{if(open)animDoor(g,1,0,380,()=>dropDoor(g));else dropDoor(g);}});}
-function approachProp(p){const W=INT.W,D=INT.D,zw=D/2-Math.abs(p.z)<=W/2-Math.abs(p.x),dir=zw?[0,Math.sign(p.z)||1]:[Math.sign(p.x)||1,0],ox=IORIG.x,oz=IORIG.z,exit=p.fn===exitWithFx;
+function approachProp(p){if(p.door){const [dx,dz,ux,uz]=p.door,ox=IORIG.x,oz=IORIG.z;return approach(PX(ox+dx-ux*0.8),PX(oz+dz-uz*0.8),()=>{hero.heading=Math.atan2(ux,uz);p.fn();},{msg:'Indo até o elevador',cancelMsg:'Cancelado'});}const W=INT.W,D=INT.D,zw=D/2-Math.abs(p.z)<=W/2-Math.abs(p.x),dir=zw?[0,Math.sign(p.z)||1]:[Math.sign(p.x)||1,0],ox=IORIG.x,oz=IORIG.z,exit=p.fn===exitWithFx;
   const wx=zw?p.x:dir[0]*(W/2-0.55),wz=zw?dir[1]*(D/2-0.55):p.z;
   approach(PX(ox+wx),PX(oz+wz),()=>{hero.heading=Math.atan2(dir[0],dir[1]);if(exit)flatWalk([[ox+wx+dir[0]*0.35,oz+wz+dir[1]*0.35]],1.4,()=>exitWithFx());else p.fn();},{msg:exit?'Indo até a saída':'Indo até o elevador',cancelMsg:exit?'Saída cancelada':'Cancelado'});}
 function exitWithFx(){const ex=INT.active&&INT.active.exit&&!INT.active.roof?INT.active.exit.slice():null;doorFx(()=>{exitInterior();const d=ex&&doorAt(ex[0],ex[1]);if(!d||!hero)return;
@@ -4801,7 +4801,7 @@ function sitPose(g,dt,typing){const R=g.userData.rig,t=(g.userData.t+=dt);const 
     set(R['fa'+s],'x',typing?-1.2+Math.sin(t*(s==='L'?13:11))*0.06:-0.6);set(R['hand'+s],'x',typing?0.15:0);}
   if(g.userData.real&&g.userData.real.obj.visible){g.userData.sitting=1;realMocap(g,0,dt,false);realHang(g.userData.real);}
   set(R.spine,'x',0.08);set(R.head,'x',typing?0.16:0.05);set(R.head,'y',Math.sin(t*0.4)*0.12);set(R.jaw,'x',0);}
-function updateInterior(dt){if(!INT.active)return;if(INT.metro&&INT.active.kind==='metro')updateMetro(dt);for(const p of INT.people){const talking=p===INT.talkP;
+function updateInterior(dt){if(!INT.active)return;if(INT.sock){INT.sock.rotation.z=-0.25+Math.sin(performance.now()*0.0013)*0.08;INT.sock.rotation.y=-2.4+Math.sin(performance.now()*0.0007)*0.15;}if(INT.metro&&INT.active.kind==='metro')updateMetro(dt);for(const p of INT.people){const talking=p===INT.talkP;
     if(p.mode==='sit'){if(talking){p.g.rotation.y=turnToward(p.g.rotation.y,Math.atan2(M(hero.x)-IORIG.x-p.x,M(hero.y)-IORIG.z-p.z),dt);}else p.g.rotation.y=turnToward(p.g.rotation.y,p.heading,dt);sitPose(p.g,dt,!talking);}
     else if(p.mode==='walk'&&!talking){const [ax,az]=p.path[p.i],dx=ax-p.x,dz=az-p.z,d=Math.hypot(dx,dz);if(d<0.15){p.wait=(p.wait||0)+dt;if(p.wait>2+Math.random()*3){p.wait=0;p.i=(p.i+1)%p.path.length;}animPerson(p.g,0,dt);}
       else{const v=1.05;p.x+=dx/d*v*dt;p.z+=dz/d*v*dt;p.heading=Math.atan2(dx,dz);p.g.rotation.y=turnToward(p.g.rotation.y,p.heading,dt);animPerson(p.g,v,dt);}p.g.position.set(p.x,0,p.z);}
@@ -5119,17 +5119,73 @@ function buildIgreja(B,spec){const I=imat(),W=16,D=22,H=9;buildRoom(B,W,D,I.wood
   const glassC=[0xc8302a,0x2a5ac8,0xe8b830,0x2a9a5a];for(let i=0;i<4;i++){const m=std({color:glassC[i],emissive:new THREE.Color(glassC[i]),emissiveIntensity:0.9,roughness:.3});INT.mats.push(m);for(const s of [-1,1])B.add(m,xf(new THREE.PlaneGeometry(1.2,3.2),s*(W/2-0.03),4.4,-6+i*4,s<0?Math.PI/2:-Math.PI/2));}
   gbStaff(spec,3.2,D/2-3.4,Math.PI,'zelador','Zelador(a) da igreja','worker','stand');igrejaExtras(B,D);for(let z=-6;z<=6;z+=1.6)for(const x of [-3.6,3.6])for(const o of [-1.5,0,1.5])addSitSpot(x+o,z-0.05,Math.PI);const r=rngSeed(spec.gb.F.seed);for(let i=0;i<Math.round(1+3*busy('igreja'));i++)addIntPerson(randomLook(r,'street'),(i%2?3.6:-3.6)+(r()-.5)*2,-4.4+i*3.2+0.6,Math.PI,'stand');}
 // heliponto: plataforma elevada no topo real do prédio, com a cidade de verdade em volta
-function helipadTex(){const {c,g}=makeCanvas(512,512);g.fillStyle='#2b2e33';g.fillRect(0,0,512,512);g.strokeStyle='#f2c200';g.lineWidth=18;g.beginPath();g.arc(256,256,196,0,7);g.stroke();
-  g.fillStyle='#f4f4f0';g.font='bold 260px Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('H',256,270);g.strokeStyle='#f4f4f0';g.lineWidth=10;g.strokeRect(14,14,484,484);return texFrom(c);}
+function helipadTex(){const S=1024,{c,g}=makeCanvas(S,S),r=rngSeed(55);g.fillStyle='#3b3e43';g.fillRect(0,0,S,S);
+  for(let x=0;x<S;x+=48){g.fillStyle='rgba(255,255,255,'+(0.02+r()*0.03)+')';g.fillRect(x,0,46,S);g.fillStyle='rgba(0,0,0,.35)';g.fillRect(x+46,0,2,S);}   // pranchas de alumínio
+  for(let i=0;i<9000;i++){g.fillStyle=r()<.5?'rgba(0,0,0,.18)':'rgba(255,255,255,.07)';g.fillRect(r()*S,r()*S,2,2);}                                     // antiderrapante
+  g.strokeStyle='rgba(15,15,15,.35)';g.lineWidth=7;for(let k=0;k<5;k++){g.beginPath();g.arc(S/2+(r()-.5)*120,S/2+(r()-.5)*120,170+r()*120,r()*6,r()*6+0.8);g.stroke();} // marcas de pneu dos esquis
+  g.strokeStyle='#f1f1ee';g.lineWidth=14;g.strokeRect(26,26,S-52,S-52);                                                                                 // borda da área de toque
+  g.strokeStyle='#f2c200';g.lineWidth=30;g.beginPath();g.arc(S/2,S/2,330,0,7);g.stroke();                                                                // círculo de pouso
+  g.fillStyle='#f4f4f0';const hx=S/2,hy=S/2,hw=150,hh=230,bw=46;g.fillRect(hx-hw/2,hy-hh/2,bw,hh);g.fillRect(hx+hw/2-bw,hy-hh/2,bw,hh);g.fillRect(hx-hw/2,hy-bw/2,hw,bw); // H
+  g.strokeStyle='#f4f4f0';g.lineWidth=6;g.strokeRect(hx+hw/2+30,hy-hh/2-10,96,62);g.font='bold 40px Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('6.0',hx+hw/2+78,hy-hh/2+22); // limite de peso
+  const t=texFrom(c);t.anisotropy=8;return t;}
+function netTex(){const {c,g}=makeCanvas(64,64);g.clearRect(0,0,64,64);g.strokeStyle='rgba(40,40,40,1)';g.lineWidth=3;for(let k=0;k<=64;k+=16){g.beginPath();g.moveTo(k,0);g.lineTo(k,64);g.stroke();g.beginPath();g.moveTo(0,k);g.lineTo(64,k);g.stroke();}
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;}
+function signMat(txt,bg,fg,w,h){const {c,g}=makeCanvas(w||512,h||128);g.fillStyle=bg;g.fillRect(0,0,c.width,c.height);g.fillStyle=fg;g.font='700 '+Math.round(c.height*0.46)+'px Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,c.width/2,c.height/2+2,c.width-20);
+  const m=std({map:texFrom(c),roughness:.5,emissive:new THREE.Color(0xffffff),emissiveIntensity:0.35});m.emissiveMap=m.map;INT.mats.push(m);return m;}
 function buildHeli(B,spec){const I=imat(),g=spec.gb,m=gbMeta(g),Fw=g.ground?16:g.L?g.F.w*TS-4:g.F.w*TS-0.3,Fd=g.ground?16:g.L?g.F.h*TS-5:g.F.h*TS-0.3,W=Math.min(16,Fw),D=Math.min(16,Fd);INT.W=W;INT.D=D;INT.H=99;
-  const deck=std({map:helipadTex(),roughness:.8});INT.mats.push(deck);B.add(deck,new THREE.PlaneGeometry(W,D).rotateX(-Math.PI/2).translate(0,0.01,0));
-  B.add(MAT.steel,xf(new THREE.BoxGeometry(W,0.4,D),0,-0.2,0));const legH=Math.max(0.5,spec.y-(m.H-0.2));for(const [sx,sz] of [[-1,-1],[1,-1],[-1,1],[1,1]])B.add(MAT.steel,xf(new THREE.CylinderGeometry(0.18,0.22,legH,8),sx*(W/2-0.8),-legH/2,sz*(D/2-0.8)));
-  for(const [x,z,w,d] of [[0,-D/2,W,0.06],[0,D/2,W,0.06],[-W/2,0,0.06,D],[W/2,0,0.06,D]])B.add(MAT.steel,xf(new THREE.BoxGeometry(w,1.05,d),x,0.52,z));
-  const lamp=std({color:0x33ff66,emissive:new THREE.Color(0x33ff66),emissiveIntensity:2});INT.mats.push(lamp);for(let i=0;i<16;i++){const a=i/16*6.283;B.add(lamp,xf(new THREE.SphereGeometry(0.08,6,4),Math.cos(a)*Math.min(W,D)*0.42,0.06,Math.sin(a)*Math.min(W,D)*0.42));}
-  const H=makeHeli();const heli=H.mesh;heli.position.set(-W*0.12,0,-D*0.1);heli.rotation.y=0.6;INT.group.add(heli);INT.spinFast=[H.rotor];INT.heliMesh=heli;
+  const roof=!g.ground,legH=Math.max(0.5,spec.y-(m.H-0.2)),hatch=roof?[-W/2+1.3,D/2-2.9,1.2,3.2]:null;
+  const yel=std({color:0xe8b818,roughness:.5}),red=std({color:0xc8221c,roughness:.45}),dark=MAT.dark,st=MAT.steel;INT.mats.push(yel,red);
+  // piso (com o alçapão da escada de emergência) e estrutura de vigas por baixo
+  const deck=std({map:helipadTex(),roughness:.75,metalness:.25});INT.mats.push(deck);
+  B.add(deck,holedPlane(-W/2,-D/2,W,D,hatch?[[hatch[0]-hatch[2]/2,hatch[1]-hatch[3]/2,hatch[0]+hatch[2]/2,hatch[1]+hatch[3]/2]]:[]).translate(0,0.01,0));
+  for(const [x,z,w,d] of [[0,-D/2+0.15,W,0.3],[0,D/2-0.15,W,0.3],[-W/2+0.15,0,0.3,D],[W/2-0.15,0,0.3,D]])sbox(B,st,x,-0.55,z,w,0.55,d);                    // vigas de borda
+  for(let x=-W/2+3;x<W/2-1;x+=3)sbox(B,st,x,-0.5,0,0.22,0.48,D-0.6);for(let z=-D/2+4;z<D/2-1;z+=4)sbox(B,st,0,-0.42,z,W-0.6,0.3,0.18);                      // longarinas
+  sbox(B,dark,0,0.0,-D/2-0.03,W+0.1,0.12,0.06);sbox(B,dark,0,0.0,D/2+0.03,W+0.1,0.12,0.06);sbox(B,dark,-W/2-0.03,0.0,0,0.06,0.12,D);sbox(B,dark,W/2+0.03,0.0,0,0.06,0.12,D); // calha da borda
+  for(const [sx,sz] of [[-1,-1],[1,-1],[-1,1],[1,1],[0,-1],[0,1],[-1,0],[1,0]])B.add(st,xf(new THREE.CylinderGeometry(0.2,0.24,legH,10),sx*(W/2-0.6),-legH/2-0.5,sz*(D/2-0.6)));
+  for(const sz of [-1,1])for(const sx of [-1,1]){const L=Math.hypot(W/2-0.6,legH-0.6),b=new THREE.BoxGeometry(0.1,0.1,L);b.rotateX(Math.atan2(legH-0.6,W/2-0.6));b.rotateY(Math.PI/2);b.translate(sx*(W/4-0.3),-0.5-(legH-0.6)/2,sz*(D/2-0.6));B.add(st,b);} // contraventamento
+  // rede de proteção inclinada em volta (no lugar de guarda-corpo, como nos helipontos de verdade)
+  const nt=netTex(),net=std({map:nt,alphaTest:.5,side:THREE.DoubleSide,roughness:.8,transparent:false});INT.mats.push(net);
+  for(const [cx,cz,len,ry] of [[0,-D/2,W,0],[0,D/2,W,Math.PI],[-W/2,0,D,Math.PI/2],[W/2,0,D,-Math.PI/2]]){const gN=new THREE.PlaneGeometry(len,1.5).rotateX(-Math.PI/2+0.12);uvS(gN,len/0.5,3);gN.translate(0,-0.18,-0.75);gN.rotateY(ry+Math.PI);gN.translate(cx,0,cz);B.add(net,gN);
+    const fr=new THREE.BoxGeometry(len+3,0.06,0.06);fr.translate(0,-0.09,-1.5);fr.rotateY(ry+Math.PI);fr.translate(cx,0,cz);B.add(st,fr);
+    for(let k=-len/2;k<=len/2+0.01;k+=2){const br=new THREE.BoxGeometry(0.05,0.05,1.52);br.rotateX(-0.12);br.translate(k,-0.18,-0.75);br.rotateY(ry+Math.PI);br.translate(cx,0,cz);B.add(st,br);}}
+  // luzes: verdes no perímetro, amarelas no círculo de pouso, holofotes nos cantos
+  const lg=std({color:0x33ff66,emissive:new THREE.Color(0x33ff66),emissiveIntensity:2}),ly=std({color:0xffd24a,emissive:new THREE.Color(0xffc21a),emissiveIntensity:1.8}),lw=std({color:0xfff6e0,emissive:new THREE.Color(0xfff2d0),emissiveIntensity:1.6});INT.mats.push(lg,ly,lw);
+  for(let x=-W/2+0.5;x<=W/2-0.49;x+=W/7)for(const z of [-D/2+0.35,D/2-0.35])B.add(lg,xf(new THREE.CylinderGeometry(0.09,0.11,0.1,10),x,0.05,z));
+  for(let z=-D/2+0.5+D/7;z<=D/2-0.5-D/7+0.01;z+=D/7)for(const x of [-W/2+0.35,W/2-0.35])B.add(lg,xf(new THREE.CylinderGeometry(0.09,0.11,0.1,10),x,0.05,z));
+  const rr=Math.min(W,D)*330/1024;for(let i=0;i<16;i++){const a=i/16*6.283;B.add(ly,xf(new THREE.CylinderGeometry(0.07,0.08,0.05,8),Math.cos(a)*rr,0.03,Math.sin(a)*rr));}
+  for(const [sx,sz] of [[-1,-1],[1,-1]]){sbox(B,dark,sx*(W/2-0.5),0,sz*(D/2-0.5),0.35,0.35,0.3);const f=new THREE.Mesh(new THREE.PlaneGeometry(0.28,0.22),lw);f.position.set(sx*(W/2-0.5)-sx*0.18,0.2,sz*(D/2-0.5)-sz*0.16);f.lookAt(0,0,0);INT.group.add(f);}
+  // biruta
+  {const px=W/2-0.6,pz=-D/2+1.6;B.add(st,xf(new THREE.CylinderGeometry(0.05,0.07,4.2,8),px,2.1,pz));B.add(st,xf(new THREE.TorusGeometry(0.28,0.025,6,16),px,4.1,pz+0.05,0,Math.PI/2));
+   const sock=new THREE.Group(),seg=[0xf06a1a,0xf4f4f0,0xf06a1a,0xf4f4f0,0xf06a1a];seg.forEach((c,k)=>{const mm=std({color:c,roughness:.8});INT.mats.push(mm);const cyl=new THREE.Mesh(new THREE.CylinderGeometry(0.28-k*0.035,0.28-(k+1)*0.035,0.42,14,1,true),mm);cyl.material.side=THREE.DoubleSide;cyl.rotation.z=Math.PI/2;cyl.position.x=-0.21-k*0.42;sock.add(cyl);});
+   sock.position.set(px,4.1,pz+0.05);sock.rotation.set(0,-2.4,-0.25);INT.group.add(sock);INT.sock=sock;obst(px,pz,0.4,0.4);}
+  // canhão de espuma e extintores
+  if(roof){B.add(red,xf(new THREE.CylinderGeometry(0.18,0.22,0.9,12),-W/2+1.0,0.45,-D/2+1.4));const nz=new THREE.CylinderGeometry(0.06,0.09,0.7,10);nz.rotateX(Math.PI/2.4);nz.translate(-W/2+1.0,1.05,-D/2+1.65);B.add(red,nz);obst(-W/2+1.0,-D/2+1.4,0.6,0.6);}
+  // casa do elevador no canto: estrutura de aço e vidro, portas de aço, botoeira, letreiro aceso e farol no teto
+  if(roof){const kw=3.2,kd=3.4,kh=3.0,kx=W/2-0.3-kw/2,kz=D/2-0.3-kd/2,fx=kx-kw/2;
+    const clad=std({color:0xb9bec4,roughness:.38,metalness:.55,envMapIntensity:1}),kg=std({color:0x2c3c4a,roughness:.08,metalness:.6,envMapIntensity:1.3,emissive:new THREE.Color(0xffe2b0),emissiveIntensity:0});INT.mats.push(clad,kg);NIGHT_MATS.push({mat:kg,k:0.9});INT.kioskMats=[kg];
+    sbox(B,clad,kx,0,kz,kw,1.0,kd);sbox(B,kg,kx,1.0,kz,kw-0.04,1.8,kd-0.04);sbox(B,clad,kx,2.8,kz,kw,0.2,kd);B.add(MAT.concrete,xf(new THREE.BoxGeometry(kw+0.5,0.22,kd+0.5),kx,kh+0.11,kz));
+    for(const [dx,dz] of [[-1,-1],[1,-1],[-1,1],[1,1]])sbox(B,st,kx+dx*kw/2,0,kz+dz*kd/2,0.1,kh,0.1);
+    for(let t=-kd/2+0.8;t<kd/2-0.1;t+=0.8){sbox(B,st,kx+kw/2+0.01,1.0,kz+t,0.04,1.8,0.05);}for(let t=-kw/2+0.8;t<kw/2-0.1;t+=0.8){sbox(B,st,kx+t,1.0,kz-kd/2-0.01,0.05,1.8,0.04);sbox(B,st,kx+t,1.0,kz+kd/2+0.01,0.05,1.8,0.04);}
+    sbox(B,st,kx,0.98,kz,kw+0.04,0.05,kd+0.04);
+    sbox(B,st,fx-0.02,0,kz,0.06,2.5,1.5);for(const s2 of [-1,1]){const lf=new THREE.Mesh(new THREE.BoxGeometry(0.04,2.3,0.66),st);lf.position.set(fx-0.06,1.15,kz+s2*0.34);INT.group.add(lf);}
+    sbox(B,MAT.gold,fx-0.06,2.32,kz,0.05,0.06,1.46);sbox(B,dark,fx-0.05,1.1,kz-0.95,0.04,0.3,0.16);B.add(lw,xf(new THREE.CylinderGeometry(0.03,0.03,0.02,10).rotateZ(Math.PI/2),fx-0.08,1.14,kz-0.95));
+    {const sg=new THREE.Mesh(new THREE.PlaneGeometry(1.5,0.32),signMat('ELEVADOR · SAÍDA','#141414','#ffffff'));sg.position.set(fx-0.08,2.68,kz);sg.rotation.y=-Math.PI/2;INT.group.add(sg);}
+    const bc=std({color:0xff3a2a,emissive:new THREE.Color(0xff2a1a),emissiveIntensity:1.5});INT.mats.push(bc);B.add(bc,xf(new THREE.SphereGeometry(0.12,10,8),kx,kh+0.35,kz));B.add(dark,xf(new THREE.CylinderGeometry(0.1,0.12,0.12,10),kx,kh+0.17,kz));
+    sbox(B,red,kx+0.4,0.6,kz-kd/2-0.05,0.4,0.6,0.1);                                                                                       // armário de extintor
+    obst(kx,kz,kw+0.2,kd+0.2);
+    prop(fx-0.8,kz,'🛗','Elevador','Descer para o prédio',openElevator,1.8);INT.props[INT.props.length-1].door=[fx-0.35,kz,1,0];
+    INT.spawn=[fx-1.6,kz];INT.spawnFrom=[fx-0.2,kz];
+    // escada de emergência: alçapão com guarda-corpo e degraus descendo até a cobertura
+    const [hxc,hzc,hw,hd]=hatch,z0=hzc+hd/2;for(let k=0;k<Math.ceil(legH/0.25);k++){const top=-(k+1)*0.25;sbox(B,st,hxc,top-0.04,z0-0.14-k*0.28,hw-0.1,0.04,0.28);}
+    for(const sx of [-1,1]){const L=Math.hypot(legH,legH/0.25*0.28),rl=new THREE.BoxGeometry(0.05,0.05,L);rl.rotateX(-Math.atan2(legH,legH/0.25*0.28));rl.translate(hxc+sx*(hw/2-0.05),-legH/2+0.9,z0-L/2*Math.cos(Math.atan2(legH,legH/0.25*0.28)));B.add(yel,rl);}
+    for(const sx of [-1,1]){sbox(B,yel,hxc+sx*(hw/2+0.05),1.05,hzc,0.05,0.05,hd);for(const zz of [hzc-hd/2,hzc,hzc+hd/2])sbox(B,yel,hxc+sx*(hw/2+0.05),0,zz,0.05,1.08,0.05);}
+    sbox(B,yel,hxc,1.05,hzc-hd/2-0.05,hw+0.1,0.05,0.05);sbox(B,yel,hxc,0,hzc-hd/2-0.05,0.05,1.08,0.05);
+    {const sg=new THREE.Mesh(new THREE.PlaneGeometry(0.9,0.22),signMat('SAÍDA DE EMERGÊNCIA','#1f7a3a','#ffffff',512,96));sg.position.set(hxc,1.25,hzc-hd/2-0.08);sg.rotation.y=Math.PI;INT.group.add(sg);}
+    obst(hxc,hzc,hw+0.3,hd+0.3);}
+  const H=makeHeli();const heli=H.mesh;heli.position.set(-W*0.08,0,-D*0.08);heli.rotation.y=0.6;INT.group.add(heli);INT.spinFast=[H.rotor];INT.heliMesh=heli;
   obst(heli.position.x,heli.position.z,3.4,5.4);
-  gbStaff(spec,W*0.22,D*0.18,Math.PI,'piloto','Piloto','banker','stand');
-  if(g.ground)prop(-W/2+1.4,0,'🚪','Sair','Voltar para a esplanada',exitWithFx,1.8);else prop(W*0.3,D/2-1.4,'🛗','Elevador','Descer para o prédio',openElevator,1.8);}
+  gbStaff(spec,W*0.1,D*0.22,Math.PI,'piloto','Piloto','banker','stand');
+  if(g.ground)prop(-W/2+1.4,0,'🚪','Sair','Voltar para a esplanada',exitWithFx,1.8);}
 
 /* ============================ INTERIORES VIVOS ============================
    Acabamento (rodapé, sanca, quadros, relógio que marca a hora do jogo), janelas de dia e de noite,
@@ -5228,16 +5284,16 @@ function storeExtras(){prop(-2.2,-0.3,'🛒','Prateleiras','Escolher e pagar no 
 
 /* ---- entrar / sair ---- */
 function enterInterior(spec){if(!openNow(spec)){closedNotice(spec);return;}if(!INT.active&&!spec.noFx&&!spec.roof&&started){spec.noFx=1;enterWithDoor(spec,()=>enterInterior(spec));return;}if(window.joyUnlock)joyUnlock();if(hero)hero.sit=null;if(INT.active)exitInterior();INT.sitSpots=[];INT.ticker=false;viewIsNight=null;if(PCAR&&PCAR.driving)return;closeModal();cancelPlacing&&placing&&cancelPlacing();document.getElementById('tray').classList.remove('on');
-  INT.active=spec;INT._dm=null;INT.metro=null;INT.back={x:hero.x,y:hero.y,yaw:CAM.yaw,dist:CAM.dist,pitch:CAM.pitch};INT.obst=[];INT.props=[];INT.people=[];INT.spin=[];INT.spinFast=[];INT.seats=[];INT.talkP=null;
+  INT.active=spec;INT._dm=null;INT.metro=null;INT.spawn=null;INT.spawnFrom=null;INT.sock=null;INT.back={x:hero.x,y:hero.y,yaw:CAM.yaw,dist:CAM.dist,pitch:CAM.pitch};INT.obst=[];INT.props=[];INT.people=[];INT.spin=[];INT.spinFast=[];INT.seats=[];INT.talkP=null;
   if(spec.roof){IORIG.x=spec.ox;IORIG.z=spec.oz;HEROY=spec.y;} // heliponto: no topo real do prédio, com a cidade à vista
   const keep=new Set([sun,sun.target,hemi,camera,heroMesh,REMOTE_G]);INT.hidden=[];if(!spec.roof)for(const o of scene.children)if(!keep.has(o)&&o.visible){INT.hidden.push(o);o.visible=false;}
   INT.group=new THREE.Group();INT.group.position.set(IORIG.x,spec.roof?spec.y:0,IORIG.z);scene.add(INT.group);const B=new Batch();
   ({office:buildOffice,rival:buildRivalLobby,home:buildHome,dealer:buildShowroom,job:jobInterior,restaurant:restaurantInterior,garage:garageInterior,nyse:buildNYSE,broker:buildBroker,shop:buildShop,cabin:buildCabin,salao:buildSalao,banco:buildBanco,museu:buildMuseu,igreja:buildIgreja,metro:buildMetro,store:buildStore,lobby:buildLobby,ofloor:buildOfficeFloor,apt:buildApt,lounge:buildLounge,pent:buildPent,heli:buildHeli})[spec.kind](B,spec);
   if(spec.kind==='office')placeCandidates(B,spec.co);INT.staffP=null;addStaff(spec);
   B.build(INT.group);INT.group.traverse(o=>{if(o.isMesh&&!o.isSkinnedMesh){o.castShadow=false;o.receiveShadow=false;}});intLights(INT.W,INT.D,spec.kind==='home');
-  {let sx=0,sz=INT.D/2-2.6;const ok=(x,z)=>intWalkable(PX(IORIG.x+x),PX(IORIG.z+z));if(!ok(sx,sz)){outer:for(let r=0.4;r<4;r+=0.4)for(let k=0;k<12;k++){const x=Math.cos(k/12*6.283)*r,z=sz+Math.sin(k/12*6.283)*r;if(ok(x,z)){sx=x;sz=z;break outer;}}}
-  hero.x=PX(IORIG.x+sx);hero.y=PX(IORIG.z+sz);if(spec.walkIn&&!['cabin','metro','heli'].includes(spec.kind)&&!spec.roof){hero.y=PX(IORIG.z+INT.D/2-0.45);hero.heading=Math.PI;flatWalk([[IORIG.x+sx,IORIG.z+sz]],1.4);}}
-  hero.heading=Math.PI;hero.auto=false;CAM.yaw=STAIRWALK&&spec.walkIn?Math.PI:0;CAM.dist=4.6;CAM.pitch=0.34;CAM.init=false;
+  {let sx=INT.spawn?INT.spawn[0]:0,sz=INT.spawn?INT.spawn[1]:INT.D/2-2.6;const ok=(x,z)=>intWalkable(PX(IORIG.x+x),PX(IORIG.z+z));if(!ok(sx,sz)){outer:for(let r=0.4;r<4;r+=0.4)for(let k=0;k<12;k++){const x=Math.cos(k/12*6.283)*r,z=sz+Math.sin(k/12*6.283)*r;if(ok(x,z)){sx=x;sz=z;break outer;}}}
+  hero.x=PX(IORIG.x+sx);hero.y=PX(IORIG.z+sz);if(INT.spawnFrom){hero.x=PX(IORIG.x+INT.spawnFrom[0]);hero.y=PX(IORIG.z+INT.spawnFrom[1]);flatWalk([[IORIG.x+sx,IORIG.z+sz]],1.3);}else if(spec.walkIn&&!['cabin','metro','heli'].includes(spec.kind)&&!spec.roof){hero.y=PX(IORIG.z+INT.D/2-0.45);hero.heading=Math.PI;flatWalk([[IORIG.x+sx,IORIG.z+sz]],1.4);}}
+  hero.heading=INT.spawnFrom?-Math.PI/2:Math.PI;hero.auto=false;CAM.yaw=INT.spawnFrom?Math.PI/2+0.5:STAIRWALK&&spec.walkIn?Math.PI:0;CAM.dist=4.6;CAM.pitch=0.34;CAM.init=false;
   if(spec.kind==='cabin'){hero.x=PX(IORIG.x);hero.y=PX(IORIG.z-0.4);hero.heading=0;CAM.yaw=Math.PI;CAM.dist=2.4;CAM.pitch=0.1;}
   sun.castShadow=false;heroRing.visible=false;refreshHUD();}
 function exitInterior(){if(!INT.active)return;if(hero)hero.sit=null;if(SLEEPFX){SLEEPFX=null;if(heroMesh)heroMesh.rotation.set(0,0,0);}closeModal();const spec=INT.active;INT.active=null;

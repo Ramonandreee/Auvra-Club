@@ -2,6 +2,14 @@
 
 Registro de versões da documentação de pré-produção. Segue versionamento semântico de documento (Major.Minor).
 
+## 2.42.1 — 2026-12-01
+- **feat(town): heliponto de cobertura realista.**
+  - **Estrutura:** a plataforma de aço fica sobre colunas com contraventamento, vigas de borda, longarinas por baixo e calha. As chapas de 1 m em volta foram trocadas por **rede de proteção inclinada**, com quadro e suportes, como nos helipontos de verdade.
+  - **Piso:** pranchas de alumínio antiderrapantes, borda branca da área de toque, círculo de pouso amarelo, H grande, limite de peso "6.0" e marcas dos esquis.
+  - **Acesso:** **casa do elevador** no canto, com painéis de alumínio, faixa de vidro com montantes (acesa por dentro à noite), laje de concreto, portas de aço com moldura dourada, botoeira, letreiro "ELEVADOR · SAÍDA", farol vermelho no teto e armário de extintor. Você chega saindo do elevador; para descer, anda até a porta dele.
+  - **Escada de emergência:** alçapão com guarda-corpo amarelo, placa "SAÍDA DE EMERGÊNCIA" e degraus descendo até a cobertura do prédio.
+  - **Detalhes:** luzes verdes no perímetro, luzes amarelas no círculo, holofotes nos cantos, biruta laranja e branca balançando com o vento e canhão de espuma.
+
 ## 2.42.0 — 2026-12-01
 - **feat(town): helicóptero novo, desenhado pelo ChatGPT.**
   - **Exterior:** modelado a partir das vistas técnicas geradas no ChatGPT. Fuselagem em seções, azul-marinho com parte de baixo grafite e faixa dourada que sobe da cabine até a cauda. Cabine envidraçada fumê com bolha no nariz e janelas laterais com batente da porta. Carenagem do motor com dois escapes cromados, rotor de 5 pás com pontas douradas e disco de giro. Cauda com rotor carenado (fenestron) de aro dourado e ventoinha de 10 pás girando, deriva com ponta dourada, estabilizador com placas nas pontas, esquis tubulares, luz de topo e antena.
