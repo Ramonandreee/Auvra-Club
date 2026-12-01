@@ -2422,6 +2422,11 @@ function realBoneAttach(r,boneName,obj){const i=r.a.rest.findIndex(x=>x.name===b
   const inv=rs.world.clone().invert();obj.position.sub(rs.wpos).applyQuaternion(inv);obj.quaternion.premultiply(inv);bone.add(obj);r.accs.push(obj);}
 function realSurfZ(a,x,y,tol){let z=-1e9;a.scene.traverse(o=>{if(!o.isMesh||/hair|short0|long0|bob|ponytail|braid|afro|eyebrow|eyelash|low-poly/i.test(o.material.name||''))return;const P_=o.geometry.attributes.position;
   for(let i=0;i<P_.count;i++){if(Math.abs(P_.getY(i)-y)<tol&&Math.abs(P_.getX(i)-x)<tol)z=Math.max(z,P_.getZ(i));}});return z>-1e8?z:null;}
+/* formas de acessório: caixa arredondada (perfil x-y, profundidade z) e copo/tampa por torno */
+function rbox(w,h,d,r){r=Math.min(r,w/2-.001,h/2-.001);const b=Math.min(r*.6,d/2-.0005),s_=new THREE.Shape(),x=w/2-r,y=h/2-r;s_.moveTo(-x,-h/2);s_.lineTo(x,-h/2);s_.quadraticCurveTo(w/2,-h/2,w/2,-y);s_.lineTo(w/2,y);s_.quadraticCurveTo(w/2,h/2,x,h/2);s_.lineTo(-x,h/2);s_.quadraticCurveTo(-w/2,h/2,-w/2,y);s_.lineTo(-w/2,-y);s_.quadraticCurveTo(-w/2,-h/2,-x,-h/2);
+  const g=new THREE.ExtrudeGeometry(s_,{depth:Math.max(.0005,d-2*b),bevelEnabled:b>0,bevelThickness:b,bevelSize:b*.8,bevelSegments:2,curveSegments:4});g.center();return g;}
+function trap(wb,wt,h,d,r){const s_=new THREE.Shape();s_.moveTo(-wb/2,-h/2);s_.lineTo(wb/2,-h/2);s_.lineTo(wt/2,h/2);s_.lineTo(-wt/2,h/2);s_.closePath();const b=Math.min(r,d/2-.001);
+  const g=new THREE.ExtrudeGeometry(s_,{depth:d-2*b,bevelEnabled:true,bevelThickness:b,bevelSize:b,bevelSegments:3});g.center();return g;}
 const ACC_M={};function accMat(k,col,rough,metal){if(ACC_M[k])return ACC_M[k];const m=new THREE.MeshStandardMaterial({color:col,roughness:rough??.6,metalness:metal??0,envMapIntensity:.6});
   if(fabOn()&&/^(bag|pasta|exot|scarf)$/.test(k)){const kk=k==='scarf'?'malha':'couro';m.map=fabTex(kk,false,2);m.map.colorSpace=THREE.NoColorSpace;m.normalMap=fabTex(kk,true,2);m.normalScale.set(.7,.7);m.color.multiplyScalar(1.95);}return ACC_M[k]=m;}
 function realAccessories(r,L){for(const o of r.accs||[])o.parent&&o.parent.remove(o);r.accs=[];r.hang=[];const H=realHeadInfo(r.a),a=r.a,wp=n=>{const i=a.rest.findIndex(x=>x.name===n);return i<0?new THREE.Vector3():a.rest[i].wpos.clone();};
@@ -2443,23 +2448,42 @@ function realAccessories(r,L){for(const o of r.accs||[])o.parent&&o.parent.remov
   if(has('brincos')){const e=H.ear||{x:H.half,y:H.top-.15,z:H.cz};for(const s of [-1,1])realBoneAttach(r,'head',mk(new THREE.SphereGeometry(.0045,8,6),accMat('dia',0xf4fbff,.05,.3),s*(e.x-.002),e.y-.006,e.z));}
   const W_={watch:[.03,0xd4b26a,0x0e1a24],'relogio-suico':[.031,0xc8ccd0,0x1a2a5a],'relogio-bilionario':[.034,0xe2c25e,0x0e3a2a]}[L.jewel]||(L.acc==='watch'?[.03,0xd4b26a,0x0e1a24]:null);
   if(W_){const w=wp('hand_l'),e=wp('lowerarm_l'),dir=w.clone().sub(e).normalize(),p=w.clone().addScaledVector(dir,-.004),up=new THREE.Vector3(0,1,0),nrm=up.clone().addScaledVector(dir,-up.dot(dir)).normalize();
-    const band=mk(new THREE.TorusGeometry(W_[0]*.95,.0055,8,22),accMat('w'+W_[1],W_[1],.3,1),p.x,p.y,p.z);band.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),dir);realBoneAttach(r,'lowerarm_l',band);
-    const c=p.clone().addScaledVector(nrm,W_[0]*.95+.003),bz=mk(new THREE.CylinderGeometry(.02,.02,.009,20),accMat('w'+W_[1],W_[1],.3,1),c.x,c.y,c.z);bz.quaternion.setFromUnitVectors(up,nrm);realBoneAttach(r,'lowerarm_l',bz);
-    const fc=c.clone().addScaledVector(nrm,.0045),f=mk(new THREE.CylinderGeometry(.016,.016,.002,20),accMat('wf'+W_[2],W_[2],.15,.2),fc.x,fc.y,fc.z);f.quaternion.copy(bz.quaternion);realBoneAttach(r,'lowerarm_l',f);}
+    const strapC={watch:0x4a2a1a,'relogio-suico':0xb8bec4,'relogio-bilionario':0xd9b65a}[L.jewel]||0x4a2a1a,strapM=accMat('ws'+strapC,strapC,L.jewel==='watch'||!L.jewel?.7:.28,L.jewel==='watch'||!L.jewel?0:1),caseM=accMat('w'+W_[1],W_[1],.22,1);
+    const band=mk(new THREE.CylinderGeometry(W_[0]*.98,W_[0]*.98,.017,24,1,true),strapM,p.x,p.y,p.z);band.material.side=THREE.DoubleSide;band.quaternion.setFromUnitVectors(up,dir);realBoneAttach(r,'lowerarm_l',band);
+    const c=p.clone().addScaledVector(nrm,W_[0]*.98+.004),qn=new THREE.Quaternion().setFromUnitVectors(up,nrm);
+    const body=mk(new THREE.CylinderGeometry(.019,.02,.009,24),caseM,c.x,c.y,c.z);body.quaternion.copy(qn);realBoneAttach(r,'lowerarm_l',body);
+    const bez=mk(new THREE.TorusGeometry(.0175,.0022,8,28),caseM,0,0,0);const bc=c.clone().addScaledVector(nrm,.0046);bez.position.copy(bc);bez.quaternion.copy(qn).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),Math.PI/2));realBoneAttach(r,'lowerarm_l',bez);
+    const fc=c.clone().addScaledVector(nrm,.0047),f=mk(new THREE.CylinderGeometry(.0158,.0158,.001,24),accMat('wf'+W_[2],W_[2],.12,.3),fc.x,fc.y,fc.z);f.quaternion.copy(qn);realBoneAttach(r,'lowerarm_l',f);
+    for(let k=0;k<12;k++){const a=k/12*Math.PI*2,side=new THREE.Vector3().crossVectors(nrm,dir).normalize(),pp=fc.clone().addScaledVector(dir,Math.cos(a)*.0125).addScaledVector(side,Math.sin(a)*.0125).addScaledVector(nrm,.0007);
+      const mkr=mk(new THREE.BoxGeometry(.0018,.0008,k%3?.0028:.0045),accMat('wmk',0xf2e6c8,.3,1),pp.x,pp.y,pp.z);mkr.quaternion.copy(qn);realBoneAttach(r,'lowerarm_l',mkr);}
+    {const side=new THREE.Vector3().crossVectors(nrm,dir).normalize(),cp=c.clone().addScaledVector(side,.022);const cr=mk(new THREE.CylinderGeometry(.003,.003,.005,8),caseM,cp.x,cp.y,cp.z);cr.quaternion.setFromUnitVectors(up,side);realBoneAttach(r,'lowerarm_l',cr);}}
   if(has('abotoaduras'))for(const sd of ['l','r']){const w=wp('hand_'+sd),e=wp('lowerarm_'+sd),p=w.clone().addScaledVector(w.clone().sub(e).normalize(),-.04);realBoneAttach(r,'lowerarm_'+sd,mk(new THREE.SphereGeometry(.006,6,5),accMat('gold',0xc9a24a,.35,1),p.x,p.y,p.z+.02));}
   const hand=wp('hand_r'),mid=wp('middle_01_r'),hd=mid.clone().sub(hand).normalize(),grip=hand.clone().addScaledVector(hd,.06);
   const qA=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),hd.clone().negate()); // +Y do objeto aponta do pulso para o cotovelo
   const held=(geo,mat,along,fwd,side)=>{const p=hand.clone().addScaledVector(hd,along);const m=mk(geo,mat,p.x+(side||0),p.y,p.z+(fwd||0));m.quaternion.copy(qA);realBoneAttach(r,'hand_r',m);return m;};
   if(has('sinete'))realBoneAttach(r,'hand_r',mk(new THREE.TorusGeometry(.009,.003,6,10),accMat('gold',0xc9a24a,.35,1),mid.x,mid.y,mid.z,0,Math.PI/2));
-  if(L.acc==='phone'){held(new THREE.BoxGeometry(.074,.15,.011),accMat('phone',0x1d2731,.3,.4),.085,.03);held(new THREE.PlaneGeometry(.066,.138),accMat('scr',0x0b1420,.2,.1),.085,.0362).material.emissive=new THREE.Color(0x10305a);}
-  if(L.acc==='coffee'){held(new THREE.CylinderGeometry(.036,.029,.11,14),accMat('cup',0xede4cf,.7),.07,.045);held(new THREE.CylinderGeometry(.038,.038,.012,14),accMat('lid',0x3a2a20,.5),.012,.045);held(new THREE.CylinderGeometry(.0375,.0375,.03,14),accMat('sleeve',0x8a6038,.8),.075,.045);}
-  const brief=(w,h,d,col,k)=>{const g=new THREE.Group(),p=hand.clone().addScaledVector(hd,.075);g.position.copy(p); // pende pela gravidade: a orientação é refeita a cada quadro (realHang)
-    const box=new THREE.Mesh(new THREE.BoxGeometry(d,h,w),accMat(k,col,.45));box.position.y=-.03-h/2;g.add(box);
-    const hm=new THREE.Mesh(new THREE.TorusGeometry(.03,.006,6,14,Math.PI),accMat(k+'h',0x1a1412,.5));hm.rotation.y=Math.PI/2;hm.position.y=-.032;g.add(hm);
+  if(L.acc==='phone'){held(rbox(.072,.15,.009,.011),accMat('phone',0x2a2f36,.25,.7),.085,.03);const sc_=held(rbox(.066,.143,.0008,.009),accMat('scr',0x0b1420,.08,.1),.085,.0348);sc_.material.emissive=new THREE.Color(0x163a6a);
+    held(rbox(.024,.024,.004,.006),accMat('cam',0x111214,.3,.6),.04,.0255,-.018);}
+  if(L.acc==='coffee'){const V=(a)=>a.map(([x,y])=>new THREE.Vector2(x,y));
+    held(new THREE.LatheGeometry(V([[0,-.055],[.028,-.055],[.0295,-.05],[.0365,.052],[.038,.055],[0,.055]]),20),accMat('cup',0xf1ebe0,.75),.07,.045);
+    held(new THREE.CylinderGeometry(.0352,.0332,.032,20,1,true),accMat('sleeve',0x8a6038,.9),.077,.045);
+    const lid=held(new THREE.LatheGeometry(V([[0,0],[.039,0],[.0395,.006],[.034,.009],[.032,.016],[0,.017]]),20),accMat('lid',0x141414,.35),.02,.045);lid.rotateX(Math.PI);
+    held(rbox(.012,.004,.006,.002),accMat('lid',0x141414,.35),.003,.045+.02);}
+  const brief=(w,h,d,col,k,soft)=>{const g=new THREE.Group(),p=hand.clone().addScaledVector(hd,.075);g.position.copy(p); // pende pela gravidade: a orientação é refeita a cada quadro (realHang)
+    const leather=accMat(k,col,.45),gold=accMat('gold',0xc9a24a,.3,1),dark=accMat(k+'h',0x1a1412,.55),top=-.045;
+    const body=new THREE.Mesh(soft?trap(w,w*.78,h,d,.012):rbox(w,h,d,.02),leather);body.rotation.y=Math.PI/2;body.position.y=top-h/2;g.add(body);
+    if(!soft){for(const sx of [-1,1]){const flap=new THREE.Mesh(rbox(w*.97,h*.42,.006,.016),leather);flap.rotation.y=Math.PI/2;flap.position.set(sx*(d/2+.002),top-h*.2,0);g.add(flap);
+      for(const zz of [-w*.28,w*.28]){const cl=new THREE.Mesh(rbox(.028,.018,.008,.003),gold);cl.rotation.y=Math.PI/2;cl.position.set(sx*(d/2+.006),top-h*.4,zz);g.add(cl);}}
+      const seam=new THREE.Mesh(new THREE.BoxGeometry(d+.002,.004,w-.01),dark);seam.position.y=top-h*.02;g.add(seam);
+      const hdl=new THREE.Mesh(new THREE.TorusGeometry(.045,.008,8,16,Math.PI),dark);hdl.rotation.y=Math.PI/2;hdl.position.y=top-.002;g.add(hdl);
+      for(const zz of [-.045,.045]){const mt=new THREE.Mesh(rbox(.016,.012,.02,.003),gold);mt.rotation.y=Math.PI/2;mt.position.set(0,top+.002,zz);g.add(mt);}}
+    else{for(const zz of [-w*.18,w*.18]){const hdl=new THREE.Mesh(new THREE.TorusGeometry(.055,.005,8,18,Math.PI),leather);hdl.rotation.y=Math.PI/2;hdl.position.set(0,top+.004,zz*.15);g.add(hdl);}
+      for(const zz of [-.055,.055])for(const xx of [-d*.3,d*.3]){const rg=new THREE.Mesh(new THREE.TorusGeometry(.007,.0018,6,12),gold);rg.position.set(xx,top+.002,zz);g.add(rg);}
+      for(const sx of [-1,1]){const cl=new THREE.Mesh(rbox(.03,.014,.006,.003),gold);cl.rotation.y=Math.PI/2;cl.position.set(sx*(d/2+.003),top-h*.18,0);g.add(cl);}}
     realBoneAttach(r,'hand_r',g);(r.hang=r.hang||[]).push({o:g,bi:r.a.rest.findIndex(x=>x.name==='hand_r')});};
   if(L.acc==='bag')brief(.34,.25,.085,0x493022,'bag');
   if(L.acc==='pasta-italiana')brief(.38,.27,.08,0x8a4a22,'pasta');
-  if(L.acc==='bolsa-exotica')brief(.24,.17,.07,0x1f4a3a,'exot');
+  if(L.acc==='bolsa-exotica')brief(.26,.19,.1,0x1f4a3a,'exot',1);
   if(L.acc==='badge'){const c=wp('spine_03');const bz=(()=>{let z=c.z+.1;r.a.scene.traverse(o=>{if(o.isMesh&&/shirt|suit|crude|tucked/i.test(o.material.name||'')){const P_=o.geometry.attributes.position;for(let i=0;i<P_.count;i++){if(Math.abs(P_.getY(i)-(c.y+.02))<.03&&Math.abs(P_.getX(i)-.07)<.03)z=Math.max(z,P_.getZ(i));}}});return z;})();
     realBoneAttach(r,'spine_03',mk(new THREE.BoxGeometry(.05,.075,.006),accMat('badge',0xc4b992,.4),c.x+.07,c.y+.02,bz+.006));}}
 // olhos, cílios e sobrancelhas são malhas à parte: acompanham a largura do rosto e o tamanho dos olhos (morphs do corpo)
