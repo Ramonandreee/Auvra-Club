@@ -2,6 +2,16 @@
 
 Registro de versões da documentação de pré-produção. Segue versionamento semântico de documento (Major.Minor).
 
+## 2.37.3 — 2026-12-01
+- **fix(town): metrô, helicóptero e Bowling Green.**
+  - **Entradas do metrô:** saíram das esquinas e foram para o meio da calçada, encostadas no meio-fio, sem invadir a faixa de pedestres. Cada uma procura um lugar livre de postes, semáforos, placas e árvores. A colisão agora segue a orientação da escada, então o personagem não atravessa mais as grades. Degraus de granito e globos na boca da escada.
+  - **Helicóptero:** decola e pousa na vertical, em cima do heliponto. Sobe acima dos prédios do caminho (calcula a altura dos prédios ao redor da rota) e não atravessa mais as torres. Na subida e na descida, ele vai mais devagar e não gira o nariz. Nos voos para outro heliponto, pousa no heliponto de destino.
+  - **Bowling Green:** a chaminé de vapor que ficava no meio da rua foi removida. O touro de bronze foi para o centro da praça e foi esculpido de novo como peça única: cabeça baixa em investida, chifres, rabo erguido e focinho polido. O chafariz ganhou água: espelho d'água, bacia de cima com água, jato central, cortina de água escorrendo e gotas.
+  - **Vitrines:** as lojas da rua têm vitrines mais altas que o personagem (~3,6 m), com letreiro, prateleiras e porta com puxador.
+
+## 2.37.2 — 2026-12-01
+- **feat(town): acessórios com forma de verdade:** pastas com aba e fechos, bolsa em trapézio, relógios com aro e pulseira, copo de café e celular.
+
 ## 2.37.1 — 2026-12-01
 - **feat(town): carros mais detalhados.**
   - **Acabamento por peça:** pintura brilhante que reflete o céu, vidro escuro reflexivo, pneu de borracha fosca, cromados e plásticos foscos. Cada carro continua sendo um único objeto, com um único material: o acabamento vem de um atributo `pbr` por vértice, inferido pela cor da peça.
