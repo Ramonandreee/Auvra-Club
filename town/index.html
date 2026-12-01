@@ -1322,12 +1322,24 @@ function canopy(B,x,z,W,D,face){const w=Math.min(4.2,((face==='e'||face==='w')?D
 /* toldos por loja, alinhados com os vãos da textura (cada vão = 3 m a partir da borda esquerda da face), na cor da loja; listrados quando ela tem 2+ cores */
 function shopAwnings(B,x,z,W,D,face,sv){const L=(face==='e'||face==='w')?D:W,yaw=YAW[face||'s'],out=((face==='e'||face==='w')?W:D)/2,types=SHOP_V[sv],parts=[];
   const col=(g,hex)=>{g=g.index?g.toNonIndexed():g;const c=new THREE.Color(hex),n=g.attributes.position.count,a=new Float32Array(n*3);for(let i=0;i<n;i++){a[i*3]=c.r;a[i*3+1]=c.g;a[i*3+2]=c.b;}g.setAttribute('color',new THREE.BufferAttribute(a,3));parts.push(g);};
-  for(let b=0;b*3+3<=L+0.01;b++){const T=SHOP_T[types[b%4]];if(!T.aw)continue;const u=-L/2+b*3+1.5,w=2.7,dep=1.25,sl=0.42,n=T.aw.length>1?9:1,sw=w/n;
+  for(let b=0;b*3+3<=L+0.01;b++){const T=SHOP_T[types[b%4]];if(!T.aw)continue;const u=-L/2+b*3+1.5;if(u-1.5<2.3&&u+1.5>-2.3)continue;const w=2.7,dep=1.25,sl=0.42,n=T.aw.length>1?9:1,sw=w/n;
     for(let k=0;k<n;k++){const hex=T.aw[k%T.aw.length],cx=u-w/2+sw*(k+0.5);
       col(new THREE.PlaneGeometry(sw,Math.hypot(dep,sl)).rotateX(-Math.PI/2+Math.atan2(sl,dep)).translate(cx,3.86-sl/2,dep/2+0.02),hex); // lona inclinada
       col(new THREE.PlaneGeometry(sw,0.26).translate(cx,3.86-sl-0.13,dep+0.02),hex);}                                          // babado
     for(const sx of [-1,1])col(new THREE.PlaneGeometry(dep,0.4).rotateY(Math.PI/2).translate(u+sx*w/2,3.66,dep/2),T.aw[0]);}  // laterais
   if(!parts.length)return;const g=mergeGeometries(parts,false);parts.forEach(p=>p.dispose());g.rotateY(yaw);g.translate(x+Math.sin(yaw)*out,0,z+Math.cos(yaw)*out);B.add(MAT.awnV,g);}
+/* portaria do prédio: cobre os vãos de vitrine onde fica a porta com pedra, pilastras, cornija, bandeira de vidro, arandelas e marquise */
+function lobbyPortal(B,g){const F=g.F,face=g.face,yaw=YAW[face],W=F.w*TS-0.3,D=F.h*TS-0.3,x=F.gx*TS+F.w*TS/2,z=F.gy*TS+F.h*TS/2,Lf=(face==='e'||face==='w')?D:W,dist=((face==='e'||face==='w')?W:D)/2;
+  const shop=g.type==='loja',dw=shop?1.6:2.4,w=Math.min(Lf-0.4,shop?3.4:4.6),a=-w/2,b=w/2,c=0;
+  const P=new Batch(),clad=g.type==='resid'?MAT.stone:shop?MAT.stone:MAT.granS;
+  sbox(P,clad,c,0,0.025,w,4.5,0.05);                                         // revestimento (esconde as vitrines atrás)
+  for(const sx of [a+0.2,b-0.2])sbox(P,MAT.stone,sx,0,0.1,0.4,4.5,0.2);     // pilastras
+  sbox(P,MAT.stone,c,3.95,0.14,w,0.3,0.28);sbox(P,MAT.stone,c,0,0.12,w,0.22,0.24); // cornija e rodapé
+  if(!MAT.lobbyG){MAT.lobbyG=std({color:0x1d2a36,roughness:.08,metalness:.6,envMapIntensity:1.2,emissive:new THREE.Color(0xffd9a0),emissiveIntensity:0});NIGHT_MATS.push({mat:MAT.lobbyG,k:1.1});}
+  if(!shop){sbox(P,MAT.lobbyG,0,2.72,0.05,dw,1.05,0.03);for(let k=-1;k<=1;k++)sbox(P,MAT.gold,k*dw/3,2.72,0.07,0.05,1.05,0.04);sbox(P,MAT.gold,0,2.68,0.07,dw+0.16,0.06,0.05); // bandeira
+    sbox(P,MAT.canopy,0,3.72,0.75,Math.min(w-0.9,3.4),0.16,1.5);for(const sx of [-1,1])sbox(P,MAT.steel,sx*Math.min(w-0.9,3.4)/2*0.86,3.72,1.45,0.04,0.04,0.04);} // marquise
+  for(const sx of [-1,1]){const lx=sx*(dw/2+(shop?0.3:0.45));sbox(P,MAT.gold,lx,1.95,0.08,0.14,0.05,0.16);sbox(P,MAT.bulb,lx,2.0,0.12,0.11,0.26,0.11);sbox(P,MAT.gold,lx,2.26,0.12,0.15,0.04,0.15);} // arandelas
+  P.xform(new THREE.Matrix4().makeRotationY(yaw).setPosition(x+Math.sin(yaw)*dist,0,z+Math.cos(yaw)*dist));return P;}
 function awning(B,x,z,W,D,face){const w=((face==='e'||face==='w')?D:W)*0.8;atFront(B,MAT.awning,new THREE.BoxGeometry(w,0.1,1.5).rotateX(0.32).translate(0,3.7,0),x,z,W,D,face,0.7);}
 function fins(B,mat,x,y0,z,W,D,H){const step=1.5;for(let t=-W/2+step;t<W/2-0.1;t+=step){sbox(B,mat,x+t,y0,z+D/2+0.1,0.07,H,0.22);sbox(B,mat,x+t,y0,z-D/2-0.1,0.07,H,0.22);}
   for(let t=-D/2+step;t<D/2-0.1;t+=step){sbox(B,mat,x+W/2+0.1,y0,z+t,0.22,H,0.07);sbox(B,mat,x-W/2-0.1,y0,z+t,0.22,H,0.07);}}
@@ -4763,7 +4775,7 @@ function setupBuildingsInside(){GB.length=0;const used=new Set(Object.values(SPE
   GB.push({F:{gx:68+OX,gy:RY(43+OY),w:2,h:3,seed:4242,style:'pier',floors:0},type:'porto',heli:true,ground:true,face:'e',front:[(68.7+OX)*TILE,(RY(44+OY)+0.5)*TILE],addr:'Heliporto de Downtown',name:'Heliporto de Downtown',ico:'🚁',noDoor:true,floors:1});
   // fachada: porta de vidro com moldura dourada; comércios ganham toldo e letreiro
   const B=new Batch(),door=std({color:0x0d1318,roughness:.08,metalness:.4,envMapIntensity:1.2}),frame=MAT.gold,awn={};
-  for(const g of GB){if(g.noDoor)continue;const F=g.F,yaw=YAW[g.face],W=F.w*TS-0.3,D=F.h*TS-0.3,x=F.gx*TS+F.w*TS/2,z=F.gy*TS+F.h*TS/2,dist=((g.face==='e'||g.face==='w')?W:D)/2-(g.inset||0);
+  for(const g of GB){if(g.noDoor)continue;if(!g.L&&g.F.style!=='glass'&&g.F.style!=='pier')lobbyPortal(B,g).into(B);const F=g.F,yaw=YAW[g.face],W=F.w*TS-0.3,D=F.h*TS-0.3,x=F.gx*TS+F.w*TS/2,z=F.gy*TS+F.h*TS/2,dist=((g.face==='e'||g.face==='w')?W:D)/2-(g.inset||0);
     const px=x+Math.sin(yaw)*(dist+0.06),pz=z+Math.cos(yaw)*(dist+0.06),dw=g.type==='loja'?1.6:2.4;
     B.add(door,xf(new THREE.BoxGeometry(dw,2.6,0.06),px,1.3,pz,yaw));B.add(frame,xf(new THREE.BoxGeometry(dw+0.16,0.1,0.1),px,2.66,pz,yaw));
     for(const s of [-1,1])B.add(frame,xf(new THREE.BoxGeometry(0.08,2.66,0.1),px+Math.cos(yaw)*s*(dw/2+0.04),1.33,pz-Math.sin(yaw)*s*(dw/2+0.04),yaw));
