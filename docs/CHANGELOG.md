@@ -2,6 +2,12 @@
 
 Registro de versões da documentação de pré-produção. Segue versionamento semântico de documento (Major.Minor).
 
+## 2.41.1 — 2026-12-01
+- **fix(town): passeio de helicóptero mais bonito.**
+  - **Câmera de fora:** mais perto (13 m em vez de 24 m), com o helicóptero grande no quadro.
+  - **Rotor:** ganhou um disco translúcido de giro.
+  - **Câmera de dentro:** o casco fica escondido enquanto você está na cabine (antes a câmera ficava dentro da fuselagem e aparecia uma esfera preta enorme). A cabine ganhou painel fino com telas, molduras do para-brisa e da porta, teto, bancos e o piloto ao lado com fone. O olhar fica limitado a cerca de 110° para cada lado e não aponta direto para o chão, para não "entrar" no casco nem girar a imagem.
+
 ## 2.41.0 — 2026-12-01
 - **feat(town): entradas e saídas vividas, e canceláveis.**
   - **Entrar só ao chegar à porta:** tocar em Entrar faz o personagem andar até a porta (com rota, se precisar). A porta abre quando ele se aproxima, ele atravessa e só então a tela escurece. Se você mexer o analógico no caminho, a entrada é cancelada: a porta fecha e aparece "Entrada cancelada". Antes, a entrada acontecia sozinha depois de 2,3 s, mesmo que você fosse para outro lado.
