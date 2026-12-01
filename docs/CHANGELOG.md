@@ -2,6 +2,14 @@
 
 Registro de versões da documentação de pré-produção. Segue versionamento semântico de documento (Major.Minor).
 
+## 2.40.1 — 2026-12-01
+- **feat(town): escadaria de verdade no metrô.**
+  - **Na rua:** a calçada ganhou um poço aberto em cada entrada, em vez da placa escura no chão. São 12 degraus de granito com focinho de metal descendo 3 m, paredes de azulejo, corrimãos, borda de granito, patamar e passagem coberta com a luz da estação no fundo.
+  - **Andando na escada:** ao tocar em **Descer**, o personagem desce a escada até o túnel, e a cena continua na estação com ele descendo a escadaria até a plataforma. Em **Subir**, ele sobe a escadaria da estação até a luz do dia e sai pela escada da rua (a câmera mostra a subida de cima).
+  - **Na estação:** escadaria de 12 degraus subindo da plataforma, com paredes de azulejo, corrimãos, teto inclinado e luz do dia lá em cima, no lugar do bloco sobre o buraco preto.
+  - **Bancos:** agora têm ripas de madeira e pés de metal.
+  - **Marquises das portarias:** ganharam tirantes de aço presos à parede.
+
 ## 2.40.0 — 2026-12-01
 - **feat(town): metrô de verdade.** As 8 entradas viraram estações: perto da escada aparece **Descer**. Cada estação leva o nome da rua transversal mais próxima.
   - **Plataforma:** azulejos brancos com faixa de mosaico e o nome da estação, trilhos com dormentes, colunas verdes de aço, faixa amarela na borda, bancos (dá para sentar), luminárias, túneis nos dois lados, mapa da linha, a escada de volta para a rua e passageiros esperando. Não dá para cair nos trilhos.
