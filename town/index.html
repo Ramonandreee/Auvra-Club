@@ -2931,12 +2931,25 @@ function buildXmas(){if(XMAS)return;const g=new THREE.Group();g.visible=false;ci
   if(L){const f=landmarkFront(L),cx=(L.gx+L.w/2)*TILE,cy=(L.gy+L.h/2)*TILE;let nx=f[0]-cx,ny=f[1]-cy;const nl=Math.hypot(nx,ny)||1;nx/=nl;ny/=nl;
     let pos=null;for(const k of [2.6,3.2,2.0,3.8,1.6]){const px=f[0]+nx*k*TILE,py=f[1]+ny*k*TILE;if(walkable(px,py)&&walkable(px+TILE*0.8,py)&&walkable(px-TILE*0.8,py)&&walkable(px,py+TILE*0.8)&&walkable(px,py-TILE*0.8)){pos=[px,py];break;}}
     if(pos){const T_=new THREE.Group(),x=M(pos[0]),z=M(pos[1]);T_.position.set(x,0,z);g.add(T_);XMAS.tree={x,z};
-      const green=new THREE.MeshStandardMaterial({color:0x1d4a2c,roughness:.95}),dark=new THREE.MeshStandardMaterial({color:0x143a22,roughness:.95});
-      const trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.35,0.5,2.2,8),MAT.trunk||green);trunk.position.y=1.1;T_.add(trunk);
-      [[5.2,6.4,4.6,green],[4.1,5.4,7.9,dark],[3.0,4.6,10.8,green],[1.9,3.6,13.4,dark],[0.9,2.4,15.3,green]].forEach(([r,h,y,mt])=>{const k=new THREE.Mesh(new THREE.ConeGeometry(r,h,14),mt);k.position.y=y;k.castShadow=true;T_.add(k);});
-      const star=new THREE.Mesh(new THREE.OctahedronGeometry(0.75,0),new THREE.MeshBasicMaterial({color:0xffd36b,toneMapped:false}));star.position.y=17;star.scale.set(1,1.25,0.45);T_.add(star);XMAS.star=star;
+      // pinheiro de verdade: 11 camadas de galhos caídos (borda em pontas), tom de abeto com variação, neve e bolas de vidro
+      const fir=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.92,flatShading:true});const rr=rngSeed(1225);
+      const tierGeo=(R,H,seg)=>{const g_=new THREE.ConeGeometry(R,H,seg,3,true),P=g_.attributes.position,cols=[];
+        for(let k=0;k<P.count;k++){const x=P.getX(k),y=P.getY(k),z=P.getZ(k),a=Math.atan2(z,x),low=y<-H/2+.01;
+          const tip=low?(1+.14*Math.abs(Math.sin(a*seg/2))):1,droop=low?-.12*H*(.5+.5*Math.cos(a*seg)):0,jit=1+(rr()-.5)*.08;
+          P.setXYZ(k,x*tip*jit,y+droop,z*tip*jit);const v=.55+.45*((y+H/2)/H);const c_=new THREE.Color(0x183f26).multiplyScalar(v*(.85+rr()*.3));cols.push(c_.r,c_.g,c_.b);}
+        g_.setAttribute('color',new THREE.Float32BufferAttribute(cols,3));g_.computeVertexNormals();return g_;};
+      const trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.32,0.55,3.2,10),MAT.trunk||fir);trunk.position.y=1.6;T_.add(trunk);
+      const tiers=[];for(let t=0;t<11;t++){const k=t/10,R=4.9*(1-k)+.5,H=3.3+.9*(1-k),y=3.0+k*13.0;const m_=new THREE.Mesh(tierGeo(R,H,22),fir);m_.position.y=y;m_.rotation.y=t*.7;m_.castShadow=true;T_.add(m_);tiers.push(m_);}
+      const snowM=new THREE.MeshStandardMaterial({color:0xf2f6fa,roughness:.8});XMAS.treeSnow=[];
+      for(const m_ of tiers){const sm=new THREE.Mesh(m_.geometry,snowM);sm.scale.set(.97,.32,.97);sm.position.copy(m_.position);sm.position.y+=m_.geometry.parameters.height*.36;sm.rotation.copy(m_.rotation);sm.visible=false;T_.add(sm);XMAS.treeSnow.push(sm);}
+      const ballG=new THREE.SphereGeometry(.22,12,8),BC=[0xb3122a,0xd4a63c,0xc9ccd2,0x9a0f22,0xe0b84a],balls=new THREE.InstancedMesh(ballG,new THREE.MeshStandardMaterial({roughness:.18,metalness:.75,envMapIntensity:1.4}),150);
+      for(let n=0;n<150;n++){const k=rr(),y=2.0+k*13.0,R=(4.9*(1-k)+.5)*(.88+rr()*.1),a=rr()*6.283;v.set(Math.cos(a)*R,y,Math.sin(a)*R);m4.compose(v,q.identity(),sc.setScalar(.8+rr()*.6));balls.setMatrixAt(n,m4);c.setHex(BC[n%BC.length]);balls.setColorAt(n,c);}
+      T_.add(balls);
+      {const sh=new THREE.Shape();for(let k=0;k<10;k++){const a=Math.PI/2+k*Math.PI/5,r_=k%2?0.42:1.0;const px=Math.cos(a)*r_,py=Math.sin(a)*r_;if(!k)sh.moveTo(px,py);else sh.lineTo(px,py);}sh.closePath();
+       const star=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.22,bevelEnabled:true,bevelThickness:.08,bevelSize:.06,bevelSegments:1}).center(),new THREE.MeshBasicMaterial({color:0xffd36b,toneMapped:false}));star.position.y=17.3;T_.add(star);XMAS.star=star;}
+      const tl=new THREE.PointLight(0xffc27a,0,38,1.6);tl.position.y=7;T_.add(tl);XMAS.treeLight=tl;
       const N=360,tb=new THREE.InstancedMesh(bulbG,new THREE.MeshBasicMaterial({toneMapped:false}),N);
-      for(let i=0;i<N;i++){const h=1.8+i/N*14.2,r=Math.max(0.35,5.35*(1-(h-1.6)/15.2))+0.08,a=i*2.399;v.set(Math.cos(a)*r,h,Math.sin(a)*r);m4.compose(v,q,sc.set(1.5,1.5,1.5));tb.setMatrixAt(i,m4);c.setHex(PAL[(i*7)%PAL.length]);tb.setColorAt(i,c);}
+      for(let i=0;i<N;i++){const h=2.2+i/N*14.6,k_=(h-3.0)/13.0,r=Math.max(0.4,4.9*(1-Math.max(0,k_))+.5)*.9,a=i*2.399;v.set(Math.cos(a)*r,h,Math.sin(a)*r);m4.compose(v,q,sc.set(1.5,1.5,1.5));tb.setMatrixAt(i,m4);c.setHex(PAL[(i*7)%PAL.length]);tb.setColorAt(i,c);}
       T_.add(tb);XMAS.treeBulbs=tb;
       const gifts=[[2.2,0.4,0xb3262e],[-2.4,1.1,0x1f6b3e],[0.6,-2.6,0xc79a3a],[-1.2,2.3,0x2d5ea8],[2.6,-1.6,0xe8e2d4],[-2.9,-1.0,0xb3262e]];
       for(const [gx,gz,col] of gifts){const s_=0.7+((gx*7+gz*3)%3+3)%3*0.18;const b=new THREE.Mesh(new THREE.BoxGeometry(s_,s_*0.8,s_),new THREE.MeshStandardMaterial({color:col,roughness:.6}));b.position.set(gx,s_*0.4,gz);b.rotation.y=gx;b.castShadow=true;T_.add(b);
@@ -2964,7 +2977,7 @@ function buildXmas(){if(XMAS)return;const g=new THREE.Group();g.visible=false;ci
   const SN=1400,geo=new THREE.BufferGeometry(),arr=new Float32Array(SN*3);for(let i=0;i<SN;i++){arr[i*3]=(Math.random()-0.5)*60;arr[i*3+1]=Math.random()*26;arr[i*3+2]=(Math.random()-0.5)*60;}
   geo.setAttribute('position',new THREE.BufferAttribute(arr,3));
   const {c:fc,g:fg}=makeCanvas(32,32);const rg=fg.createRadialGradient(16,16,0,16,16,16);rg.addColorStop(0,'rgba(255,255,255,1)');rg.addColorStop(0.5,'rgba(255,255,255,.7)');rg.addColorStop(1,'rgba(255,255,255,0)');fg.fillStyle=rg;fg.fillRect(0,0,32,32);
-  const snow=new THREE.Points(geo,new THREE.PointsMaterial({size:0.22,map:texFrom(fc),transparent:true,depthWrite:false,opacity:.9,fog:true}));snow.frustumCulled=false;snow.visible=false;scene.add(snow);XMAS.snow=snow;}
+  const snow=new THREE.Points(geo,new THREE.PointsMaterial({size:0.16,map:texFrom(fc),transparent:true,depthWrite:false,opacity:.9,fog:true}));snow.frustumCulled=false;snow.visible=false;scene.add(snow);XMAS.snow=snow;}
 function xmasSolid(){if(XMAS&&XMAS.tree&&xmasOn())addSolid(XMAS.tree.x,XMAS.tree.z,4.8);}
 function updateXmas(dt){if(!XMAS)return;const on=xmasOn();
   if(on!==XMAS.on){XMAS.on=on;XMAS.g.visible=on;buildSolids();}
@@ -2972,9 +2985,10 @@ function updateXmas(dt){if(!XMAS)return;const on=xmasOn();
   if(!on)return;
   if(sn){const a=XMAS.snow.geometry.attributes.position,P=a.array,cx=camera.position.x,cy=camera.position.y,cz=camera.position.z,tt=performance.now()*0.0006;
     for(let i=0;i<P.length;i+=3){P[i+1]-=dt*(1.1+(i%7)*0.12);P[i]+=Math.sin(tt+i)*dt*0.35;
-      if(P[i+1]<cy-10){P[i+1]+=26;}let dx=P[i]-cx,dz=P[i+2]-cz;if(dx>30)P[i]-=60;else if(dx<-30)P[i]+=60;if(dz>30)P[i+2]-=60;else if(dz<-30)P[i+2]+=60;if(P[i+1]>cy+16)P[i+1]-=26;}
+      if(P[i+1]<cy-10){P[i+1]+=26;}{const ex=P[i]-cx,ey=P[i+1]-cy,ez=P[i+2]-cz;if(ex*ex+ey*ey+ez*ez<4){P[i]+=ex>0?3:-3;P[i+2]+=ez>0?3:-3;}}let dx=P[i]-cx,dz=P[i+2]-cz;if(dx>30)P[i]-=60;else if(dx<-30)P[i]+=60;if(dz>30)P[i+2]-=60;else if(dz<-30)P[i+2]+=60;if(P[i+1]>cy+16)P[i+1]-=26;}
     a.needsUpdate=true;}
   if(XMAS.star)XMAS.star.rotation.y+=dt*0.6;
+  {const h_=nowHour(),night=SETTINGS.cycle?sstep(17.5,19,h_)+(1-sstep(5.5,7,h_)):0;if(XMAS.treeLight)XMAS.treeLight.intensity=night*55*(INT.active?0:1);if(XMAS.treeSnow){const sv=xmasSnow();for(const m_ of XMAS.treeSnow)m_.visible=sv;}}
   XMAS.tw-=dt;if(XMAS.tw<=0&&XMAS.treeBulbs&&!INT.active){XMAS.tw=0.18;const b=XMAS.treeBulbs,c=new THREE.Color(),PAL=[0xffe2a8,0xff4d4d,0x58e07a,0xffc94d,0x6fb8ff];
     for(let k=0;k<26;k++){const i=(Math.random()*b.count)|0;c.setHex(PAL[(Math.random()*PAL.length)|0]).multiplyScalar(Math.random()<0.25?0.35:1);b.setColorAt(i,c);}b.instanceColor.needsUpdate=true;}
   if(XMAS.tree&&started&&!INT.active&&SND.on){XMAS.jing-=dt;const d=Math.hypot(camera.position.x-XMAS.tree.x,camera.position.z-XMAS.tree.z);if(XMAS.jing<=0&&d<46){XMAS.jing=38+Math.random()*24;sfxJingle(XMAS.tree.x,XMAS.tree.z);}}}

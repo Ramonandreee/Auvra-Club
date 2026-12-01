@@ -2,6 +2,16 @@
 
 Registro de versões da documentação de pré-produção. Segue versionamento semântico de documento (Major.Minor).
 
+## 2.35.5 — 2026-12-01
+- **feat(town): Natal revisado.**
+  - **Árvore em frente à Bolsa:**
+    - 11 camadas de galhos com pontas caídas e tom de abeto variado, no lugar de 5 cones empilhados;
+    - 150 bolas de vidro (vermelho, dourado e prata) que refletem o céu;
+    - estrela dourada de 5 pontas;
+    - neve nas pontas das camadas nos dias de neve.
+  - **À noite:** a árvore acende uma luz quente que ilumina a praça e as fachadas em volta. Ela desliga dentro dos prédios.
+  - **Neve:** flocos menores e afastados da câmera, sem as "bolas" brancas que apareciam perto da lente.
+
 ## 2.35.4 — 2026-12-01
 - **fix(town): linha do cabelo.**
   - **Corte "curto" e os demais:** a borda dos fios usa transparência pontilhada (`alphaHash`) no lugar do recorte seco, e a franja parece de fios em vez de serrilhada. Fica desligada na qualidade baixa.
