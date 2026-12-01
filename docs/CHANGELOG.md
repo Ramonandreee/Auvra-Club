@@ -2,6 +2,9 @@
 
 Registro de versões da documentação de pré-produção. Segue versionamento semântico de documento (Major.Minor).
 
+## 2.38.1 — 2026-12-01
+- **feat(town): folhas e casca fotográficas nas árvores** (geradas no ChatGPT). As folhas são um cacho recortado com fundo transparente: a borda foi limpa e a textura virou um WebP de 512 px (~75 KB). A casca é sem emenda, com 256×512 px. Se não carregarem, o jogo usa as texturas geradas por código.
+
 ## 2.38.0 — 2026-12-01
 - **feat(town): árvores de verdade e rua com detalhes de Nova York.**
   - **Árvores:** as bolas verdes de baixo polígono foram substituídas por árvores com tronco com casca, galhos e copa feita de cachos de folhas recortadas. Há 3 formatos, e cada árvore tem giro, tamanho e tom de verde próprios. As folhas balançam com o vento e a sombra no chão sai recortada. O custo para o celular fica praticamente igual ao das árvores antigas (tudo instanciado).
