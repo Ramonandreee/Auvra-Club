@@ -101,3 +101,6 @@ Captura de movimento da **Universal Animation Library [Standard]**, de **Quatern
 Os modelos trazem 8 morphs gerados dos *targets* do MakeHuman (CC0): largura da cabeça, largura do queixo, volume do nariz e tamanho dos olhos (+/−).
 
 Para regenerar ou criar novos personagens: `tools/mh/README.md`.
+
+## Helicóptero (`tex/heli/`)
+`cabine.webp`: vista de dentro da cabine, gerada para o projeto no gerador de imagens do ChatGPT a pedido do dono do projeto, que detém os direitos de uso. Os vidros vieram em magenta e foram recortados para transparência; a imagem foi reduzida para 1536×768 em WebP. O exterior do helicóptero é modelado em código a partir de uma folha de vistas técnicas também gerada no ChatGPT (não incluída no jogo). Uso livre dentro do Auvra Club.
