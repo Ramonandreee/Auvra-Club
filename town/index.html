@@ -4805,7 +4805,7 @@ function storeExtras(){prop(-2.2,-0.3,'🛒','Prateleiras','Escolher e pagar no 
 
 /* ---- entrar / sair ---- */
 function enterInterior(spec){if(!openNow(spec)){closedNotice(spec);return;}if(!INT.active&&!spec.noFx&&!spec.roof&&started){spec.noFx=1;enterWithDoor(spec,()=>enterInterior(spec));return;}if(window.joyUnlock)joyUnlock();if(hero)hero.sit=null;if(INT.active)exitInterior();INT.sitSpots=[];INT.ticker=false;viewIsNight=null;if(PCAR&&PCAR.driving)return;closeModal();cancelPlacing&&placing&&cancelPlacing();document.getElementById('tray').classList.remove('on');
-  INT.active=spec;INT.back={x:hero.x,y:hero.y,yaw:CAM.yaw,dist:CAM.dist,pitch:CAM.pitch};INT.obst=[];INT.props=[];INT.people=[];INT.spin=[];INT.spinFast=[];INT.seats=[];INT.talkP=null;
+  INT.active=spec;INT._dm=null;INT.back={x:hero.x,y:hero.y,yaw:CAM.yaw,dist:CAM.dist,pitch:CAM.pitch};INT.obst=[];INT.props=[];INT.people=[];INT.spin=[];INT.spinFast=[];INT.seats=[];INT.talkP=null;
   if(spec.roof){IORIG.x=spec.ox;IORIG.z=spec.oz;HEROY=spec.y;} // heliponto: no topo real do prédio, com a cidade à vista
   const keep=new Set([sun,sun.target,hemi,camera,heroMesh,REMOTE_G]);INT.hidden=[];if(!spec.roof)for(const o of scene.children)if(!keep.has(o)&&o.visible){INT.hidden.push(o);o.visible=false;}
   INT.group=new THREE.Group();INT.group.position.set(IORIG.x,spec.roof?spec.y:0,IORIG.z);scene.add(INT.group);const B=new Batch();
@@ -4837,7 +4837,7 @@ function buildOffice(B,spec){const I=imat(),co=spec.co,n=NICHE[co.niche];const s
   obst(cx-2.4,cz+0.6,0.1,3.2);fPlant(B,cx+1.8,cz-1.2,1.2);prop(cx,cz+0.9,'💼','Sua mesa de CEO','Painel completo da empresa',()=>openCompany(co),1.6);
   const mx=-W/2+3.4,mz=-D/2+2.8;B.add(I.deskDark,xf(new THREE.BoxGeometry(3.2,0.06,1.4),mx,0.76,mz));B.add(I.metal,xf(new THREE.CylinderGeometry(0.08,0.12,0.74,8),mx,0.37,mz));obst(mx,mz,3.2,1.4);
   for(let i=0;i<3;i++)for(const s of [-1,1])B.add(I.fabric,xf(new THREE.BoxGeometry(0.48,0.5,0.48),mx-1.1+i*1.1,0.25,mz+s*1.05));
-  officeExtras(B,W,D,co);
+  officeExtras(B,W,D,co);officeDecor(B,W,D,co,desks);
   prop(mx,mz+1.4,'🗣️','Reunião de equipe','Otimiza a operação (custa energia, 1×/dia)',()=>{if(actImproveOps(co)){toast('📈 Reunião feita — operação melhorou');refreshHUD();}});
   // copa
   const kx=W/2-1.2,kz=D/2-3;B.add(I.kitchen,xf(new THREE.BoxGeometry(1.2,0.95,3),kx,0.475,kz));B.add(I.counter,xf(new THREE.BoxGeometry(1.25,0.05,3.05),kx,0.97,kz));B.add(I.black,xf(new THREE.BoxGeometry(0.4,0.5,0.35),kx,1.24,kz-0.6));obst(kx,kz,1.2,3);
@@ -4859,6 +4859,56 @@ function openEmployee(p){const e=p.e,co=p.co;if(!co||!co.employees.includes(e))r
       disposePerson(p.g);INT.group.remove(p.g);INT.people.splice(INT.people.indexOf(p),1);closeModal();toast(e.name+' foi desligado(a)');refreshHUD();}},
     {t:'↩ Voltar ao trabalho',fn:closeModal}]);}
 /* ---- sua sede (coworking): computador = freela, estante = cursos, telefone = banco, quadro = metas ---- */
+/* ---- detalhes de casa e escritório (no padrão das lojas): só decoração; obstáculos apenas onde a peça é grande ---- */
+function dm(c,r,m,e){const M_=INT._dm||(INT._dm={}),k=c+'_'+(r??.8)+'_'+(m||0)+'_'+(e||0);if(!M_[k]){M_[k]=std({color:c,roughness:r??.8,metalness:m||0,emissive:e?new THREE.Color(e):undefined,emissiveIntensity:e?1.2:0});INT.mats.push(M_[k]);}return M_[k];}
+function homeDecor(B,W,D,t,H,bx,bz,tvz){const I=imat(),L=-W/2,R=W/2,Bk=-D/2,F=D/2,warm=0xffe2b0;
+  // criado-mudo com abajur ao lado da cama
+  const nx=bx+1.15,nz=Bk+0.4;B.add(I.deskDark,xf(new THREE.BoxGeometry(0.45,0.5,0.4),nx,0.25,nz));B.add(dm(0x2a2622,.4,.6),xf(new THREE.CylinderGeometry(0.06,0.09,0.3,10),nx,0.65,nz));B.add(dm(0xf3e6c8,.9,0,warm),xf(new THREE.CylinderGeometry(0.12,0.17,0.2,14,1,true),nx,0.88,nz));
+  B.add(dm(0xd9cdb5,.8),xf(new THREE.BoxGeometry(0.16,0.03,0.12),nx+0.1,0.51,nz+0.05));
+  // tapete ao pé da cama e cortinas na janela
+  B.add(dm(t>=2?0x6a4a36:0x4a5566,.98),xf(new THREE.BoxGeometry(2.0,0.012,1.3),bx,0.008,bz+1.55));
+  const cur=dm(t>=3?0xd8ccb4:0x8a8e94,.98);for(const cx of [L+0.32,R-0.32])B.add(cur,xf(new THREE.BoxGeometry(0.55,H-0.45,0.06),cx,(H-0.45)/2+0.05,Bk+0.12));
+  B.add(dm(0x2a2622,.5,.6),xf(new THREE.BoxGeometry(W-0.3,0.04,0.04),0,H-0.35,Bk+0.14));
+  // livros na estante (3 prateleiras)
+  {const ex=R-0.47,ez=Bk+0.9;for(let sh=0;sh<3;sh++){let z=ez-0.48;const y=0.28+sh*0.45;B.add(I.deskDark,xf(new THREE.BoxGeometry(0.05,0.03,1.05),ex+0.02,y-0.13,ez));
+    while(z<ez+0.44){const w=0.04+((z*97+sh*13)%3+3)%3*0.012,h=0.22+((z*53+sh)%4+4)%4*0.025,col=[0x7a2a2a,0x2a3a5a,0xc9b48a,0x2f4a3a,0x1d1f23,0x8a6a3a][Math.abs(Math.round(z*31+sh*7))%6];
+      B.add(dm(col,.85),xf(new THREE.BoxGeometry(0.16,h,w),ex,y-0.12+h/2,z));z+=w+0.006;}}}
+  // cozinha: armários altos, cooktop, pia e chaleira
+  {const kl=t<2?1.6:2.6,kx=R-0.42,kz=F-0.35-kl/2;B.add(I.kitchen,xf(new THREE.BoxGeometry(0.38,0.7,kl),R-0.2,1.95,kz));for(let k=-1;k<=1;k+=2)B.add(dm(0xb9b2a4,.3,.8),xf(new THREE.BoxGeometry(0.02,0.04,0.25),R-0.4,1.7,kz+k*kl/4));
+    B.add(dm(0x101114,.2,.2),xf(new THREE.BoxGeometry(0.5,0.012,0.55),kx,0.972,kz-kl/2+0.4));for(const [ox,oz] of [[-0.12,-0.13],[0.12,0.13]])B.add(dm(0x3a3a3c,.6),xf(new THREE.TorusGeometry(0.07,0.01,6,16),kx+ox,0.982,kz-kl/2+0.4+oz,0,Math.PI/2));
+    B.add(dm(0xb8bec4,.25,.9),xf(new THREE.BoxGeometry(0.42,0.02,0.4),kx,0.97,kz+kl/2-0.4));B.add(dm(0xb8bec4,.25,.9),xf(new THREE.CylinderGeometry(0.015,0.015,0.3,8),kx+0.18,1.12,kz+kl/2-0.4));
+    B.add(dm(0xc23a2e,.4,.3),xf(new THREE.CylinderGeometry(0.08,0.1,0.18,12),kx-0.1,1.06,kz));}
+  // sala: mesa de centro e luminária de pé (casas maiores)
+  if(t>=1){B.add(I.deskDark,xf(new THREE.BoxGeometry(0.55,0.36,1.0),L+1.85,0.18,tvz));obst(L+1.85,tvz,0.55,1.0);B.add(dm(0xd9cdb5,.7),xf(new THREE.BoxGeometry(0.3,0.04,0.22),L+1.85,0.38,tvz+0.2));
+    const lz=tvz+1.45;B.add(dm(0x2a2622,.4,.7),xf(new THREE.CylinderGeometry(0.02,0.02,1.55,8),L+2.75,0.78,lz));B.add(dm(0x2a2622,.4,.7),xf(new THREE.CylinderGeometry(0.16,0.16,0.03,14),L+2.75,0.02,lz));B.add(dm(0xf3e6c8,.9,0,warm),xf(new THREE.CylinderGeometry(0.16,0.22,0.28,14,1,true),L+2.75,1.6,lz));}
+  // cabideiro perto da porta e quadro do skyline
+  {const hx=-1.0,hz=F-0.32;B.add(dm(0x3a2a1e,.6),xf(new THREE.CylinderGeometry(0.025,0.03,1.75,8),hx,0.88,hz));B.add(dm(0x3a2a1e,.6),xf(new THREE.CylinderGeometry(0.2,0.2,0.03,12),hx,0.02,hz));
+    B.add(dm(0x2b2f38,.95),xf(new THREE.BoxGeometry(0.34,0.7,0.12),hx,1.3,hz-0.08));B.add(dm(0x7a1e2a,.95),xf(new THREE.BoxGeometry(0.1,0.5,0.06),hx+0.12,1.45,hz-0.12));}
+  {const {c,g}=makeCanvas(256,160);const gr=g.createLinearGradient(0,0,0,160);gr.addColorStop(0,'#1b2a44');gr.addColorStop(.7,'#d98a4a');gr.addColorStop(1,'#2a2018');g.fillStyle=gr;g.fillRect(0,0,256,160);
+    g.fillStyle='#14161b';let x=0;while(x<256){const w=10+((x*7)%17),h=40+((x*13)%70);g.fillRect(x,160-h,w,h);x+=w+2;}const pm=std({map:texFrom(c),roughness:.7});INT.mats.push(pm);
+    const ax=L+2.5;B.add(I.gold,xf(new THREE.BoxGeometry(1.08,0.72,0.04),ax,1.75,F-0.03));B.add(pm,xf(new THREE.PlaneGeometry(1.0,0.64),ax,1.75,F-0.06,Math.PI));}
+  // luz quente no teto
+  B.add(dm(0xfff2d8,.5,0,0xffe2b0),xf(new THREE.CylinderGeometry(0.28,0.28,0.04,20),0,H-0.03,0));}
+function officeDecor(B,W,D,co,desks){const I=imat(),L=-W/2,R=W/2,Bk=-D/2,F=D/2,gold=0xd1a64a;
+  // recepção: parede de ripas de madeira atrás do logo + faixa de luz, piso de madeira na área de entrada
+  B.add(dm(0x6a4a32,.7),xf(new THREE.BoxGeometry(0.05,2.8,5.2),L+0.03,1.4,F-3.2));for(let k=0;k<20;k++)B.add(dm(0x4a3222,.7),xf(new THREE.BoxGeometry(0.06,2.8,0.04),L+0.06,1.4,F-5.7+k*0.26));
+  B.add(dm(0xffe2a8,.4,0,0xffd08a),xf(new THREE.BoxGeometry(0.04,0.04,4.6),L+0.08,1.82,F-3.2));
+  B.add(dm(0x8a6a4a,.75),xf(new THREE.BoxGeometry(7,0.012,5),L+3.6,0.008,F-2.6));
+  // espera: sofá, mesinha e revista
+  fSofa(B,L+5.6,F-0.6,Math.PI,2.2);B.add(I.deskDark,xf(new THREE.BoxGeometry(1.0,0.35,0.5),L+5.6,0.175,F-1.6));obst(L+5.6,F-1.6,1.0,0.5);B.add(dm(0xc9a24a,.5),xf(new THREE.BoxGeometry(0.3,0.02,0.22),L+5.5,0.36,F-1.6));
+  // mesas: divisória, caneca e pilha de papel
+  const div=dm(0x3a4656,.95),mugC=[0xe9e4da,0x2a3a5a,0x8a2a2a];desks.forEach((d,i)=>{const x=d.sx,z=d.sz+0.7;B.add(div,xf(new THREE.BoxGeometry(1.5,0.42,0.04),x,1.0,z+0.42));
+    B.add(dm(mugC[i%3],.5),xf(new THREE.CylinderGeometry(0.04,0.035,0.1,10),x+0.55,0.83,z-0.05));if(i%2)B.add(dm(0xf2efe6,.9),xf(new THREE.BoxGeometry(0.21,0.05,0.3),x-0.55,0.8,z));});
+  // estante com pastas e quadro branco na parede esquerda
+  B.add(I.deskDark,xf(new THREE.BoxGeometry(0.36,2.0,2.4),L+0.22,1.0,-0.6));obst(L+0.22,-0.6,0.36,2.4);for(let sh=0;sh<4;sh++)for(let k=0;k<9;k++)B.add(dm([0x2a3a5a,0x7a2a2a,0xc9b48a,0x1d1f23][(sh+k)%4],.8),xf(new THREE.BoxGeometry(0.28,0.32,0.08),L+0.42,0.3+sh*0.46,-1.6+k*0.23));
+  {const {c,g}=makeCanvas(384,192);g.fillStyle='#f4f4f0';g.fillRect(0,0,384,192);g.strokeStyle='#2a6ac8';g.lineWidth=3;g.beginPath();g.moveTo(30,150);g.lineTo(110,120);g.lineTo(190,130);g.lineTo(270,70);g.lineTo(350,40);g.stroke();
+    g.fillStyle='#c83a2a';g.font='bold 22px system-ui,sans-serif';g.fillText('Metas do trimestre',24,34);g.fillStyle='#333';g.font='16px system-ui,sans-serif';['• +20% vendas','• 2 contratações','• operação > 70%'].forEach((t,i)=>g.fillText(t,24,62+i*22));
+    const wm=std({map:texFrom(c),roughness:.4});INT.mats.push(wm);B.add(dm(0xb8bec4,.3,.8),xf(new THREE.BoxGeometry(0.04,1.3,2.5),L+0.04,1.6,Bk+2.8));B.add(wm,xf(new THREE.PlaneGeometry(2.4,1.2),L+0.07,1.6,Bk+2.8,Math.PI/2));}
+  // impressora e bebedouro perto da copa
+  B.add(dm(0xd8d8d4,.5),xf(new THREE.BoxGeometry(0.6,0.5,0.5),R-0.5,0.7,F-5.4));B.add(dm(0x6a6e74,.5),xf(new THREE.BoxGeometry(0.5,0.45,0.45),R-0.5,0.22,F-5.4));obst(R-0.5,F-5.4,0.6,0.5);
+  B.add(dm(0xe9e9e6,.4),xf(new THREE.BoxGeometry(0.34,1.0,0.34),R-0.45,0.5,F-6.4));B.add(dm(0x6fb8ff,.1,0),xf(new THREE.CylinderGeometry(0.14,0.14,0.42,14),R-0.45,1.2,F-6.4));obst(R-0.45,F-6.4,0.4,0.4);
+  // quadros na parede da porta
+  [[W/4-1.2,0x2a4a6a],[W/4+0.4,0x8a3a2a]].forEach(([ax,col])=>{B.add(I.gold,xf(new THREE.BoxGeometry(1.1,0.8,0.04),ax,1.8,F-0.03));B.add(dm(col,.6),xf(new THREE.PlaneGeometry(1.0,0.7),ax,1.8,F-0.06,Math.PI));});}
 /* ---- concorrente: só a recepção ---- */
 function buildRivalLobby(B,spec){const I=imat(),r=spec.rv;const W=12,D=9;buildRoom(B,W,D,I.marbleF,{wall:I.wallDark});
   B.add(I.deskDark,xf(new THREE.BoxGeometry(3,1.05,0.8),0,0.525,-1));obst(0,-1,3,0.8);const sm=std({map:signTex(r.name,'#7a1e1e','#fbeee6'),roughness:.5});INT.mats.push(sm);B.add(sm,xf(new THREE.PlaneGeometry(4.4,0.82),0,2.4,-D/2+0.06));
@@ -4896,6 +4946,7 @@ function buildHome0(B,spec){const I=imat(),a=S.assets||{},guest=!!(spec&&spec.gu
   if(lv>=1)B.add(I.rug,xf(new THREE.BoxGeometry(Math.min(3,W*0.35),0.01,2),0.3,0.01,Math.min(0.6,D*0.1)));
   if(lv>=2)for(let i=0;i<Math.min(lv-1,2);i++){const ax=(i?1:-1)*W/4,pm=std({color:[0x8a3a2a,0x2a4a6a][i],roughness:.6});INT.mats.push(pm);B.add(I.gold,xf(new THREE.BoxGeometry(1.34,1.0,0.04),ax,1.75,F-0.03));B.add(pm,xf(new THREE.PlaneGeometry(1.2,0.86),ax,1.75,F-0.06,Math.PI));}
   const want=lv*2+(t>=2?2:0),spots=[[L+2.6,Bk+0.45],[R-0.45,F-0.45],[L+0.45,Bk+2.85],[R-0.45,Bk+1.9],[-1.2,F-0.45],[L+0.45,F-1.6],[R-0.45,Bk+3.4],[L+3.5,Bk+0.45]];let n=0;
+  if(!guest)homeDecor(B,W,D,t,t>=3?4.2:3.1,bx,bz,tvz);
   for(const [x,z] of spots){if(n>=want)break;if(Math.abs(x)>W/2-0.3||Math.abs(z)>D/2-0.3)continue;if(INT.obst.some(o=>x+0.3>o.x0&&x-0.3<o.x1&&z+0.3>o.z0&&z-0.3<o.z1))continue;if(INT.props.some(pp=>Math.hypot(pp.x-x,pp.z-z)<0.7))continue;fPlant(B,x,z,1.1+lv*0.1);n++;}}
 function contactsLife(){for(const c of contacts){if(c.rel<22||!chance(0.14))continue;const f=c.name.split(' ')[0];
     if(c.kind==='investor'||c.kind==='trader'){ensureMk();const s=pick(STOCKS.filter(x=>x.t!=='NX500'));const good=chance(0.6);S.mk.tips[s.t]={k:good?0.01:-0.009,until:S.day+2};inbox(f,(good?'Compra '+s.t+' antes de quinta. Confia.':'Sai da '+s.t+'. Notícia ruim chegando.'),c.ico);}

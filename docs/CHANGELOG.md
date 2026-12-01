@@ -2,6 +2,21 @@
 
 Registro de versões da documentação de pré-produção. Segue versionamento semântico de documento (Major.Minor).
 
+## 2.37.0 — 2026-12-01
+- **feat(town): casa e escritório da empresa com mais detalhes, no padrão das lojas.**
+  - **Casa (todas as categorias):**
+    - criado-mudo com abajur aceso, tapete ao pé da cama e cortinas na janela;
+    - livros de verdade nas 3 prateleiras da estante;
+    - cozinha com armários altos, cooktop, pia com torneira e chaleira;
+    - cabideiro com casaco perto da porta, quadro do skyline e luz quente no teto;
+    - a partir do apartamento: mesa de centro e luminária de pé na sala.
+  - **Escritório:**
+    - parede de ripas de madeira atrás do logo, com faixa de luz, e piso de madeira na entrada;
+    - área de espera com sofá e mesinha;
+    - divisória, caneca e papéis em cada mesa;
+    - estante de pastas, quadro branco com as metas do trimestre, impressora, bebedouro e quadros na parede da porta.
+  - Só decoração: só as peças grandes bloqueiam a passagem, e os pontos de interação continuam alcançáveis.
+
 ## 2.36.0 — 2026-12-01
 - **feat(town): texturas da cidade feitas com o ChatGPT.** Seis materiais sem emenda (asfalto, calçada em placas, calcário, granito, mármore e concreto), cerca de 370 KB no total, viram detalhe de superfície que multiplica a cor já existente:
   - **Chão:** asfalto nas ruas e placas de concreto nas calçadas e praças, escolhidos pelo tom do piso e projetados no espaço do mundo. O detalhe fica nítido de perto, onde antes o chão era uma imagem única e borrada, e some com a distância, sem padrão repetido.
