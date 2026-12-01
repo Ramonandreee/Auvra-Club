@@ -2,6 +2,14 @@
 
 Registro de versões da documentação de pré-produção. Segue versionamento semântico de documento (Major.Minor).
 
+## 2.39.0 — 2026-12-01
+- **feat(town): fachadas de loja variadas.**
+  - **8 tipos de loja de rua:** café, banco, farmácia, delicatessen, moda, floricultura, pizzaria e eletrônicos. Cada um tem letreiro com marca fictícia (Café Aurora, Halden Bank, Clarke Pharmacy, Corner Market, Maison Vell, Petal & Stem, Nonna's Pizza, Volt e outras) e vitrine temática: balcão e luminárias, caixa eletrônico, prateleiras e cruz verde, caixotes de frutas e "OPEN 24H", manequins, baldes de flores, forno e pizza, telas.
+  - **4 combinações de fachada,** sorteadas por prédio, para a rua não repetir a mesma loja.
+  - **Toldos 3D por loja,** alinhados com a vitrine e na cor da marca (listrados quando a marca tem duas ou três cores). Bancos e farmácias ficam sem toldo.
+  - **À noite,** as vitrines acendem na cor de cada loja e os letreiros brilham (as telas ficam azuis, e o "OPEN" e a cruz da farmácia ficam neon).
+  - O texto dos letreiros é desenhado já compensando a proporção da textura, para não sair esticado.
+
 ## 2.38.1 — 2026-12-01
 - **feat(town): folhas e casca fotográficas nas árvores** (geradas no ChatGPT). As folhas são um cacho recortado com fundo transparente: a borda foi limpa e a textura virou um WebP de 512 px (~75 KB). A casca é sem emenda, com 256×512 px. Se não carregarem, o jogo usa as texturas geradas por código.
 
