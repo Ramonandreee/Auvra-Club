@@ -2,6 +2,13 @@
 
 Registro de versões da documentação de pré-produção. Segue versionamento semântico de documento (Major.Minor).
 
+## 2.40.0 — 2026-12-01
+- **feat(town): metrô de verdade.** As 8 entradas viraram estações: perto da escada aparece **Descer**. Cada estação leva o nome da rua transversal mais próxima.
+  - **Plataforma:** azulejos brancos com faixa de mosaico e o nome da estação, trilhos com dormentes, colunas verdes de aço, faixa amarela na borda, bancos (dá para sentar), luminárias, túneis nos dois lados, mapa da linha, a escada de volta para a rua e passageiros esperando. Não dá para cair nos trilhos.
+  - **Viagem:** no mapa (ou na borda da plataforma) você escolhe a estação. A passagem custa $3 e vale para qualquer estação, e a viagem leva de 3 a 6 minutos de jogo, conforme a distância. O trem de 3 vagões de aço, com janelas acesas e faixa colorida, chega desacelerando e abre as portas. Você embarca e desce na outra estação, onde vê o trem fechar as portas e partir. Ao subir a escada, sai na rua da estação de destino.
+  - De vez em quando passa um trem direto pela plataforma.
+  - O metrô entrou no "Como jogar".
+
 ## 2.39.1 — 2026-12-01
 - **feat(town): portaria própria na entrada dos prédios.** A porta não fica mais por cima de uma vitrine. O trecho central da fachada virou portaria: revestimento de pedra (granito nas torres, calcário nos residenciais), pilastras, cornija e rodapé, arandelas douradas e, nas torres e residenciais, bandeira de vidro sobre a porta e marquise. A bandeira acende à noite como saguão iluminado. Os toldos das lojas deixam de aparecer nesse trecho. Nas lojas com entrada própria, a portaria é mais estreita e mantém o letreiro e o toldo da loja.
 
