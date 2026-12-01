@@ -2,6 +2,13 @@
 
 Registro de versões da documentação de pré-produção. Segue versionamento semântico de documento (Major.Minor).
 
+## 2.36.0 — 2026-12-01
+- **feat(town): texturas da cidade feitas com o ChatGPT.** Seis materiais sem emenda (asfalto, calçada em placas, calcário, granito, mármore e concreto), cerca de 370 KB no total, viram detalhe de superfície que multiplica a cor já existente:
+  - **Chão:** asfalto nas ruas e placas de concreto nas calçadas e praças, escolhidos pelo tom do piso e projetados no espaço do mundo. O detalhe fica nítido de perto, onde antes o chão era uma imagem única e borrada, e some com a distância, sem padrão repetido.
+  - **Fachadas:** calcário, concreto, granito ou mármore conforme o estilo do prédio, só na parede. O vidro fica de fora, porque o mapa de metal marca as janelas.
+  - **Pedras soltas:** frades, bases e pedestais usam projeção triplanar.
+  - Fica desligado na qualidade baixa.
+
 ## 2.35.5 — 2026-12-01
 - **feat(town): Natal revisado.**
   - **Árvore em frente à Bolsa:**

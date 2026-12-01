@@ -86,6 +86,9 @@ Texturas de olho do MakeHuman (`brown`, `brownlight`, `green`, `blue`, `grey` �
 ## Tecidos (`tex/`)
 `la` (sarja de lã), `malha` (malha de algodão) e `couro` (couro granulado). São texturas geradas para o projeto no gerador de imagens do ChatGPT, a pedido do dono do projeto, que detém os direitos de uso dessas imagens. Foram tornadas sem emenda e reduzidas para 512 px. `*_n.jpg` são os mapas de relevo derivados delas. Uso livre dentro do Auvra Club.
 
+## Cidade (`tex/city/`)
+`asfalto`, `calcada`, `calcario`, `granito`, `marmore` e `concreto`: texturas geradas para o projeto no gerador de imagens do ChatGPT, a pedido do dono do projeto, que detém os direitos de uso. Foram tornadas sem emenda (a calçada já vinha alinhada à grade de placas) e reduzidas para 512 px. Uso livre dentro do Auvra Club.
+
 ## Pele em alta (`skin/`)
 `m1.jpg` e `f1.jpg` (2048 px): a pele CC0 do MakeHuman dessas pessoas, ampliada, com a região da cabeça refeita no gerador de imagens do ChatGPT a pedido do dono do projeto, que detém os direitos de uso. O mapa UV é o mesmo, conferido ponto a ponto (desvio ≤ 2 px). A fenda dos olhos volta ao original. `tex/pele_n.jpg` é o mapa de relevo de poros, gerado da mesma forma. Uso livre dentro do Auvra Club. `skin/npc/*.jpg` são as mesmas peles em 1024 px, usadas nas pessoas da rua.
 

@@ -1067,6 +1067,24 @@ function facade(kind){ // módulo 4 vãos x 4 andares (512px): cor + janelas ace
   const mk=c=>{const t=texFrom(c);return t;};const ns=mk(RM.c),nb=mk(BU.c);ns.colorSpace=THREE.NoColorSpace;nb.colorSpace=THREE.NoColorSpace;
   return {map:mk(A.c),emi:mk(E.c),rm:ns,bump:nb};}
 const ALL_MATS=new Set();function std(o){o=Object.assign({envMapIntensity:0.45},o);const m=new THREE.MeshStandardMaterial(o);m.userData.env=m.envMapIntensity;ALL_MATS.add(m);return m;}
+/* ---- detalhe de superfície da cidade (texturas feitas no ChatGPT, sem emenda): multiplica a cor existente.
+   'uv': nas fachadas, pela UV do módulo, só onde é parede (o canal de metal do mapa marca o vidro);
+   'world': triplanar no espaço do mundo (peças de pedra/concreto sem UV útil); 'ground': asfalto × calçada pela cor do piso. */
+const CTEX={};function cityTex(n){if(CTEX[n])return CTEX[n];const t=new THREE.TextureLoader().load('models/tex/city/'+n+'.jpg');t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.NoColorSpace;t.anisotropy=8;return CTEX[n]=t;}
+function cityDetail(m,mode,tex,scale,str,tex2,scale2){if(SETTINGS.quality==='baixa'||!m)return;const U={uDt:{value:cityTex(tex)},uDs:{value:scale},uDk:{value:str}};if(tex2){U.uDt2={value:cityTex(tex2)};U.uDs2={value:scale2};}
+  const prev=m.onBeforeCompile;m.onBeforeCompile=(sh,r)=>{if(prev)prev(sh,r);Object.assign(sh.uniforms,U);
+    if(mode!=='uv'){sh.vertexShader='varying vec3 vDWp;varying vec3 vDWn;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvDWp=(modelMatrix*vec4(transformed,1.)).xyz;vDWn=normalize(mat3(modelMatrix)*objectNormal);');
+      sh.fragmentShader='varying vec3 vDWp;varying vec3 vDWn;\n'+sh.fragmentShader;}
+    let code;
+    if(mode==='uv')code='{float wall=1.-texture2D(metalnessMap,vMapUv).b;float d=texture2D(uDt,vMapUv*uDs).r*2.;diffuseColor.rgb*=mix(1.,d,uDk*wall);}';
+    else if(mode==='world')code='{vec3 n=abs(vDWn);n/=n.x+n.y+n.z;float d=(texture2D(uDt,vDWp.zy*uDs).r*n.x+texture2D(uDt,vDWp.xz*uDs).r*n.y+texture2D(uDt,vDWp.xy*uDs).r*n.z)*2.;diffuseColor.rgb*=mix(1.,d,uDk);}';
+    else code='{float l=dot(diffuseColor.rgb,vec3(.299,.587,.114));float w=smoothstep(.2,.33,l);float a=texture2D(uDt,vDWp.xz*uDs).r,b=texture2D(uDt2,vDWp.xz*uDs2).r;float fade=1.-smoothstep(40.,110.,length(vDWp-cameraPosition));diffuseColor.rgb*=mix(1.,mix(a,b,w)*2.,uDk*fade);}';
+    sh.fragmentShader=sh.fragmentShader.replace('uniform vec3 diffuse;','uniform vec3 diffuse;uniform sampler2D uDt;uniform float uDs;uniform float uDk;'+(tex2?'uniform sampler2D uDt2;uniform float uDs2;':'')).replace('#include <map_fragment>','#include <map_fragment>\n'+code);};
+  m.customProgramCacheKey=()=>'cd_'+mode+'_'+tex+(tex2||'');m.needsUpdate=true;}
+function cityDetails(){
+  cityDetail(MAT.ground,'ground','asfalto',1/4,1.6,'calcada',1/6);
+  for(const [k,t,sc,st] of [['lime','calcario',4,1.4],['deco','calcario',4,1.3],['white','concreto',4,1.3],['shop','concreto',4,1.1],['granite','granito',5,1.4],['marble','marmore',2,1.3],['roof','concreto',3,1.4],['brick','concreto',5,.6],['loft','concreto',5,.6],['brown','calcario',4,.8]])cityDetail(MAT[k],'uv',t,sc,st);
+  cityDetail(MAT.stone,'world','calcario',1/2.5,1.4);cityDetail(MAT.marbleS,'world','marmore',1/2,1.3);cityDetail(MAT.granS,'world','granito',1/1.5,1.4);cityDetail(MAT.concrete,'world','concreto',1/2.5,1.4);}
 function initMaterials(){
   const fac=(k,o,mod,emi,bump)=>{const t=facade(k);const m=std(Object.assign({map:t.map,roughness:1,metalness:1,roughnessMap:t.rm,metalnessMap:t.rm,bumpMap:t.bump,bumpScale:bump??1.2,envMapIntensity:.55},o||{}));
     if(emi!==false){m.emissiveMap=t.emi;m.emissive=new THREE.Color(0xffffff);m.emissiveIntensity=0;NIGHT_MATS.push({mat:m,k:emi||1});}MAT[k]=m;MODS[k]=mod||[12,14.4];m.userData.k=k;return m;};
@@ -1087,6 +1105,7 @@ function initMaterials(){
   MAT.water=std({color:0x1e3b4d,roughness:.08,metalness:.7,envMapIntensity:1.2});
   MAT.ground=std({roughness:.92,envMapIntensity:.25});MAT.concrete=std({color:0x8d8a84,roughness:.9});
   MAT.flag=std({map:flagTex(),roughness:.8,side:THREE.DoubleSide});MAT.awning=std({color:0x2b4a36,roughness:.8});MAT.canopy=std({color:0x22201e,roughness:.5,metalness:.4});
+  cityDetails();
 }
 /* ---- reflexos: mapa de ambiente gerado a partir do céu atual (no lugar do "estúdio" genérico) ---- */
 let envScene=null,envMat=null,envRT=null,envTod=-1,pmremGen=null;
