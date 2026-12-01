@@ -2,6 +2,13 @@
 
 Registro de versões da documentação de pré-produção. Segue versionamento semântico de documento (Major.Minor).
 
+## 2.42.0 — 2026-12-01
+- **feat(town): helicóptero novo, desenhado pelo ChatGPT.**
+  - **Exterior:** modelado a partir das vistas técnicas geradas no ChatGPT. Fuselagem em seções, azul-marinho com parte de baixo grafite e faixa dourada que sobe da cabine até a cauda. Cabine envidraçada fumê com bolha no nariz e janelas laterais com batente da porta. Carenagem do motor com dois escapes cromados, rotor de 5 pás com pontas douradas e disco de giro. Cauda com rotor carenado (fenestron) de aro dourado e ventoinha de 10 pás girando, deriva com ponta dourada, estabilizador com placas nas pontas, esquis tubulares, luz de topo e antena.
+  - **Cabine:** a câmera de dentro usa a imagem da cabine do ChatGPT (painel com 3 telas, console, manche, couro caramelo e carbono). Os vidros são recortados e mostram a cidade real do jogo. A imagem fica presa ao helicóptero e a câmera acompanha a inclinação da cabine. Dá para olhar um pouco para os lados e para cima ou baixo, sem sair da cabine. À noite, o interior escurece.
+  - **Correção:** a câmera era atualizada um quadro antes do veículo andar, o que fazia a câmera de dentro "escorregar" na subida. Agora ela é atualizada depois.
+  - **Curvas mais suaves:** a inclinação máxima nas curvas caiu de cerca de 45° para 13°.
+
 ## 2.41.1 — 2026-12-01
 - **fix(town): passeio de helicóptero mais bonito.**
   - **Câmera de fora:** mais perto (13 m em vez de 24 m), com o helicóptero grande no quadro.
