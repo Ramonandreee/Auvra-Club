@@ -2354,9 +2354,9 @@ function texAvg(tex){if(!tex||!tex.image)return new THREE.Color(.5,.4,.35);if(AV
 // recolor no shader: a luminância da textura vira a cor escolhida (preserva partes claras como camisa/branco do olho)
 const FAB={},FAB_REP={la:7,malha:9,couro:5,pele:38};
 // pele em 2048 px com o rosto refeito no ChatGPT (mesmo mapa UV, conferido ponto a ponto); só no personagem do jogador
-const SKIN_HD={m1:1,f1:1},SKIN_T={},SKIN_CB={};
-function skinHD(id,cb){if(!SKIN_HD[id]||!fabOn())return null;const t=SKIN_T[id];if(t&&t.image)return t;(SKIN_CB[id]=SKIN_CB[id]||[]).push(cb);if(t)return null;
-  const n=SKIN_T[id]=new THREE.TextureLoader().load('models/skin/'+id+'.jpg',()=>{const L=SKIN_CB[id]||[];SKIN_CB[id]=[];for(const f of L)try{f();}catch(e){}});n.flipY=false;n.colorSpace=THREE.SRGBColorSpace;n.anisotropy=4;return null;}
+const SKIN_HD={m1:1,f1:1},SKIN_NPC={m1:1,f1:1},SKIN_T={},SKIN_CB={}; // SKIN_NPC: peles refeitas em 1024 px para as pessoas da rua (mesmo peso das originais)
+function skinHD(id,cb,npc){if(!(npc?SKIN_NPC:SKIN_HD)[id]||!fabOn())return null;const kk=(npc?'n:':'')+id,t=SKIN_T[kk];if(t&&t.image)return t;(SKIN_CB[kk]=SKIN_CB[kk]||[]).push(cb);if(t)return null;
+  const n=SKIN_T[kk]=new THREE.TextureLoader().load('models/skin/'+(npc?'npc/':'')+id+'.jpg',()=>{const L=SKIN_CB[kk]||[];SKIN_CB[kk]=[];for(const f of L)try{f();}catch(e){}});n.flipY=false;n.colorSpace=THREE.SRGBColorSpace;n.anisotropy=4;return null;}
 function fabTex(k,normal,rep){const id=k+(normal?'_n':'')+'@'+(rep||FAB_REP[k]);if(FAB[id])return FAB[id];const t=new THREE.TextureLoader().load('models/tex/'+k+(normal?'_n':'')+'.jpg');
   t.wrapS=t.wrapT=THREE.RepeatWrapping;const r=rep||FAB_REP[k];t.repeat.set(r,r);t.colorSpace=THREE.NoColorSpace;t.anisotropy=4;return FAB[id]=t;}
 const fabOn=()=>SETTINGS.quality!=='baixa';
@@ -2482,7 +2482,7 @@ function realStyle(g){const d=g.userData,r=d.real;if(!r)return;const L=d.look,pl
     if(/\.body$/.test(nm)){
       if(!player){if(!base.userData.npcScalp){let hcol=new THREE.Color(.05,.035,.025),hm=null;r.obj.traverse(q=>{if(q.isMesh&&/hair|short0|long0|bob|ponytail|braid|afro/i.test((q.userData.base||q.material).name||'')){hm=q;if(q.material.map)hcol=texAvg(q.material.map).clone().multiplyScalar(.8);}});
         if(!o.geometry.getAttribute('scalpM'))setScalp(o,scalpMask(o,hm,H));base.userData.npcScalp=1;}
-        if(!o.userData.npcSkin)o.userData.npcSkin=scalpMat(base,H,new THREE.Color(L.hair??0x2a2018).multiplyScalar(.8),.9);const m=o.userData.npcSkin,avg=texAvg(base.map),tgt=new THREE.Color(L.skin??PAL.skin[1]);m.userData.scalp.uScC.value.set(L.hair??0x2a2018).multiplyScalar(.8);
+        if(!o.userData.npcSkin)o.userData.npcSkin=scalpMat(base,H,new THREE.Color(L.hair??0x2a2018).multiplyScalar(.8),.9);const m=o.userData.npcSkin,avg=texAvg(base.map),tgt=new THREE.Color(L.skin??PAL.skin[1]);{const hd=skinHD(r.key.slice(0,2),()=>{if(g.userData.real===r)realStyle(g);},1);if(hd&&m.map!==hd){m.map=hd;m.needsUpdate=true;}}m.userData.scalp.uScC.value.set(L.hair??0x2a2018).multiplyScalar(.8);
         m.color.setRGB(cl(tgt.r/Math.max(.02,avg.r),.15,2.6),cl(tgt.g/Math.max(.02,avg.g),.15,2.6),cl(tgt.b/Math.max(.02,avg.b),.15,2.6));o.material=m;return;}
       if(!o.userData.ownGeo){o.geometry=o.geometry.clone();o.userData.ownGeo=1;setScalp(o,new Float32Array(o.geometry.attributes.position.count));}
       // tom de pele: a textura é levada à cor média escolhida (6 tons distintos em qualquer pessoa)
