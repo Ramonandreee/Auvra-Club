@@ -2,6 +2,15 @@
 
 Registro de versões da documentação de pré-produção. Segue versionamento semântico de documento (Major.Minor).
 
+## 2.43.0 — 2026-12-01
+- **feat(town): carros novos, desenhados pelo ChatGPT.**
+  - **6 carros novos** (sedã usado, sedã executivo, SUV de luxo, esportivo, supercarro e limusine), feitos a partir de folhas de vistas técnicas geradas no ChatGPT. Para cada folha, o jogo mede a silhueta lateral, a largura vista de cima, a seção vista de frente e de trás e as rodas, e monta a carroceria em fatias. A própria folha vira a textura: cada face usa a vista que olha para ela, então faróis, grades, frisos, vidros e lanternas são os desenhos do ChatGPT. As rodas são 3D, com o aro desenhado na folha.
+  - **Onde aparecem:** concessionária, sua garagem, o carro que você dirige, Rydr (X, Comfort e Black), jogadores online de carro e o trânsito: sedãs, SUVs, executivos pretos, esportivos e os táxis amarelos (o sedã pintado de amarelo, com luminoso no teto). Hatch, picape, van, caminhão, ônibus e moto seguem com os modelos antigos.
+  - **Pintura:** a textura tem uma máscara de pintura, então a pintura da garagem (8 cores) funciona em todos os carros e o trânsito ganha variedade de cores. Nos carros pretos repintados, o teto fica preto (acabamento em dois tons).
+  - **À noite:** faróis e lanternas da textura acendem.
+  - **Câmera de dentro:** cada carro tem o interior gerado no ChatGPT (couro caramelo no executivo, alcântara com amarelo no supercarro, bege na limusine…), com os vidros recortados para ver a rua real. Funciona no Rydr (botão de câmera) e, novo, no seu carro: um botão 👁️ aparece enquanto você dirige.
+  - Scripts de conversão em `tools/cars/`.
+
 ## 2.42.1 — 2026-12-01
 - **feat(town): heliponto de cobertura realista.**
   - **Estrutura:** a plataforma de aço fica sobre colunas com contraventamento, vigas de borda, longarinas por baixo e calha. As chapas de 1 m em volta foram trocadas por **rede de proteção inclinada**, com quadro e suportes, como nos helipontos de verdade.
