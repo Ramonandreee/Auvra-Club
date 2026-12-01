@@ -2306,6 +2306,8 @@ function realKeyFor(L){const g=(L.gender||(L.build==='B'?'f':'m'))==='f'?'f':'m'
   const c=new THREE.Color(L.skin??0xd8a888),si=PAL.skin.indexOf(L.skin),lum=si>=0?(si>=4?.1:.5):.3*c.r+.59*c.g+.11*c.b,hc=new THREE.Color(L.hair??0x332211);
   const gray=hc.r>.42&&Math.abs(hc.r-hc.b)<.08;let h=7;for(const ch of String(L.name||'')+String(L.top)+String(L.hair)+String(L.skin)+String(L.height)+String(L.topStyle)+String(L.pants))h=(Math.imul(h,31)+ch.charCodeAt(0))|0;
   h=Math.abs(h);const v=REAL_FORMAL.includes(L.topStyle)?'':'c';
+  if(L.mannequin)return g+'1'+(REAL_VAR[g][L.topStyle]??(REAL_FORMAL.includes(L.topStyle)?'':'c'));
+  if(!L.name&&REAL_VAR[g][L.topStyle])return g+'1'+REAL_VAR[g][L.topStyle]; // rua: jaqueta, polo, suéter, vestidos… na base m1/f1 (rosto, pele e cabelo são de cada um)
   if(L.name)return g+'1'+(REAL_VAR[g][L.topStyle]??v); // você e outros jogadores: uma base só por gênero (com a pele em alta), personalizada pelo editor — sem "pessoas prontas"
   const pool=lum<.36?['2','2','5']:gray?['4','4','1']:['1','3','5','1','3'];
   return g+pool[h%pool.length]+v;}
@@ -2476,9 +2478,12 @@ function realStyle(g){const d=g.userData,r=d.real;if(!r)return;const L=d.look,pl
     if(o.morphTargetDictionary){const set=(k,v)=>{const i=o.morphTargetDictionary[k];r.infl=r.infl||{};r.infl[k]=cl(v,0,1.7);if(i!=null)o.morphTargetInfluences[i]=r.infl[k];};
       const fw=(Number(L.faceWidth)||1)-1,jw=(Number(L.jaw)||1)-1,ns=(Number(L.nose)||1)-1,ey=(Number(L.eyes)||1)-1;
       set('fw+',fw/.17);set('fw-',-fw/.17*.8);set('jaw+',jw/.21*1.6);set('jaw-',-jw/.21*1.2);set('nose+',ns/.32*1.6);set('nose-',-ns/.32*1.3);set('eyes+',ey/.2);set('eyes-',-ey/.2*.8);}
+    if(L.mannequin){if(/\.body$/.test(nm)){o.material=MANQ_MAT;return;}if(/low-poly|eyebrow|eyelash|hair|short0|long0|bob|ponytail|braid|afro/i.test(nm)){o.visible=false;return;}}
     if(/\.body$/.test(nm)){
       if(!player){if(!base.userData.npcScalp){let hcol=new THREE.Color(.05,.035,.025),hm=null;r.obj.traverse(q=>{if(q.isMesh&&/hair|short0|long0|bob|ponytail|braid|afro/i.test((q.userData.base||q.material).name||'')){hm=q;if(q.material.map)hcol=texAvg(q.material.map).clone().multiplyScalar(.8);}});
-        if(!o.geometry.getAttribute('scalpM'))setScalp(o,scalpMask(o,hm,H));base.userData.npcScalp=scalpMat(base,H,hcol,.9);}o.material=base.userData.npcScalp;return;}
+        if(!o.geometry.getAttribute('scalpM'))setScalp(o,scalpMask(o,hm,H));base.userData.npcScalp=1;}
+        if(!o.userData.npcSkin)o.userData.npcSkin=scalpMat(base,H,new THREE.Color(L.hair??0x2a2018).multiplyScalar(.8),.9);const m=o.userData.npcSkin,avg=texAvg(base.map),tgt=new THREE.Color(L.skin??PAL.skin[1]);m.userData.scalp.uScC.value.set(L.hair??0x2a2018).multiplyScalar(.8);
+        m.color.setRGB(cl(tgt.r/Math.max(.02,avg.r),.15,2.6),cl(tgt.g/Math.max(.02,avg.g),.15,2.6),cl(tgt.b/Math.max(.02,avg.b),.15,2.6));o.material=m;return;}
       if(!o.userData.ownGeo){o.geometry=o.geometry.clone();o.userData.ownGeo=1;setScalp(o,new Float32Array(o.geometry.attributes.position.count));}
       // tom de pele: a textura é levada à cor média escolhida (6 tons distintos em qualquer pessoa)
       if(!o.userData.skinMat)o.userData.skinMat=scalpMat(base,H,hc,.92);const m=o.userData.skinMat,avg=texAvg(base.map),tgt=new THREE.Color(L.skin??PAL.skin[1]);
@@ -2709,11 +2714,13 @@ const ROLE_WARDROBE={
   headhunter:['social','luxo','saia'], tourist:['casual','esportivo','moletom'],
   worker:['social','casual','esportivo','moletom'], street:OUTFITS
 };
+const NPC_STYLES={m:['terno','camiseta','casual','polo','tricô','social','esportivo','moletom','alfaiataria','luxo'],f:['terno','camiseta','casual','polo','tricô','social','esportivo','moletom','vestido','saia']};
+const NPC_CASUAL={m:['camiseta','casual','polo','tricô','esportivo','moletom','social'],f:['camiseta','casual','polo','tricô','esportivo','moletom','vestido','saia']};
 function randomLook(r=Math.random,kind='street'){
   const pick=a=>a[Math.floor(r()*a.length)], range=(a,b)=>lerp(a,b,r());
   const build=r()<.48?'B':'A';
   let topStyle=pick(ROLE_WARDROBE[kind]??ROLE_WARDROBE.street);if(build==='A'&&['vestido','saia','gala'].includes(topStyle))topStyle=pick(['terno','social','casual','polo']);if(build==='B'&&topStyle==='smoking')topStyle='gala';
-  topStyle=REAL_FORMAL.includes(topStyle)?(build==='B'?'terno':pick(['terno','terno','alfaiataria','luxo'])):'camiseta'; // terno/tailleur ou camiseta e calça: as duas versões (simples e realista) vestem o mesmo
+  {const ok=NPC_STYLES[build==='B'?'f':'m'];if(!ok.includes(topStyle))topStyle=REAL_FORMAL.includes(topStyle)?'terno':pick(NPC_CASUAL[build==='B'?'f':'m']);} // só roupas que as versões simples e realista mostram igual
   const tailored=['terno','alfaiataria','luxo'].includes(topStyle);
   const top=pick(tailored?PAL.top.slice(0,4):PAL.top);
   const gray=r()<.14;
@@ -4262,20 +4269,65 @@ function buildBroker(B,spec){const I=imat(),b=brokerOf(spec.broker),W=14,D=11;bu
   prop(0,1.2,b.ico,'Plataforma '+b.n,S.inv&&S.inv.b===b.id?'Sua conta':'Ver condições',()=>openInvest(),1.5);}
 
 /* ---- lojas de roupa ---- */
-function buildShop(B,spec){const I=imat(),sh=SHOPS[spec.shop],W=14,D=11,lux=spec.shop==='verlaine'||spec.shop==='ravelle';buildRoom(B,W,D,lux?I.marbleF:I.wood,{wall:lux?I.wallDark:I.wall});
-  {const mir=std({color:0xdfe6ec,metalness:1,roughness:.04,envMapIntensity:1.6});INT.mats.push(mir);B.add(I.gold,xf(new THREE.BoxGeometry(0.06,2.3,1.2),W/2-0.04,1.25,1.4));B.add(mir,xf(new THREE.PlaneGeometry(1.05,2.15),W/2-0.08,1.25,1.4,-Math.PI/2));
-   prop(W/2-0.9,1.4,'🪞','Espelho','Como está o seu visual',()=>{const v=lookScore();modal('🪞','No espelho','<div class="kpis">'+kpi('Estilo',v+'/100','var(--gold)')+kpi('Nível',lookLabel(v))+'</div>'+(S.fresh===S.day?'<p class="small">🚿 Banho tomado hoje: +5 no estilo.</p>':'<p class="small">Dica: um banho em casa deixa você +5 mais arrumado(a) no dia.</p>'),[{t:'Ok',fn:closeModal}]);},1.2);fSofa(B,-W/2+1.2,2.2,Math.PI/2,2);}
-  const items=WARD.filter(w=>w[4]===spec.shop&&fits(w));const fem=genderOf()==='f';const rail=std({color:lux?0xc9a24a:0x8a8f96,metalness:.8,roughness:.3});INT.mats.push(rail);
-  for(let r=0;r<3;r++){const x=-W/2+2+r*3.4,z=-D/2+1.4;B.add(rail,xf(new THREE.BoxGeometry(2.6,0.04,0.04),x,1.55,z));for(const sx of [-1.3,1.3])B.add(rail,xf(new THREE.BoxGeometry(0.04,1.55,0.04),x+sx,0.775,z));
-    for(let k=0;k<9;k++){const c=new THREE.Color().setHSL(((r*9+k)*0.13)%1,lux?0.25:0.4,lux?0.25:0.35);B.add(std({color:c,roughness:.9}),xf(new THREE.BoxGeometry(0.06,0.85,0.42),x-1.15+k*0.29,1.1,z));}obst(x,z,2.8,0.6);}
-  const mir=std({color:0xd8e4ea,metalness:1,roughness:.05});INT.mats.push(mir);B.add(mir,xf(new THREE.PlaneGeometry(1.6,2.4),W/2-0.06,1.4,0,-Math.PI/2));
-  B.add(I.deskDark,xf(new THREE.BoxGeometry(2.4,1.0,0.7),W/2-2.2,0.5,D/2-3));obst(W/2-2.2,D/2-3,2.4,0.7);
-  const sm=std({map:signTex(sh.n,sh.col,'#f6f0e4'),roughness:.4});INT.mats.push(sm);B.add(sm,xf(new THREE.PlaneGeometry(6,1.12),2,3.2,-D/2+0.06));
-  // manequins vestindo as peças da loja
-  items.filter(w=>w[0]==='topStyle').slice(-3).forEach((w,i)=>{const x=-3+i*2.6,z=0.6;B.add(I.deskDark,xf(new THREE.CylinderGeometry(0.4,0.45,0.15,16),x,0.075,z));obst(x,z,0.9,0.9);
-    const g=buildPerson({...SHAPE,skin:0xdedad2,hair:0xdedad2,hairStyle:'careca',top:({basics:[0x6a7a8a,0x9a3a3a,0x3a5a7a],front:[0x2f5a8a,0x8a3a2a,0x5a6a3a],maiden:[0x2a3550,0x5a5e66,0x22262e],verlaine:[0xc9b79a,0x101114,0x3a2a3a],ravelle:[0x1a1d2a,0x0e0f12,0x5a1a2a]})[spec.shop][i],pants:0x23262c,topStyle:w[1],shoeStyle:fem?(w[3]>=4?'stiletto':'salto'):(w[3]>=4?'oxford':'sapato'),build:fem?'B':'A',acc:fem&&w[3]>=4?'pearls':'',beard:'não',iris:'castanho'});
-    g.position.set(x,0.15,z);g.rotation.y=0.3-i*0.3;INT.group.add(g);animPerson(g,0,0.016);
-    prop(x,z+1.0,'👔',itemName('topStyle',w[1]),money(w[2])+(owned('topStyle',w[1])?' · já é seu':''),()=>{const st_=INT.staffP;openShop(spec.shop,st_,w);},1.2);});}
+/* ---- LOJAS DE ROUPA: cada uma com o seu tema (básicos → alta-costura): araras com roupas de verdade penduradas,
+   manequins vestindo as peças da loja (modelo realista, pele de manequim), provadores, mesa de dobrados / vitrine de vidro, caixa. ---- */
+const MANQ_MAT=new THREE.MeshStandardMaterial({color:0xe7e3db,roughness:.42,metalness:0,envMapIntensity:.6});
+const SHOP_THEME={
+  basics:{floor:'wood',wall:'wall',rail:0x9aa0a6,pal:[0xf3f2ee,0xd9d8d3,0x8a8f96,0x2c3446,0xb33a3a,0x3a6a9a,0xe0c070,0x1d1f23],table:'stack',plant:1},
+  front:{floor:'carpet',wall:'brick',rail:0x26282c,pal:[0x2e3a52,0x46597a,0x5a6a3a,0x1a1a1a,0x7a4a2a,0xb08a5a,0x8a2a2a,0xe9e6df],table:'stack',shoes:1,plant:1},
+  maiden:{floor:'wood',wall:'wall',wains:1,rail:0x8a6a3a,pal:[0x2b2f38,0x1e2533,0x55585f,0xe9edf2,0x3b4a62,0x6b5a48,0xdfe7f2],table:'fabric',rug:0x3a2e28},
+  verlaine:{floor:'marbleF',wall:'wallDark',rail:0xc9a24a,pal:[0x101114,0xd8c49a,0x5a1a2a,0xf0ece2,0x2a3550,0x1d3a2e],table:'glass',rug:0x2a2026},
+  ravelle:{floor:'marbleF',wall:'wallDark',rail:0xc9a24a,pal:[0x0e0f12,0x5a1a2a,0x1a1d2a,0xc9b79a,0xefe9dc],table:'glass',rug:0x1e1a22}};
+function buildShop(B,spec){const I=imat(),sh=SHOPS[spec.shop],T=SHOP_THEME[spec.shop]||SHOP_THEME.basics,W=14,D=11,lux=spec.shop==='verlaine'||spec.shop==='ravelle';
+  buildRoom(B,W,D,I[T.floor]||I.wood,{wall:I[T.wall]||I.wall});INT.manq=[];
+  const M_={};const mt=(c,r,m)=>{const k=c+'_'+(r||.85)+'_'+(m||0);if(!M_[k]){M_[k]=std({color:c,roughness:r??.85,metalness:m||0});INT.mats.push(M_[k]);}return M_[k];};
+  const rail=mt(T.rail,.3,.8),wood=I.deskDark;
+  // roupa pendurada de lado no cabide (como numa arara de verdade): blusa, casaco, calça dobrada ou vestido
+  const garment=(x,y,z,ax,col,type)=>{const h={top:.62,coat:.98,pants:.48,dress:1.0}[type],w={top:.44,coat:.5,pants:.36,dress:.42}[type],m=mt(col,.92);
+    const along=ax==='z';const gx=along?.055:w,gz=along?w:.055;B.add(m,xf(new THREE.BoxGeometry(gx,h,gz),x,y-.06-h/2,z));
+    B.add(m,xf(new THREE.BoxGeometry(along?.07:w*.72,.05,along?w*.72:.07),x,y-.07,z));B.add(rail,xf(new THREE.BoxGeometry(along?.012:.012,.06,along?.012:.012),x,y-.02,z));};
+  const rack=(x0,z0,x1,z1,y,seed)=>{const ax=Math.abs(z1-z0)>Math.abs(x1-x0)?'z':'x',L=Math.hypot(x1-x0,z1-z0),n=Math.floor(L/.13);
+    B.add(rail,xf(new THREE.CylinderGeometry(.018,.018,L,8),(x0+x1)/2,y,(z0+z1)/2,0,ax==='z'?Math.PI/2:0,ax==='x'?Math.PI/2:0));
+    for(const t of [0,1]){const px=t?x1:x0,pz=t?z1:z0;B.add(rail,xf(new THREE.BoxGeometry(.035,y,.035),px,y/2,pz));}
+    let r=seed;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;const types=lux?['coat','dress','top','coat']:['top','top','pants','coat','top','dress'];
+    for(let i=0;i<n;i++){if(rnd()<.12)continue;const k=(i+.5)/n,gx=x0+(x1-x0)*k,gz=z0+(z1-z0)*k;const grp=Math.floor(i/5)%T.pal.length;garment(gx,y,gz,ax,T.pal[grp],types[Math.floor(rnd()*types.length)]);}
+    obst((x0+x1)/2,(z0+z1)/2,ax==='x'?L+.2:.6,ax==='z'?L+.2:.6);};
+  // 1) parede da esquerda: arara longa + prateleira alta de dobrados
+  rack(-W/2+.45,-D/2+1.6,-W/2+.45,D/2-2.2,1.62,7);
+  for(let z=-D/2+1.8;z<D/2-2.4;z+=.62){B.add(wood,xf(new THREE.BoxGeometry(.4,.04,.58),-W/2+.28,2.2,z));for(let s_=0;s_<3;s_++)B.add(mt(T.pal[(Math.round(z*3)+s_)%T.pal.length]),xf(new THREE.BoxGeometry(.32,.05,.42),-W/2+.3,2.25+s_*.055,z));}
+  // 2) vitrine (janela): duas araras baixas de costas para a rua
+  rack(-4.6,-D/2+1.0,-1.4,-D/2+1.0,1.45,11);rack(1.4,-D/2+1.0,4.6,-D/2+1.0,1.45,23);
+  // 3) provadores (parede da direita): cabines com cortina — abrem a coleção com o provador 3D
+  const cur=mt(lux?0x5a1a2a:0x2f3a46,.98);for(const [bz,open] of [[-3.3,0],[-1.6,1]]){B.add(wood,xf(new THREE.BoxGeometry(1.3,2.3,.06),W/2-.65,1.15,bz-.75));B.add(wood,xf(new THREE.BoxGeometry(1.3,2.3,.06),W/2-.65,1.15,bz+.75));
+    B.add(rail,xf(new THREE.CylinderGeometry(.015,.015,1.5,6),W/2-1.3,2.25,bz,0,Math.PI/2));B.add(cur,xf(new THREE.BoxGeometry(.05,2.1,open?.55:1.45),W/2-1.3,1.15,open?bz-.45:bz));obst(W/2-.65,bz,1.3,1.6);}
+  prop(W/2-1.8,-2.45,'🪞','Provador','Experimente as peças da loja no seu personagem',()=>{const st_=INT.staffP;openShop(spec.shop,st_);},1.3);
+  {const mir=std({color:0xdfe6ec,metalness:1,roughness:.04,envMapIntensity:1.6});INT.mats.push(mir);B.add(I.gold,xf(new THREE.BoxGeometry(0.06,2.3,1.2),W/2-0.04,1.25,1.2));B.add(mir,xf(new THREE.PlaneGeometry(1.05,2.15),W/2-0.08,1.25,1.2,-Math.PI/2));
+   prop(W/2-0.9,1.2,'🪞','Espelho','Como está o seu visual',()=>{const v=lookScore();modal('🪞','No espelho','<div class="kpis">'+kpi('Estilo',v+'/100','var(--gold)')+kpi('Nível',lookLabel(v))+'</div>'+(S.fresh===S.day?'<p class="small">🚿 Banho tomado hoje: +5 no estilo.</p>':'<p class="small">Dica: um banho em casa deixa você +5 mais arrumado(a) no dia.</p>'),[{t:'Ok',fn:closeModal}]);},1.2);}
+  // 4) centro: mesa de dobrados, rolos de tecido (alfaiataria) ou vitrine de vidro com joias (luxo)
+  const cx=-1.2,cz=-1.4;if(T.rug)B.add(mt(T.rug,.98),xf(new THREE.BoxGeometry(5.2,.012,3.4),0,.006,.9));
+  if(T.table==='glass'){for(const gx of [cx-1.1,cx+1.1]){B.add(wood,xf(new THREE.BoxGeometry(1.4,.78,.62),gx,.39,cz));B.add(I.glass,xf(new THREE.BoxGeometry(1.4,.26,.62),gx,.91,cz));
+      for(let k=0;k<5;k++){const ix=gx-.5+k*.25;B.add(I.gold,xf(new THREE.TorusGeometry(.035,.009,6,14),ix,.83,cz,0,Math.PI/2));B.add(mt(0x101114,.3,.4),xf(new THREE.BoxGeometry(.12,.02,.12),ix,.795,cz+.12));}obst(gx,cz,1.5,.75);}}
+  else{B.add(wood,xf(new THREE.BoxGeometry(2.6,.06,1.1),cx,.78,cz));for(const [lx,lz] of [[-1.2,-.48],[1.2,-.48],[-1.2,.48],[1.2,.48]])B.add(wood,xf(new THREE.BoxGeometry(.06,.78,.06),cx+lx,.39,cz+lz));obst(cx,cz,2.7,1.2);
+    if(T.table==='fabric'){for(let k=0;k<6;k++)B.add(mt(T.pal[k%T.pal.length],.95),xf(new THREE.CylinderGeometry(.09,.09,1.0,12),cx-1.0+k*.4,.9,cz,0,0,Math.PI/2));}
+    else for(let a=0;a<4;a++)for(let b=0;b<2;b++){const sx=cx-.95+a*.63,sz=cz-.24+b*.48,col=T.pal[(a*2+b)%T.pal.length];for(let h=0;h<5;h++)B.add(mt(col,.95),xf(new THREE.BoxGeometry(.42,.045,.34),sx,.83+h*.048,sz,(h%2)*.06));}}
+  // 5) parede de sapatos (Front Street)
+  if(T.shoes){for(let lv=0;lv<4;lv++){B.add(wood,xf(new THREE.BoxGeometry(2.4,.04,.32),-W/2+3.6,.5+lv*.42,D/2-.2));for(let k=0;k<6;k++){const sx=-W/2+2.6+k*.38,col=(lv+k)%3===0?0xe9e6df:(lv+k)%3===1?0x3a2416:0x141414;
+      B.add(mt(col,.5),xf(new THREE.BoxGeometry(.12,.09,.27),sx,.57+lv*.42,D/2-.22));B.add(mt(col,.5),xf(new THREE.BoxGeometry(.11,.06,.12),sx,.64+lv*.42,D/2-.3));}}obst(-W/2+3.6,D/2-.2,2.5,.4);}
+  // 6) caixa
+  B.add(wood,xf(new THREE.BoxGeometry(2.4,1.0,0.7),W/2-2.2,0.5,D/2-2.6));obst(W/2-2.2,D/2-2.6,2.4,0.7);B.add(I.black,xf(new THREE.BoxGeometry(.38,.26,.05),W/2-2.6,1.16,D/2-2.75,0,-.25));
+  B.add(mt(lux?0x101114:0xe9e1cf,.6),xf(new THREE.BoxGeometry(.32,.36,.12),W/2-1.6,1.18,D/2-2.6));B.add(lux?I.gold:rail,xf(new THREE.TorusGeometry(.07,.008,6,12,Math.PI),W/2-1.6,1.36,D/2-2.6));
+  if(T.plant){fPlant(B,-W/2+1.0,D/2-1.0,1.1);}else{fPlant(B,-W/2+1.0,D/2-1.0,.9);}
+  // 7) letreiro e luzes de trilho
+  const sm=std({map:signTex(sh.n,sh.col,'#f6f0e4'),roughness:.4});INT.mats.push(sm);B.add(sm,xf(new THREE.PlaneGeometry(6,1.12),0,3.15,-D/2+0.06));
+  const spot=std({color:0xfff6e4,emissive:0xfff0d0,emissiveIntensity:1.4,roughness:.4});INT.mats.push(spot);for(let x=-W/2+1.4;x<W/2-1;x+=2.2){B.add(rail,xf(new THREE.BoxGeometry(.05,.05,D-2),x,3.36,0));for(let z=-D/2+1.8;z<D/2-1.5;z+=2.2)B.add(spot,xf(new THREE.CylinderGeometry(.06,.08,.12,10),x,3.28,z));}
+  if(T.wains){for(const sx of [-1,1])B.add(wood,xf(new THREE.BoxGeometry(.04,1.0,D-.2),sx*(W/2-.03),.5,0));}
+  // 8) manequins vestindo as peças da loja (modelo realista com "pele" de manequim; de longe, o modelo simples)
+  const items=WARD.filter(w=>w[4]===spec.shop&&fits(w)),fem=genderOf()==='f',tops=items.filter(w=>w[0]==='topStyle').slice(-3);
+  tops.forEach((w,i)=>{const x=-3.4+i*2.4,z=1.3;B.add(lux?I.gold:wood,xf(new THREE.CylinderGeometry(0.38,0.42,0.12,18),x,0.06,z));obst(x,z,0.85,0.85);
+    const g_=fem?'f':'m',ic=ITEM_COLORS[g_][w[1]]||[0,1];
+    const look={...SHAPE,skin:0xe7e3db,hair:0xe7e3db,hairStyle:'careca',top:PAL.top[ic[0]],pants:PAL.pants[ic[1]],shirt:0xe9edf2,topStyle:w[1],shoeStyle:fem?'salto':'sapato',build:fem?'B':'A',gender:g_,beard:'não',iris:'castanho',acc:'',jewel:'',mannequin:1,height:1};
+    const g=buildPerson(look);personLOD(g,SETTINGS.quality==='baixa'?2:0);g.position.set(x,0.12,z);g.rotation.y=0.35-i*0.35;INT.group.add(g);animPerson(g,0,0.016);INT.manq.push(g);
+    prop(x,z+0.9,'👔',itemName('topStyle',w[1]),money(w[2])+(owned('topStyle',w[1])?' · já é seu':' · tocar para provar'),()=>{const st_=INT.staffP;openShop(spec.shop,st_,w);},1.1);});}
 function openShop(sh,p,focus){const H_=SHOPS[sh],items=WARD.filter(w=>w[4]===sh&&fits(w));const v=lookScore();
   const rows='<div class="shopgrid">'+items.map((w,i)=>{const own=owned(w[0],w[1]),wearing=AVATAR[w[0]]===w[1];return '<button class="sitem'+(wearing?' on':'')+'" data-it="'+i+'"><b>'+esc(itemName(w[0],w[1]))+'</b><span>'+({topStyle:'👔',shoeStyle:'👞',acc:'👜',jewel:'💍'})[w[0]]+' '+'★'.repeat(w[3])+'</span><i>'+(wearing?'vestindo':own?'✔ seu':money(w[2]))+'</i></button>';}).join('')+'</div>';
   const m=modal(H_.ico,H_.n,'<p class="small">Seu estilo hoje: <b>'+v+'/100 · '+lookLabel(v)+'</b>. Estilo melhora a primeira impressão em negociações, entrevistas e contatos. Caixa: '+money(S.cash)+'</p>'+rows,[p?{t:'↩ Voltar',fn:()=>openStaff(p,'"Achou algo?"')}:{t:'↩ Fechar',fn:closeModal}]);
@@ -4388,7 +4440,7 @@ function updateInterior(dt){if(!INT.active)return;for(const p of INT.people){con
     else{if(talking)p.g.rotation.y=turnToward(p.g.rotation.y,Math.atan2(M(hero.x)-IORIG.x-p.x,M(hero.y)-IORIG.z-p.z),dt);animPerson(p.g,0,dt,talking);}}
   if(INT.talkP&&!modalOpen())INT.talkP=null;
   syncWindows();if(CLOCK){const k=Math.floor(nowHour()*12);if(k!==CLOCK.last){CLOCK.last=k;drawClock();}}if(NEWS){NEWS.t+=dt;if(NEWS.t>6){NEWS.t=0;drawNews();}}
-  for(const c of INT.spin||[])c.rotation.y+=dt*0.35;for(const c of INT.spinFast||[])c.rotation.y+=dt*9;}
+  for(const g of INT.manq||[]){const u=g.userData;if(u.real&&u.real.obj.visible){if(!u.manqPosed){animPerson(g,0,1.5);u.manqPosed=1;}}else{u.manqPosed=0;animPerson(g,0,1e-4);}}/* manequim: pose de pé aplicada uma vez e congelada */for(const c of INT.spin||[])c.rotation.y+=dt*0.35;for(const c of INT.spinFast||[])c.rotation.y+=dt*9;}
 function intWalkable(px,py,noPeople){const x=M(px)-IORIG.x,z=M(py)-IORIG.z,m=0.3;if(x<-INT.W/2+m||x>INT.W/2-m||z<-INT.D/2+m+0.3||z>INT.D/2-m)return false;
   for(const o of INT.obst)if(x>o.x0-m&&x<o.x1+m&&z>o.z0-m&&z<o.z1+m)return false;if(!noPeople)for(const p of INT.people)if(Math.hypot(x-p.x,z-p.z)<0.42&&p.mode!=='sit')return false;return true;}
 /* ============================ TODOS OS PRÉDIOS TÊM PORTA ============================
@@ -4725,7 +4777,7 @@ function enterInterior(spec){if(!openNow(spec)){closedNotice(spec);return;}if(!I
   if(spec.kind==='cabin'){hero.x=PX(IORIG.x);hero.y=PX(IORIG.z-0.4);hero.heading=0;CAM.yaw=Math.PI;CAM.dist=2.4;CAM.pitch=0.1;}
   sun.castShadow=false;heroRing.visible=false;refreshHUD();}
 function exitInterior(){if(!INT.active)return;if(hero)hero.sit=null;if(SLEEPFX){SLEEPFX=null;if(heroMesh)heroMesh.rotation.set(0,0,0);}closeModal();const spec=INT.active;INT.active=null;
-  for(const p of INT.people)disposePerson(p.g);INT.group.traverse(o=>{if(o.geometry&&!o.isSkinnedMesh)o.geometry.dispose();});scene.remove(INT.group);INT.group=null;INT.people=[];INT.props=[];INT.obst=[];
+  for(const p of INT.people)disposePerson(p.g);for(const g of INT.manq||[])disposePerson(g);INT.manq=[];INT.group.traverse(o=>{if(o.geometry&&!o.isSkinnedMesh)o.geometry.dispose();});scene.remove(INT.group);INT.group=null;INT.people=[];INT.props=[];INT.obst=[];
   for(const o of INT.hidden)o.visible=true;INT.hidden=[];const b=INT.back;hero.x=spec.exit?spec.exit[0]:b.x;hero.y=spec.exit?spec.exit[1]:b.y;hero.heading=Math.PI;CAM.yaw=b.yaw;CAM.dist=b.dist;CAM.pitch=b.pitch;CAM.init=false;
   if(spec.roof){IORIG.x=-4000;IORIG.z=-4000;HEROY=0;}
   sun.castShadow=QUAL[SETTINGS.quality].shadow>0;if(PCAR)PCAR.mesh.visible=true;refreshHUD();}

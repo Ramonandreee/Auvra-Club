@@ -2,6 +2,21 @@
 
 Registro de versões da documentação de pré-produção. Segue versionamento semântico de documento (Major.Minor).
 
+## 2.35.0 — 2026-12-01
+- **feat(town): variedade de roupas na rua, sem troca de aparência.**
+  - As pessoas da rua voltaram a usar jaqueta e jeans, polo, suéter, camisa, cargo, moletom, vestido e saia, além de terno e camiseta.
+  - A versão realista usa os mesmos modelos de roupa do jogador e das lojas, com a cor de roupa, cabelo e pele de cada pessoa. De longe e de perto é a mesma pessoa, com a mesma roupa.
+- **feat(town): lojas de roupa com cara de loja.** Cada loja tem um tema:
+  - **Básicos:** madeira clara e mesa de dobrados.
+  - **Front Street:** tijolo, carpete e parede de tênis e sapatos.
+  - **Maiden Lane:** madeira, tapete e rolos de tecido de alfaiataria.
+  - **Maison Verlaine e Atelier Ravelle:** mármore, paredes escuras, ouro e vitrines de vidro com joias.
+  - **Em todas:**
+    - araras com roupas penduradas e prateleiras de dobrados;
+    - provadores com cortina, que abrem a coleção com o provador 3D;
+    - espelho, caixa com sacola e trilho de luz.
+  - **Manequins:** três manequins com as peças da loja no modelo realista, com pele de manequim e cores de vitrine. Tocar num deles abre a peça para provar.
+
 ## 2.34.2 — 2026-12-01
 - **fix(town): pessoas da rua não trocam mais de aparência, e todos têm a mesma altura.**
   - **Causa da troca:** só as 6 pessoas mais próximas ficavam na versão realista. Ao andar ou girar a câmera esse grupo mudava, e as pessoas alternavam entre a versão simples e a realista. A realista ainda vinha com outra roupa e outras cores, então parecia outra pessoa.
