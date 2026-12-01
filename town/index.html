@@ -3695,6 +3695,7 @@ function updateInteract(){const act=document.getElementById('actBtn'),lbl=docume
     {const fm=meetingAt('fed');if(fm){const f=placeOf('fed');const d=Math.hypot(hero.x-f.x,hero.y-f.y);if(d<TILE*2.6){bd=0;best={kind:'meet',a:fm};}}}
     for(const k in SPECIAL){const f=SPECIAL[k].front;const d=Math.hypot(hero.x-f[0],hero.y-f[1]);if(d<TILE*1.8&&d<bd){bd=d;best={kind:'sp',k};}}
     {const gn=gbNear();if(gn&&gn.d+TILE*0.25<bd){bd=gn.d;best={kind:'gb',g:gn.g};}}
+    {const mn=metroNear();if(mn&&mn.d<bd){bd=mn.d;best={kind:'metro',st:mn.st};}}
     if(PCAR){const d=PX(Math.hypot(M(hero.x)-PCAR.x,M(hero.y)-PCAR.z));if(d<TILE*0.85&&d<bd){bd=d;best={kind:'car'};}}
     if(TAXI&&TAXI.ready){const d=PX(Math.hypot(M(hero.x)-TAXI.x,M(hero.y)-TAXI.z));if(d<TILE*1.0&&d<bd){bd=d;best={kind:'taxi'};}}
     for(const c of CROWD){const d=PX(Math.hypot(M(hero.x)-c.mesh.position.x,M(hero.y)-c.mesh.position.z));if(d<TILE*0.42&&d<bd){bd=d;best={kind:'ped',c};}}
@@ -3705,6 +3706,7 @@ function updateInteract(){const act=document.getElementById('actBtn'),lbl=docume
   else if(best.kind==='l'){const I=best.L.info,g=GB.find(x=>x.L===best.L&&x.face===best.L.face);ico=I.ico;txt=g||I.act==='market'?'Entrar':I.act==='bank'?'Banco':'Conhecer';sub=I.name+(g?' · '+({torre:g.floors+' andares',salao:'salão de eventos',banco:'salão do banco',museu:'museu',igreja:'igreja'})[g.type]:'');}
   else if(best.kind==='sp'){const S_=SPECIAL[best.k];ico=S_.ico;txt='Entrar';sub=best.k==='home'?'Sua casa — '+HOME_DEF[S.assets.home].n:best.k==='dealer'?S_.name+' · carros à venda':best.k==='rest'?S_.name+' · restaurante':best.k.startsWith('broker:')?S_.name+' · corretora':best.k.startsWith('shop:')?S_.name+' · '+SHOPS[best.k.slice(5)].txt.toLowerCase():(()=>{const j=JOBS.find(x=>'job:'+x.id===best.k);return S_.name+' · '+(S.job&&S.job.id===j.id?'seu emprego':'vaga: '+j.t);})();}
   else if(best.kind==='gb'){[ico,txt,sub]=gbLabel(best.g);}
+  else if(best.kind==='metro'){ico='🚇';txt='Descer';sub='Metrô · estação '+best.st.name;}
   else if(best.kind==='mp'){ico='🙂';txt='Falar';sub=best.r.name+' · jogador(a) online';}
   else if(best.kind==='sit'){ico='🪑';txt='Sentar';sub='Sentar e descansar um pouco';}
   else if(best.kind==='meet'){ico='🤝';txt='Reunião';sub='Reunião marcada · '+fmtHour(best.a.hour);}
@@ -3717,7 +3719,7 @@ function updateInteract(){const act=document.getElementById('actBtn'),lbl=docume
   else if(best.kind==='iperson'){const p=best.p;ico='💬';txt=p.cand?'Entrevistar':'Falar';sub=p.cand?'Candidato(a) · '+p.cand.e.name+' · '+p.cand.e.role:p.e?p.e.name+' · '+p.e.role+(p.e.offer?' · 📞 proposta':''):'Puxar conversa';}
   const key=best.kind+ico+txt+sub;if(act.dataset.k!==key){act.dataset.k=key;act.querySelector('.ai').innerHTML=icon(best.kind==='c'||best.kind==='ped'||best.kind==='iperson'||best.kind==='mp'?'chat':(best.kind==='car'||best.kind==='taxi')?'car':'enter');act.querySelector('.al').textContent=txt;lbl.innerHTML=esc(sub);}
   act.classList.add('on');lbl.classList.add('on');}
-function doInteract(t){t=t||interactTarget;if(!t)return;if(t.kind==='gb'){gbEnter(t.g);return;}if(t.kind==='mp'){openPlayer(t.r);return;}if(t.kind==='sit'){heroSit(t.s);return;}
+function doInteract(t){t=t||interactTarget;if(!t)return;if(t.kind==='metro'){metroEnter(t.st);return;}if(t.kind==='gb'){gbEnter(t.g);return;}if(t.kind==='mp'){openPlayer(t.r);return;}if(t.kind==='sit'){heroSit(t.s);return;}
   if(t.kind==='b'){const b=t.b,ex=bFront(b);if(b.co&&b.co.build>0)openSite(b.co);else if(b.co)enterInterior({kind:'office',co:b.co,title:b.co.name,exit:ex});else if(b.rv)enterInterior({kind:'rival',rv:b.rv,title:b.rv.name,exit:ex});}
   else if(t.kind==='sp'){const sp=SPECIAL[t.k];if(t.k==='home')gbEnter(sp.gb);else if(t.k==='dealer')enterInterior({kind:'dealer',title:'Manhattan Motors',exit:sp.front});else if(t.k==='rest')enterInterior({kind:'restaurant',title:'The Exchange Grill',exit:sp.front,key:'rest'});else if(t.k==='shop:ravelle'&&netWorth()<1e6&&S.phase<4)modal('👑','Atelier Ravelle','<p class="quote">"Boa tarde. Trabalhamos apenas com hora marcada."</p><p class="small">O ateliê atende clientes com patrimônio a partir de '+money(1e6)+' (o seu: '+money(netWorth())+'). Volte quando o seu nome chegar antes de você.</p>',[{t:'Ok',fn:closeModal}]);else if(t.k.startsWith('shop:'))enterInterior({kind:'shop',shop:t.k.slice(5),title:sp.name,exit:sp.front,key:t.k});else if(t.k.startsWith('broker:'))enterInterior({kind:'broker',broker:t.k.slice(7),title:sp.name,exit:sp.front,key:t.k});else{const j=JOBS.find(x=>'job:'+x.id===t.k);enterInterior({kind:'job',job:j,title:j.co,exit:sp.front,key:t.k});}}
   else if(t.kind==='meet')startMeeting(t.a);
@@ -4716,7 +4718,7 @@ function sitPose(g,dt,typing){const R=g.userData.rig,t=(g.userData.t+=dt);const 
     set(R['fa'+s],'x',typing?-1.2+Math.sin(t*(s==='L'?13:11))*0.06:-0.6);set(R['hand'+s],'x',typing?0.15:0);}
   if(g.userData.real&&g.userData.real.obj.visible){g.userData.sitting=1;realMocap(g,0,dt,false);realHang(g.userData.real);}
   set(R.spine,'x',0.08);set(R.head,'x',typing?0.16:0.05);set(R.head,'y',Math.sin(t*0.4)*0.12);set(R.jaw,'x',0);}
-function updateInterior(dt){if(!INT.active)return;for(const p of INT.people){const talking=p===INT.talkP;
+function updateInterior(dt){if(!INT.active)return;if(INT.metro&&INT.active.kind==='metro')updateMetro(dt);for(const p of INT.people){const talking=p===INT.talkP;
     if(p.mode==='sit'){if(talking){p.g.rotation.y=turnToward(p.g.rotation.y,Math.atan2(M(hero.x)-IORIG.x-p.x,M(hero.y)-IORIG.z-p.z),dt);}else p.g.rotation.y=turnToward(p.g.rotation.y,p.heading,dt);sitPose(p.g,dt,!talking);}
     else if(p.mode==='walk'&&!talking){const [ax,az]=p.path[p.i],dx=ax-p.x,dz=az-p.z,d=Math.hypot(dx,dz);if(d<0.15){p.wait=(p.wait||0)+dt;if(p.wait>2+Math.random()*3){p.wait=0;p.i=(p.i+1)%p.path.length;}animPerson(p.g,0,dt);}
       else{const v=1.05;p.x+=dx/d*v*dt;p.z+=dz/d*v*dt;p.heading=Math.atan2(dx,dz);p.g.rotation.y=turnToward(p.g.rotation.y,p.heading,dt);animPerson(p.g,v,dt);}p.g.position.set(p.x,0,p.z);}
@@ -4931,6 +4933,84 @@ function buildSalao(B,spec){const I=imat(),W=26,D=16,H=7;buildRoom(B,W,D,I.marbl
   const r=rngSeed(spec.gb.F.seed);for(let i=0;i<9;i++){const x=-10+r()*20,z=-5+r()*10;if(Math.abs(z-3)<1.2||Math.abs(z+3)<1.2)continue;addIntPerson(randomLook(r,'banker'),x,z,r()*6.28,'stand');}}
 function buildBanco(B,spec){const I=imat(),W=20,D=14,H=6;buildRoom(B,W,D,I.marbleF,{H});for(let i=0;i<4;i++){const x=-6+i*4;fCounter(B,x,-D/2+2.4,3,I.deskDark);B.add(I.glass,xf(new THREE.PlaneGeometry(3,1.1),x,1.65,-D/2+2.4));B.add(I.gold,xf(new THREE.BoxGeometry(3,0.06,0.08),x,2.22,-D/2+2.4));if(i)addIntPerson(seededLook(spec.key+i,'banker'),x,-D/2+1.6,0,'stand');}
   gbStaff(spec,-6,-D/2+1.6,0,'caixa','Gerente do banco','banker','stand');bancoExtras(B,W,D);for(const x of [-W/2+1.2,W/2-1.2])fPlant(B,x,D/2-1.4,1.2);fSofa(B,0,D/2-3.4,Math.PI,3);}
+/* ============================ METRÔ: descer a escada, pegar o trem e sair em outra estação ============================ */
+let METRO=null;const METRO_FARE=3;
+function metroStations(){if(METRO)return METRO;METRO=[];const subs=decor.filter(d=>d.kind==='subway');
+  for(const d of subs){const ox=d.o==='x',x=d.gx*TS,z=d.gy*TS,A=ox?[1,0]:[0,1],P=ox?[0,1]:[1,0];
+    let curb=null;for(const sg of [-1,1])for(let v=2;v<=7&&!curb;v+=1){const n=streetAt(x+P[0]*v*sg,z+P[1]*v*sg);if(n)curb=n;}
+    let cross=null,cd=1e9;for(const sg of [-1,1])for(let u=4;u<=60;u+=2){const px=x+A[0]*u*sg,pz=z+A[1]*u*sg,t=tileAt(Math.floor(px/TS),Math.floor(pz/TS));if(t===T.ROAD){const n=streetAt(px,pz);if(n&&n!==curb&&u<cd){cross=n;cd=u;}break;}}
+    const mouth=[x-A[0]*2.9,z-A[1]*2.9];METRO.push({d,x,z,name:cross||curb||'Downtown',curb:curb||'',exit:[PX(mouth[0]),PX(mouth[1])]});}
+  const cnt={};for(const st of METRO)cnt[st.name]=(cnt[st.name]||0)+1;for(const st of METRO)if(cnt[st.name]>1&&st.curb&&st.curb!==st.name)st.name=st.name+' · '+st.curb.replace(/ St$/,'');
+  return METRO;}
+function metroNear(){let best=null,bd=TILE*1.25;for(const st of metroStations()){const d=Math.hypot(hero.x-st.exit[0],hero.y-st.exit[1]);if(d<bd){bd=d;best=st;}}return best?{st:best,d:bd}:null;}
+function metroFx(t,sub,done,ms){const fd=document.getElementById('fade');fd.innerHTML='<div>🚇</div><b>'+esc(t)+'</b><span>'+esc(sub)+'</span>';fd.classList.add('on');setTimeout(()=>{done();fd.classList.remove('on');refreshHUD();},ms||1500);}
+function metroEnter(st,arrive){const i=metroStations().indexOf(st);const go=()=>{enterInterior({kind:'metro',st:i,exit:st.exit,title:'Estação '+st.name,noFx:1,arrive:!!arrive});
+    if(arrive){hero.x=PX(IORIG.x+2.2);hero.y=PX(IORIG.z-0.2);hero.heading=Math.PI;CAM.yaw=0;CAM.pitch=0.22;CAM.dist=5.5;CAM.init=false;}};
+  if(arrive)go();else metroFx('Estação '+st.name,'Descendo para a plataforma',go,900);}
+/* materiais da estação (uma vez) */
+const MMAT={};function metroMats(){if(MMAT.ok)return MMAT;MMAT.ok=1;
+  const {c,g}=makeCanvas(256,256);g.fillStyle='#bdb8ad';g.fillRect(0,0,256,256);for(let y=0;y<8;y++)for(let x=0;x<4;x++){const v=236+((x*7+y*13)%9);g.fillStyle='rgb('+v+','+(v-2)+','+(v-8)+')';g.fillRect(x*64+2,y*32+2,60,28);g.fillStyle='rgba(255,255,255,.35)';g.fillRect(x*64+4,y*32+3,56,4);}
+  MMAT.tile=std({map:texFrom(c,[1,1]),roughness:.25,envMapIntensity:.6});
+  const b=makeCanvas(256,64);b.g.fillStyle='#7a2a22';b.g.fillRect(0,0,256,64);for(let i=0;i<64;i++){b.g.fillStyle=['#a8452e','#c98a3a','#5a1f1a','#e4d2b0'][i%4];b.g.fillRect((i%16)*16+2,Math.floor(i/16)*16+2,12,12);}MMAT.band=std({map:texFrom(b.c),roughness:.4});
+  MMAT.plat=std({color:0x8d8a84,roughness:.85});MMAT.edge=std({color:0xe8c030,roughness:.6});MMAT.pit=std({color:0x24221f,roughness:.95});MMAT.rail=std({color:0x8b8580,roughness:.35,metalness:.8});MMAT.tie=std({color:0x3a2c22,roughness:.95});
+  MMAT.col=std({color:0x1f4136,roughness:.55,metalness:.3});MMAT.ceil=std({color:0x3a3a3c,roughness:.9});MMAT.tube=new THREE.MeshBasicMaterial({color:0xf4f8ff});MMAT.void=new THREE.MeshBasicMaterial({color:0x040405});
+  MMAT.wood=std({color:0x6b4a2e,roughness:.7});MMAT.sign=std({color:0x111111,roughness:.5});
+  MMAT.car=std({color:0xb9bdc2,roughness:.3,metalness:.85,envMapIntensity:1.2});MMAT.win=std({color:0x1a2430,roughness:.1,metalness:.3,emissive:new THREE.Color(0xdde6f0),emissiveIntensity:.55});
+  MMAT.door=std({color:0x8e9297,roughness:.3,metalness:.8});MMAT.dwin=std({color:0x1a2430,roughness:.1,emissive:new THREE.Color(0xdde6f0),emissiveIntensity:.45});MMAT.stripe=std({color:0x8a2be2,roughness:.5});
+  MMAT.dark=std({color:0x18191b,roughness:.7});MMAT.head=new THREE.MeshBasicMaterial({color:0xfff6d8});MMAT.named={};return MMAT;}
+function metroNameMat(name){const M_=metroMats();if(M_.named[name])return M_.named[name];const {c,g}=makeCanvas(1024,128);g.fillStyle='#141414';g.fillRect(0,0,1024,128);g.strokeStyle='#c9a24a';g.lineWidth=6;g.strokeRect(8,8,1008,112);
+  g.fillStyle='#f4f1ea';g.font='600 64px Georgia,serif';g.textAlign='center';g.textBaseline='middle';g.fillText(name.toUpperCase(),512,68,960);return M_.named[name]=std({map:texFrom(c),roughness:.4});}
+function buildMetro(B,spec){const M_=metroMats(),st=metroStations()[spec.st],W=34,D=11,H=3.9,z0=-D/2,ed=-1.5;INT.W=W;INT.D=D;INT.H=H;
+  B.add(M_.plat,uvS(xf(new THREE.PlaneGeometry(W,D/2-ed).rotateX(-Math.PI/2),0,0,(D/2+ed)/2),W/4,2));                  // plataforma
+  B.add(M_.edge,xf(new THREE.BoxGeometry(W,0.02,0.55),0,0,ed+0.3));B.add(M_.plat,xf(new THREE.PlaneGeometry(W,1.2),0,-0.6,ed,Math.PI)); // faixa amarela e borda
+  B.add(M_.pit,xf(new THREE.PlaneGeometry(W+140,ed-z0).rotateX(-Math.PI/2),0,-1.2,(ed+z0)/2));                          // fosso
+  for(const rz of [-4.2,-2.8])B.add(M_.rail,xf(new THREE.BoxGeometry(W+140,0.14,0.08),0,-1.13,rz));for(let x=-W/2-70;x<W/2+70;x+=0.9)B.add(M_.tie,xf(new THREE.BoxGeometry(0.22,0.07,2.4),x,-1.17,-3.5));
+  B.add(M_.tile,uvS(xf(new THREE.PlaneGeometry(W,H+1.2),0,(H-1.2)/2,z0),W/3,(H+1.2)/3));                                 // parede do outro lado dos trilhos
+  B.add(M_.band,uvS(xf(new THREE.PlaneGeometry(W,0.35),0,2.95,z0+0.01),W/2,1));B.add(M_.band,uvS(xf(new THREE.PlaneGeometry(W,0.35),0,2.95,D/2-0.01,Math.PI),W/2,1));
+  const nm=metroNameMat(st.name);for(const x of [-10,0,10])B.add(nm,xf(new THREE.PlaneGeometry(4.6,0.58),x,1.9,z0+0.02));
+  B.add(M_.tile,uvS(xf(new THREE.PlaneGeometry(W,H),0,H/2,D/2,Math.PI),W/3,H/3));                                         // parede do lado da plataforma
+  for(const sx of [-1,1]){B.add(M_.tile,uvS(xf(new THREE.PlaneGeometry(D/2-ed,H),sx*W/2,H/2,(D/2+ed)/2,-sx*Math.PI/2),(D/2-ed)/3,H/3));B.add(M_.void,xf(new THREE.PlaneGeometry(ed-z0,H+1.2),sx*(W/2+60),(H-1.2)/2,(ed+z0)/2,-sx*Math.PI/2));}
+  B.add(M_.ceil,xf(new THREE.PlaneGeometry(W+140,D).rotateX(Math.PI/2),0,H,0));for(let x=-W/2+2;x<W/2;x+=4)B.add(M_.tube,xf(new THREE.BoxGeometry(1.4,0.05,0.12),x,H-0.05,1.2));
+  for(let x=-W/2+3;x<W/2-1;x+=5){B.add(M_.col,xf(new THREE.BoxGeometry(0.3,H,0.3),x,H/2,ed+0.8));B.add(M_.col,xf(new THREE.BoxGeometry(0.42,0.08,0.42),x,H-0.04,ed+0.8));obst(x,ed+0.8,0.4,0.4);
+    B.add(M_.sign,xf(new THREE.BoxGeometry(0.34,0.28,0.34),x,2.3,ed+0.8));}
+  for(const x of [-12,-6,6,12]){B.add(M_.wood,xf(new THREE.BoxGeometry(2.2,0.08,0.45),x,0.45,3.6));B.add(M_.wood,xf(new THREE.BoxGeometry(2.2,0.5,0.06),x,0.72,3.85));for(const sx of [-1,1])B.add(M_.dark,xf(new THREE.BoxGeometry(0.06,0.45,0.4),x+sx*0.95,0.22,3.6));obst(x,3.7,2.2,0.6);addSitSpot(x,3.55,Math.PI);}
+  // escada para a rua (fundo da plataforma)
+  B.add(M_.void,xf(new THREE.PlaneGeometry(2.6,2.6),0,1.3,D/2-0.02,Math.PI));for(let k=0;k<7;k++)B.add(M_.plat,xf(new THREE.BoxGeometry(2.5,0.18,0.3),0,0.09+k*0.18,D/2-0.1-k*0.0));
+  for(const sx of [-1,1])B.add(M_.col,xf(new THREE.BoxGeometry(0.06,0.06,1.6),sx*1.25,1.0,D/2-0.8));
+  {const {c,g}=makeCanvas(256,64);g.fillStyle='#141414';g.fillRect(0,0,256,64);g.fillStyle='#fff';g.font='700 30px Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('⬆  SAÍDA · RUA',128,34);const m=std({map:texFrom(c),roughness:.5});INT.mats&&INT.mats.push(m);B.add(m,xf(new THREE.PlaneGeometry(1.8,0.45),0,2.85,D/2-0.03,Math.PI));}
+  {const {c,g}=makeCanvas(256,64);g.fillStyle='#141414';g.fillRect(0,0,256,64);g.fillStyle='#ffd24a';g.font='700 26px Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('Trens · Downtown / Uptown',128,34);const m=std({map:texFrom(c),roughness:.5});INT.mats&&INT.mats.push(m);B.add(m,xf(new THREE.PlaneGeometry(1.7,0.33),0,3.3,ed+0.95));}
+  // mapa da linha (onde se escolhe o destino)
+  B.add(M_.dark,xf(new THREE.BoxGeometry(1.5,1.9,0.12),-3.2,1.0,D/2-0.08));B.add(M_.tube,xf(new THREE.PlaneGeometry(1.3,1.5),-3.2,1.15,D/2-0.15,Math.PI));obst(-3.2,D/2-0.1,1.5,0.3);
+  prop(-3.2,D/2-0.9,'🗺️','Mapa do metrô','Escolher a estação e pegar o trem',()=>metroMap(spec.st),1.4);prop(0,ed+0.5,'🚇','Pegar o trem','Escolher a estação de destino',()=>metroMap(spec.st),1.8);
+  prop(0,D/2-0.9,'⬆️','Subir','Voltar para a rua · '+st.name,exitWithFx,1.3);
+  obst(0,(ed+z0)/2-0.05,W+2,ed-z0+0.3);                                                                                  // não cair nos trilhos
+  const r=rngSeed((spec.st+1)*7919+((S&&S.day)||0));for(let i=0;i<4;i++)addIntPerson(randomLook(r,'street'),-13+i*7.5+r()*2,0.4+r()*1.8,Math.PI*(r()<.5?0:1)+r()*0.6,'stand');
+  // o trem (grupo próprio, anda pelos trilhos)
+  const tg=new THREE.Group(),TB=new Batch(),doors=[],CL=15.6,CW=2.9;for(let k=0;k<3;k++){const cx=(k-1)*(CL+0.6);
+    TB.add(M_.car,xf(new THREE.BoxGeometry(CL,3.3,CW),cx,-0.95+1.65,0));TB.add(M_.stripe,xf(new THREE.BoxGeometry(CL+0.02,0.14,CW+0.02),cx,0.75,0));TB.add(M_.dark,xf(new THREE.BoxGeometry(CL-0.4,0.25,CW-0.4),cx,-1.0,0));
+    for(const dz of [-1,1])for(let w=0;w<5;w++){const wx=cx-CL/2+1.6+w*3.1;TB.add(M_.win,xf(new THREE.BoxGeometry(1.4,0.8,0.04),wx,1.55,dz*(CW/2+0.01)));}
+    if(k<2)TB.add(M_.dark,xf(new THREE.BoxGeometry(0.7,2.6,2.0),cx+CL/2+0.3,0.6,0));
+    for(let dI=0;dI<4;dI++){const dx=cx-CL/2+3.1+dI*3.1;for(const sd of [-1,1]){const m=new THREE.Mesh(new THREE.BoxGeometry(0.65,2.0,0.06),M_.door);m.position.set(dx+sd*0.33,0.95,CW/2+0.02);tg.add(m);
+      const wm=new THREE.Mesh(new THREE.PlaneGeometry(0.4,0.8),M_.dwin);wm.position.set(0,0.35,0.035);m.add(wm);doors.push({m,x0:dx+sd*0.33,sd});}}}
+  for(const sx of [-1,1])TB.add(M_.head,xf(new THREE.CircleGeometry(0.16,10),sx*(1.5*CL+0.62)+0.001,0.3,sx*0.8,sx*Math.PI/2));
+  TB.build(tg);tg.position.set(spec.arrive?0:-130,0,-3.5);INT.group.add(tg);
+  INT.metro={tg,doors,phase:spec.arrive?'docked':'idle',t:0,open:spec.arrive?1:0,st:spec.st};}
+function metroDoors(o,v){o.open=v;for(const d of o.doors)d.m.position.x=d.x0+d.sd*0.62*v;}
+function updateMetro(dt){const o=INT.metro;if(!o||!INT.active||INT.active.kind!=='metro')return;o.t+=dt;const tg=o.tg;
+  if(o.phase==='idle'){if(o.t>40){o.phase='pass';o.t=0;}}                                                   // de vez em quando passa um trem (sem parar)
+  else if(o.phase==='pass'){tg.position.x=-130+o.t*24;if(tg.position.x>130){o.phase='idle';o.t=0;tg.position.x=-130;}}
+  else if(o.phase==='arriving'){const k=Math.min(1,o.t/6.5),e=1-Math.pow(1-k,3);tg.position.x=-130+130*e;if(k>=1){o.phase='opening';o.t=0;toast('🚇 Trem para '+o.dest.name+' na plataforma');}}
+  else if(o.phase==='opening'){metroDoors(o,Math.min(1,o.t/0.9));if(o.t>2.0){o.phase='board';metroRide(o);}}
+  else if(o.phase==='docked'){metroDoors(o,1);if(o.t>2.6){o.phase='closing';o.t=0;}}
+  else if(o.phase==='closing'){metroDoors(o,Math.max(0,1-o.t/0.9));if(o.t>1.2){o.phase='leaving';o.t=0;}}
+  else if(o.phase==='leaving'){const k=Math.min(1,o.t/7),e=k*k;tg.position.x=130*e;if(k>=1){o.phase='idle';o.t=0;tg.position.x=-130;}}}
+function metroMin(a,b){return Math.max(3,Math.round(Math.hypot(a.x-b.x,a.z-b.z)/150+2));}
+function metroMap(from){const L=metroStations(),A=L[from],o=INT.metro;if(!o)return;if(['arriving','opening','board'].includes(o.phase))return toast('🚇 O trem já está chegando');
+  const rows=L.map((st,i)=>i===from?'':'<div class="lrow" data-m="'+i+'"><span>🚇 <b>'+esc(st.name)+'</b><br><span class="small">'+(st.curb&&st.curb!==st.name?'na '+esc(st.curb)+' · ':'')+metroMin(A,st)+' min</span></span><span class="small">'+money(METRO_FARE)+' ›</span></div>').join('');
+  const m=modal('🚇','Para qual estação?','<p class="small">Você está em <b>'+esc(A.name)+'</b>. A passagem custa '+money(METRO_FARE)+' e vale para qualquer estação.</p>'+rows,[{t:'↩ Voltar',fn:closeModal}]);
+  m.querySelectorAll('[data-m]').forEach(r=>r.onclick=()=>{if(S.cash<METRO_FARE)return toast('Caixa insuficiente para a passagem');S.cash-=METRO_FARE;refreshHUD();closeModal();o.dest=L[+r.dataset.m];o.phase='arriving';o.t=0;toast('🚇 Passagem paga · o trem chega em instantes');});}
+function metroRide(o){const L=metroStations(),A=L[o.st],Bst=o.dest,min=metroMin(A,Bst);
+  metroFx('Próxima estação: '+Bst.name,min+' min de viagem',()=>{dayAcc+=DAY_SEC/16*(min/60);metroEnter(Bst,true);},1900);}
 function buildMuseu(B,spec){const I=imat(),W=22,D=16,H=7;buildRoom(B,W,D,I.marbleF,{H});const rot=[];for(const [x,z] of [[-6,-3],[0,-3],[6,-3],[-6,2],[6,2]]){B.add(I.platform,xf(new THREE.BoxGeometry(1.2,1,1.2),x,0.5,z));B.add(I.glass,xf(new THREE.BoxGeometry(1,0.8,1),x,1.4,z));B.add(I.gold,xf(new THREE.BoxGeometry(0.4,0.4,0.4),x,1.2,z));obst(x,z,1.3,1.3);}
   B.add(I.platform,xf(new THREE.BoxGeometry(2,1.2,2),0,0.6,2.2));B.add(I.platform,xf(new THREE.CylinderGeometry(0.35,0.4,2.4,12),0,2.4,2.2));B.add(I.platform,xf(new THREE.SphereGeometry(0.32,12,10),0,3.9,2.2));obst(0,2.2,2.1,2.1);
   gbStaff(spec,-3,D/2-3.2,Math.PI,'guia','Guia do museu','worker','stand');museuExtras();fSofa(B,6,5,Math.PI,2.4);const r=rngSeed(spec.gb.F.seed);for(let i=0;i<Math.round(1+3*busy('museu'));i++){const q=addIntPerson(randomLook(r,'tourist'),-8+i*4,-0.5,0,'walk',{path:[[-8+i*4,-0.5],[-6+i*3,4.5],[4-i,0]],i:0});q.x=-8+i*4;q.z=-0.5;}}
@@ -5048,11 +5128,11 @@ function storeExtras(){prop(-2.2,-0.3,'🛒','Prateleiras','Escolher e pagar no 
 
 /* ---- entrar / sair ---- */
 function enterInterior(spec){if(!openNow(spec)){closedNotice(spec);return;}if(!INT.active&&!spec.noFx&&!spec.roof&&started){spec.noFx=1;enterWithDoor(spec,()=>enterInterior(spec));return;}if(window.joyUnlock)joyUnlock();if(hero)hero.sit=null;if(INT.active)exitInterior();INT.sitSpots=[];INT.ticker=false;viewIsNight=null;if(PCAR&&PCAR.driving)return;closeModal();cancelPlacing&&placing&&cancelPlacing();document.getElementById('tray').classList.remove('on');
-  INT.active=spec;INT._dm=null;INT.back={x:hero.x,y:hero.y,yaw:CAM.yaw,dist:CAM.dist,pitch:CAM.pitch};INT.obst=[];INT.props=[];INT.people=[];INT.spin=[];INT.spinFast=[];INT.seats=[];INT.talkP=null;
+  INT.active=spec;INT._dm=null;INT.metro=null;INT.back={x:hero.x,y:hero.y,yaw:CAM.yaw,dist:CAM.dist,pitch:CAM.pitch};INT.obst=[];INT.props=[];INT.people=[];INT.spin=[];INT.spinFast=[];INT.seats=[];INT.talkP=null;
   if(spec.roof){IORIG.x=spec.ox;IORIG.z=spec.oz;HEROY=spec.y;} // heliponto: no topo real do prédio, com a cidade à vista
   const keep=new Set([sun,sun.target,hemi,camera,heroMesh,REMOTE_G]);INT.hidden=[];if(!spec.roof)for(const o of scene.children)if(!keep.has(o)&&o.visible){INT.hidden.push(o);o.visible=false;}
   INT.group=new THREE.Group();INT.group.position.set(IORIG.x,spec.roof?spec.y:0,IORIG.z);scene.add(INT.group);const B=new Batch();
-  ({office:buildOffice,rival:buildRivalLobby,home:buildHome,dealer:buildShowroom,job:jobInterior,restaurant:restaurantInterior,garage:garageInterior,nyse:buildNYSE,broker:buildBroker,shop:buildShop,cabin:buildCabin,salao:buildSalao,banco:buildBanco,museu:buildMuseu,igreja:buildIgreja,store:buildStore,lobby:buildLobby,ofloor:buildOfficeFloor,apt:buildApt,lounge:buildLounge,pent:buildPent,heli:buildHeli})[spec.kind](B,spec);
+  ({office:buildOffice,rival:buildRivalLobby,home:buildHome,dealer:buildShowroom,job:jobInterior,restaurant:restaurantInterior,garage:garageInterior,nyse:buildNYSE,broker:buildBroker,shop:buildShop,cabin:buildCabin,salao:buildSalao,banco:buildBanco,museu:buildMuseu,igreja:buildIgreja,metro:buildMetro,store:buildStore,lobby:buildLobby,ofloor:buildOfficeFloor,apt:buildApt,lounge:buildLounge,pent:buildPent,heli:buildHeli})[spec.kind](B,spec);
   if(spec.kind==='office')placeCandidates(B,spec.co);INT.staffP=null;addStaff(spec);
   B.build(INT.group);INT.group.traverse(o=>{if(o.isMesh&&!o.isSkinnedMesh){o.castShadow=false;o.receiveShadow=false;}});intLights(INT.W,INT.D,spec.kind==='home');
   {let sx=0,sz=INT.D/2-2.6;const ok=(x,z)=>intWalkable(PX(IORIG.x+x),PX(IORIG.z+z));if(!ok(sx,sz)){outer:for(let r=0.4;r<4;r+=0.4)for(let k=0;k<12;k++){const x=Math.cos(k/12*6.283)*r,z=sz+Math.sin(k/12*6.283)*r;if(ok(x,z)){sx=x;sz=z;break outer;}}}
@@ -6745,7 +6825,7 @@ function pageHTML(page){
     R('build','Primeira empresa','Junte caixa, toque em ▦ → Construir e escolha um terreno verde. A obra fica pronta no dia seguinte.')+
     '<div class="sec">O celular</div>'+
     R('phone','Tudo à mão','Agenda, Mensagens, Contatos, Banco, Investir, Mercado, Vagas, Notícias e o Rydr para chamar carro.')+
-    R('pin','GPS','Escolha um destino no mapa ou na agenda: uma seta azul no chão e o cartão do GPS mostram o caminho.')+
+    R('pin','GPS','Escolha um destino no mapa ou na agenda: uma seta azul no chão e o cartão do GPS mostram o caminho.')+R('pin','Metrô','Desça a escada verde com globos, escolha a estação no mapa da plataforma e pague a passagem: o trem chega, você embarca e sai na rua da outra estação.')+
     '<div class="sec">Crescer</div>'+
     R('contatos','Contatos','Na praça em frente à Bolsa, quem tem anel dourado é contato: banqueiro, investidora, mentor, cliente, headhunter. Relação alta abre crédito, contratos e sócios.')+
     R('emp','Empresas','Entre na sua empresa para contratar e otimizar. Contrate quem se paga: o cartão do candidato mostra quanto rende e quanto custa.')+
