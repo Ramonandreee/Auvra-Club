@@ -2,6 +2,16 @@
 
 Registro de versões da documentação de pré-produção. Segue versionamento semântico de documento (Major.Minor).
 
+## 2.41.0 — 2026-12-01
+- **feat(town): entradas e saídas vividas, e canceláveis.**
+  - **Entrar só ao chegar à porta:** tocar em Entrar faz o personagem andar até a porta (com rota, se precisar). A porta abre quando ele se aproxima, ele atravessa e só então a tela escurece. Se você mexer o analógico no caminho, a entrada é cancelada: a porta fecha e aparece "Entrada cancelada". Antes, a entrada acontecia sozinha depois de 2,3 s, mesmo que você fosse para outro lado.
+  - **Do lado de dentro:** o personagem aparece na porta e dá alguns passos para dentro, com a câmera dentro da sala mostrando a chegada (antes ela ficava atrás da parede).
+  - **Sair e elevador:** Sair e Elevador também exigem ir até a porta (também canceláveis). Ao sair, a câmera fica do lado da rua e mostra o personagem saindo pela porta (antes ela olhava para o chão).
+  - **Metrô:** Descer leva o personagem até a boca da escada antes de começar a descida (cancelável).
+  - **Carro e Rydr:** o personagem vai até a porta do carro antes de entrar. Ao chegar de Rydr, ele desce pela lateral do carro e se afasta para a calçada.
+  - **Balsa e helicóptero:** a balsa exige ir até o cais (cancelável). No helicóptero, o personagem caminha até a aeronave e embarca antes da decolagem.
+  - Ações chamadas de longe (pelo celular ou pela agenda) continuam só com a transição.
+
 ## 2.40.1 — 2026-12-01
 - **feat(town): escadaria de verdade no metrô.**
   - **Na rua:** a calçada ganhou um poço aberto em cada entrada, em vez da placa escura no chão. São 12 degraus de granito com focinho de metal descendo 3 m, paredes de azulejo, corrimãos, borda de granito, patamar e passagem coberta com a luz da estação no fundo.

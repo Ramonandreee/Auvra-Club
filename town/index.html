@@ -3617,7 +3617,7 @@ function updateHero(dt){if(SLEEPFX)return;if(STAIRWALK&&hero&&heroMesh){stairTic
   const ix=joy.x+keyX,iy=joy.y+keyY;
   if(hero.sit){if(Math.hypot(ix,iy)>0.2||!INT.active||hero.auto)hero.sit=null;else{heroSitTick(dt);heroMesh.position.set(M(hero.x),HEROY,M(hero.y));heroMesh.rotation.y=hero.heading;return;}}
   const mag=Math.min(1,Math.hypot(ix,iy));
-  if(canMove&&mag>0.08){hero.auto=false;hero.onArrive=null;const fx=-Math.sin(CAM.yaw),fz=-Math.cos(CAM.yaw),rx=-fz,rz=fx;
+  if(canMove&&mag>0.08){hero.auto=false;hero.onArrive=null;if(APPROACH)cancelApproach(true);const fx=-Math.sin(CAM.yaw),fz=-Math.cos(CAM.yaw),rx=-fz,rz=fx;
     vx=(rx*ix-fx*iy);vz=(rz*ix-fz*iy);const l=Math.hypot(vx,vz)||1;vx/=l;vz/=l;
     const run=RUN||keys.shift;spd=keyX||keyY?(run?5.6:1.85):(run?lerp(3.4,5.6,sstep(.3,1,mag)):lerp(0.95,1.85,sstep(.12,.9,mag)));runIdle=0;
     if(S.energy<15&&!INT.active){spd=Math.min(spd,2.6);if(!updateHero._tired){updateHero._tired=1;showHint('😮‍💨 Você está exausto — anda devagar. Coma algo ou durma em casa.',4200);}}else updateHero._tired=0;
@@ -3650,7 +3650,7 @@ function updateHero(dt){if(SLEEPFX)return;if(STAIRWALK&&hero&&heroMesh){stairTic
   if(talkingTo)hero.heading=turnToward(hero.heading,Math.atan2(talkingTo.x-hero.x,talkingTo.y-hero.y),dt);
   heroMesh.position.set(M(hero.x),HEROY,M(hero.y));heroMesh.rotation.y=hero.heading;
   animPerson(heroMesh,dt>0?travelled/dt:0,dt,!!talkingTo);
-  heroRing.position.set(heroMesh.position.x,0.06,heroMesh.position.z);heroRing.visible=started&&!menuOpen&&!INT.active;}
+  heroRing.position.set(heroMesh.position.x,0.06,heroMesh.position.z);heroRing.visible=started&&!menuOpen&&!INT.active;approachTick();}
 function updateWorkers(dt){for(const w of workers){if(w===talkingTo)continue;const dx=w.tx-w.x,dy=w.ty-w.y,d=Math.hypot(dx,dy);
   if(w.hidden)continue;
   if(d<3){w.moving=false;if(w.cust)continue;if(w.pause>0){w.pause-=dt;}else if(Math.random()<0.03){pickTarget(w);w.pause=0.4+Math.random()*2.6;}}
@@ -3737,8 +3737,8 @@ function doInteract(t){t=t||interactTarget;if(!t||STAIRWALK)return;if(t.kind==='
   if(t.kind==='b'){const b=t.b,ex=bFront(b);if(b.co&&b.co.build>0)openSite(b.co);else if(b.co)enterInterior({kind:'office',co:b.co,title:b.co.name,exit:ex});else if(b.rv)enterInterior({kind:'rival',rv:b.rv,title:b.rv.name,exit:ex});}
   else if(t.kind==='sp'){const sp=SPECIAL[t.k];if(t.k==='home')gbEnter(sp.gb);else if(t.k==='dealer')enterInterior({kind:'dealer',title:'Manhattan Motors',exit:sp.front});else if(t.k==='rest')enterInterior({kind:'restaurant',title:'The Exchange Grill',exit:sp.front,key:'rest'});else if(t.k==='shop:ravelle'&&netWorth()<1e6&&S.phase<4)modal('👑','Atelier Ravelle','<p class="quote">"Boa tarde. Trabalhamos apenas com hora marcada."</p><p class="small">O ateliê atende clientes com patrimônio a partir de '+money(1e6)+' (o seu: '+money(netWorth())+'). Volte quando o seu nome chegar antes de você.</p>',[{t:'Ok',fn:closeModal}]);else if(t.k.startsWith('shop:'))enterInterior({kind:'shop',shop:t.k.slice(5),title:sp.name,exit:sp.front,key:t.k});else if(t.k.startsWith('broker:'))enterInterior({kind:'broker',broker:t.k.slice(7),title:sp.name,exit:sp.front,key:t.k});else{const j=JOBS.find(x=>'job:'+x.id===t.k);enterInterior({kind:'job',job:j,title:j.co,exit:sp.front,key:t.k});}}
   else if(t.kind==='meet')startMeeting(t.a);
-  else if(t.kind==='car')enterCar();else if(t.kind==='taxi')rideTaxi();else if(t.kind==='exitcar')exitCar();else if(t.kind==='ped')talkToPedestrian(t.c);
-  else if(t.kind==='prop')t.p.fn();else if(t.kind==='iperson'){const p=t.p;if(p.staff)openStaff(p);else if(p.cand)interview(p.co,p.cand,p);else if(p.e)openEmployee(p);else{INT.talkP=p;modal('💬','Conversa rápida','<p class="quote">"'+ambientLine().replace(/^"|"$/g,'')+'"</p>',[{t:'↩ Ok',fn:closeModal}]);}}
+  else if(t.kind==='car')approachCar(PCAR.x,PCAR.z,PCAR.yaw,enterCar,'Indo até o seu carro');else if(t.kind==='taxi')approachCar(TAXI.x,TAXI.z,TAXI.mesh.rotation.y,rideTaxi,'Indo até o '+RYDR[TAXI.cat||'x'].n);else if(t.kind==='exitcar')exitCar();else if(t.kind==='ped')talkToPedestrian(t.c);
+  else if(t.kind==='prop'){const p=t.p;if(p.fn===exitWithFx||p.fn===openElevator)approachProp(p);else p.fn();}else if(t.kind==='iperson'){const p=t.p;if(p.staff)openStaff(p);else if(p.cand)interview(p.co,p.cand,p);else if(p.e)openEmployee(p);else{INT.talkP=p;modal('💬','Conversa rápida','<p class="quote">"'+ambientLine().replace(/^"|"$/g,'')+'"</p>',[{t:'↩ Ok',fn:closeModal}]);}}
   else if(t.kind==='c')openContact(t.w.contact);else openLandmark(t.L);}
 function openLandmark(L){{const g=GB.find(x=>x.L===L&&x.face===L.face);if(g)return gbEnter(g);}if(L.kind==='nyse'){enterInterior({kind:'nyse',title:'Bolsa de Nova York',exit:landmarkFront(L),key:'nyse'});return;}const I=L.info;const acts=[];if(I.act==='market')acts.push({t:'📈 Entrar no pregão',d:'Mercado, concorrentes e empresas de amigos',fn:()=>{closeModal();onTool('market');}});
   if(I.act==='ferry')acts.push({t:'⛴️ Pegar a balsa (grátis)',d:S.ferry===S.day?'Já foi hoje':'Ida e volta pela baía · ⚡+4 · ~1 h',dis:S.ferry===S.day,fn:()=>{closeModal();startFerry(L);}});
@@ -4143,11 +4143,32 @@ function doorMesh(d){if(!DOORMAT)DOORMAT={g:std({color:0x1a2a33,metalness:.6,rou
   const top=new THREE.Mesh(new THREE.BoxGeometry(1.9,0.12,0.12),DOORMAT.f);top.position.set(0,2.46,0);g.add(top);scene.add(g);g.userData={L,R};return g;}
 function animDoor(g,from,to,ms,done){if(from!==to)sfxDoor(to>from);const t0=performance.now();const step=()=>{const k=Math.min(1,(performance.now()-t0)/ms),e=k*k*(3-2*k),o=from+(to-from)*e;g.userData.L.position.x=-0.4-o*0.78;g.userData.R.position.x=0.4+o*0.78;if(k<1)requestAnimationFrame(step);else if(done)done();};step();}
 function dropDoor(g){if(!g)return;scene.remove(g);g.traverse(c=>{if(c.geometry)c.geometry.dispose();});}
-function enterWithDoor(spec,go){const ex=spec.exit;const d=ex&&doorAt(ex[0],ex[1]);if(!d||!hero||Math.hypot(hero.x-ex[0],hero.y-ex[1])>TILE*2.6)return doorFx(go);
-  const g=doorMesh(d);hero.busy=true;let fired=false;const fire=()=>{if(fired)return;fired=true;hero.auto=false;hero.onArrive=null;hero.heading=Math.atan2(d.dx,d.dy);doorFx(()=>{hero.busy=false;go();setTimeout(()=>dropDoor(g),400);});};
-  hero.auto=true;hero.path=null;hero.tx=d.ex-d.dx*TILE*0.3;hero.ty=d.ey-d.dy*TILE*0.3;hero.onArrive=()=>setTimeout(fire,120);setTimeout(()=>animDoor(g,0,1,450),250);setTimeout(fire,2300);}
+/* ===== chegar até a porta antes de entrar: anda até o ponto; se o jogador mexer o analógico no caminho, cancela ===== */
+let APPROACH=null;
+function approach(tx,ty,arrive,o){o=o||{};cancelApproach(false);if(!hero)return arrive();
+  if(Math.hypot(hero.x-tx,hero.y-ty)<TILE*0.08){arrive();return;}
+  const A=APPROACH={tx,ty,arrive,o};hero.sit=null;hero.tx=tx;hero.ty=ty;hero.stuck=0;hero.auto=true;
+  hero.path=INT.active||Math.hypot(hero.x-tx,hero.y-ty)<TILE*3?null:(planRoute(M(hero.x),M(hero.y),M(tx),M(ty),'walk')||null);if(hero.path)hero.path.shift();
+  hero.onArrive=()=>{if(APPROACH!==A)return;if(Math.hypot(hero.x-A.tx,hero.y-A.ty)<TILE*(o.tol||0.45)){APPROACH=null;A.arrive();}else cancelApproach(true);};
+  showHint('🚶 '+(o.msg||'Indo até a entrada')+' · mexa o analógico para cancelar',2600);}
+function cancelApproach(user){const A=APPROACH;if(!A)return;APPROACH=null;if(hero&&hero.auto){hero.auto=false;hero.onArrive=null;}if(A.o.onCancel)A.o.onCancel();if(user)showHint('↩ '+(A.o.cancelMsg||'Entrada cancelada'),1600);}
+function approachTick(){const A=APPROACH;if(!A)return;if(!hero.auto){cancelApproach(true);return;}
+  if(A.o.near&&!A.nearDone&&Math.hypot(hero.x-A.tx,hero.y-A.ty)<TILE*(A.o.nearR||0.9)){A.nearDone=1;A.o.near();}}
+/* passos curtos no plano (entrar/sair por uma porta), na altura atual */
+function flatWalk(pts,v,done){stairWalk(pts.map(([x,z])=>[x,HEROY,z]),v||1.5,done);}
+function enterWithDoor(spec,go){const ex=spec.exit;const goIn=()=>{spec.walkIn=1;go();};
+  if(!hero||!ex||Math.hypot(hero.x-ex[0],hero.y-ex[1])>TILE*4)return doorFx(goIn);   // chamado de longe (celular, agenda): só a transição
+  const d=doorAt(ex[0],ex[1]);
+  if(!d){approach(ex[0],ex[1],()=>doorFx(goIn));return;}
+  const g=doorMesh(d);let open=0;const fx=d.ex-d.dx*TILE*0.3,fy=d.ey-d.dy*TILE*0.3;
+  approach(fx,fy,()=>{hero.heading=Math.atan2(d.dx,d.dy);const walkIn=()=>flatWalk([[M(d.ex)+d.dx*0.35,M(d.ey)+d.dy*0.35]],1.5,()=>doorFx(()=>{goIn();setTimeout(()=>dropDoor(g),400);}));
+      if(open)walkIn();else{open=1;animDoor(g,0,1,380,walkIn);}},
+    {msg:'Indo até a porta',near:()=>{open=1;animDoor(g,0,1,450);},nearR:0.75,onCancel:()=>{if(open)animDoor(g,1,0,380,()=>dropDoor(g));else dropDoor(g);}});}
+function approachProp(p){const W=INT.W,D=INT.D,zw=D/2-Math.abs(p.z)<=W/2-Math.abs(p.x),dir=zw?[0,Math.sign(p.z)||1]:[Math.sign(p.x)||1,0],ox=IORIG.x,oz=IORIG.z,exit=p.fn===exitWithFx;
+  const wx=zw?p.x:dir[0]*(W/2-0.55),wz=zw?dir[1]*(D/2-0.55):p.z;
+  approach(PX(ox+wx),PX(oz+wz),()=>{hero.heading=Math.atan2(dir[0],dir[1]);if(exit)flatWalk([[ox+wx+dir[0]*0.35,oz+wz+dir[1]*0.35]],1.4,()=>exitWithFx());else p.fn();},{msg:exit?'Indo até a saída':'Indo até o elevador',cancelMsg:exit?'Saída cancelada':'Cancelado'});}
 function exitWithFx(){const ex=INT.active&&INT.active.exit&&!INT.active.roof?INT.active.exit.slice():null;doorFx(()=>{exitInterior();const d=ex&&doorAt(ex[0],ex[1]);if(!d||!hero)return;
-  const g=doorMesh(d);animDoor(g,1,1,1);hero.x=d.ex-d.dx*TILE*0.12;hero.y=d.ey-d.dy*TILE*0.12;hero.heading=Math.atan2(-d.dx,-d.dy);CAM.yaw=Math.atan2(d.dx,d.dy);CAM.init=false;
+  const g=doorMesh(d);animDoor(g,1,1,1);hero.x=d.ex-d.dx*TILE*0.12;hero.y=d.ey-d.dy*TILE*0.12;hero.heading=Math.atan2(-d.dx,-d.dy);CAM.yaw=Math.atan2(-d.dx,-d.dy);CAM.pitch=0.3;CAM.dist=Math.max(5,CAM.dist);CAM.init=false;
   hero.auto=true;hero.path=null;hero.tx=ex[0];hero.ty=ex[1];hero.onArrive=null;setTimeout(()=>animDoor(g,1,0,500,()=>setTimeout(()=>dropDoor(g),300)),900);});}
 
 /* ---- Rydr pelas ruas ---- */
@@ -4156,7 +4177,7 @@ function rideTaxi(){if(!TAXI||!TAXI.ready)return;const T_=TAXI;closeModal();T_.r
   const c=RYDR[T_.cat||'x'],dr=T_.driver||{n:'Motorista',r:'4.9'};
   startRide({kind:'rydr',talk:rydrTalk,dn:dr.n,cat:T_.cat,obj:T_.mesh,P:pts.map(p=>[p[0],0,p[1]]),vmax:T_.cat==='black'?10:11,acc:2.4,sec:T_.q.sec,corner:true,traffic:true,turnK:0.6,camD:8.5,camH:1.5,camP:0.24,
     tick:(o)=>{if(((o.t*4)|0)!==o.lastP){o.lastP=(o.t*4)|0;const k=o.s/o.len,eta=nowHour()+(1-k)*o.sec/(DAY_SEC/16);ridePanel('<b>🚗 '+c.n+' · '+esc(dr.n)+' ★'+String(dr.r).replace('.',',')+'</b><span>📍 '+esc(T_.d.name)+' · chegada ~'+fmtHour(eta)+'</span><div class="tbar"><i style="width:'+Math.round(k*100)+'%"></i></div>',true);}},
-    onEnd:()=>{const d=T_.d;hero.x=d.x;hero.y=d.y;if(heroMesh){heroMesh.visible=true;heroMesh.position.set(M(hero.x),0,M(hero.y));}if(WAYPOINT&&Math.hypot(WAYPOINT.x-hero.x,WAYPOINT.y-hero.y)<TILE*2)clearWaypoint();
+    onEnd:()=>{const d=T_.d;hero.x=d.x;hero.y=d.y;{const m=T_.mesh,yw=m.rotation.y,sx=Math.cos(yw),sz=-Math.sin(yw);for(const k of [1.5,-1.5]){const px=PX(m.position.x+sx*k),py=PX(m.position.z+sz*k);if(walkable(px,py)){hero.x=PX(m.position.x+sx*k*0.5);hero.y=PX(m.position.z+sz*k*0.5);hero.heading=Math.atan2(sx*k,sz*k);setTimeout(()=>flatWalk([[m.position.x+sx*k*1.6,m.position.z+sz*k*1.6]],1.3),30);break;}}}if(heroMesh){heroMesh.visible=true;heroMesh.position.set(M(hero.x),0,M(hero.y));}if(WAYPOINT&&Math.hypot(WAYPOINT.x-hero.x,WAYPOINT.y-hero.y)<TILE*2)clearWaypoint();
       setTimeout(()=>cancelTaxi(false),2500);if(T_.cat==='black')repUp('public',0.3);S.rydr=S.rydr||{trips:0};S.rydr.trips++;rateRydr(T_);refreshHUD();toast('🚗 Você chegou: '+d.name+' · '+fmtHour(nowHour()));}});}
 /* ---- helicóptero ---- */
 function makeHeli(col){const hp=[],trim=0xd8d8d8;col=col||0x1d2a3a;hp.push(paint(xf(new THREE.SphereGeometry(1,16,12),0,1.35,0.2,0,0,0,1.15,0.95,1.9),col));hp.push(paint(xf(new THREE.SphereGeometry(0.8,14,10),0,1.45,1.3,0,0,0,0.95,0.7,0.9),0x18222c));
@@ -4178,7 +4199,10 @@ function heliPath(s0,e,via){const CLR=38,need=(x,z)=>skyH(x,z,45)+CLR,top0=Math.
   for(let i=1;i<cr.length-1;i++)cr[i][1]=Math.max(cr[i][1],(cr[i-1][1]+cr[i+1][1])/2-4); // sem degraus bruscos
   const vert=(a,b,n)=>{const o=[];for(let k=1;k<=n;k++){const t=k/n,w=t*t*(3-2*t);o.push([a[0],a[1]+(b-a[1])*w,a[2]]);}return o;};
   return [s0,...vert(s0,top0,14),...cr.slice(1,-1),[e[0],top1,e[2]],...vert([e[0],top1,e[2]],e[1],16).map((p,i,arr)=>i===arr.length-1?[e[0],e[1],e[2]]:p)];}
-function startFlight(fromG,toG,label,sec,onDone){const pad=INT.heliMesh;if(!pad||!INT.active)return onDone&&onDone();const wp=new THREE.Vector3();pad.getWorldPosition(wp);
+function startFlight(fromG,toG,label,sec,onDone){const pad=INT.heliMesh;if(!pad||!INT.active||!hero)return startFlightNow(fromG,toG,label,sec,onDone);const wp=new THREE.Vector3();pad.getWorldPosition(wp);
+  const side=[wp.x+Math.cos(pad.rotation.y)*1.9,wp.z-Math.sin(pad.rotation.y)*1.9];closeModal();showHint('🚁 Embarcando no helicóptero',2200);
+  flatWalk([side,[wp.x+Math.cos(pad.rotation.y)*1.1,wp.z-Math.sin(pad.rotation.y)*1.1]],2.2,()=>startFlightNow(fromG,toG,label,sec,onDone));}
+function startFlightNow(fromG,toG,label,sec,onDone){const pad=INT.heliMesh;if(!pad||!INT.active)return onDone&&onDone();const wp=new THREE.Vector3();pad.getWorldPosition(wp);
   const H=makeHeli();H.mesh.position.copy(wp);H.mesh.rotation.y=pad.rotation.y;scene.add(H.mesh);pad.visible=false;if(heroMesh)heroMesh.visible=false;
   const s0=[wp.x,wp.y,wp.z],alt=Math.max(wp.y+40,150),MHm=MAPH*TS;let P;
   if(toG){const m=gbMeta(toG);const e=[m.x-1.5,m.y,m.z-1];P=heliPath(s0,e,[[(s0[0]+e[0])/2,alt,(s0[2]+e[2])/2]]);}
@@ -4193,7 +4217,8 @@ function makeFerry(){const parts=[];const hull=0xe8742a,white=0xf2f0ea,dark=0x2a
   for(let i=-6;i<=6;i++)for(const sx of [-1,1])parts.push(paint(xf(new THREE.BoxGeometry(0.05,1.1,1.6),sx*5.22,4.2,i*2.4),0x203040));
   for(const z of [-12,12])parts.push(paint(xf(new THREE.BoxGeometry(4,1.6,2.6),0,8.6,z),white));parts.push(paint(xf(new THREE.CylinderGeometry(0.6,0.7,3,10),0,9.2,0),dark));
   const g=mergeGeometries(parts,false);parts.forEach(p=>p.dispose());const m=new THREE.Mesh(g,MAT.vcShiny);m.castShadow=false;return m;}
-function startFerry(L){if(!L)return;const MHm=MAPH*TS,sx=(L.gx+L.w/2)*TS,s0=[sx,0,MHm-10];const boat=makeFerry();boat.position.set(s0[0],0,s0[2]);scene.add(boat);ferryCrowd(boat);const dusk=sunsetNow();
+function startFerry(L){if(!L)return;const MHm=MAPH*TS,bx=(L.gx+L.w/2)*TS,bz=MHm-14;if(hero&&Math.hypot(M(hero.x)-bx,M(hero.y)-bz)<70&&walkable(PX(bx),PX(bz)))return approach(PX(bx),PX(bz),()=>startFerryNow(L),{msg:'Indo até a balsa',cancelMsg:'Embarque cancelado',tol:0.8});startFerryNow(L);}
+function startFerryNow(L){if(!L)return;const MHm=MAPH*TS,sx=(L.gx+L.w/2)*TS,s0=[sx,0,MHm-10];const boat=makeFerry();boat.position.set(s0[0],0,s0[2]);scene.add(boat);ferryCrowd(boat);const dusk=sunsetNow();
   const ctrl=[s0,[sx-10,0,MHm+120],[sx-120,0,MHm+300],[STATUE.x+260,0,STATUE.z-60],[STATUE.x+150,0,STATUE.z+140],[STATUE.x+320,0,STATUE.z+260],[sx-40,0,MHm+380],[sx-20,0,MHm+140],[sx,0,MHm-10]];
   const P=smoothPts(ctrl,160);const fr=L;S.ferry=S.day;
   startRide({kind:'ferry',talk:ferryTalk,obj:boat,follow:heroMesh,walk:true,hx:1.2,hz:8,P,vmax:26,acc:1.6,sec:DAY_SEC/16,turnK:0.35,camD:9,camH:1.5,camP:0.22,
@@ -4970,7 +4995,7 @@ function metroFx(t,sub,done,ms){const fd=document.getElementById('fade');fd.inne
 function metroEnter(st,arrive){const i=metroStations().indexOf(st);const go=()=>{HEROY=0;enterInterior({kind:'metro',st:i,exit:st.exit,title:'Estação '+st.name,noFx:1,arrive:!!arrive});
     if(!arrive){const D=INT.D,ox=IORIG.x,oz=IORIG.z;hero.x=PX(ox);hero.y=PX(oz+D/2+5.2);HEROY=3;hero.heading=Math.PI;CAM.yaw=0;CAM.pitch=0.3;CAM.dist=5;CAM.init=false;stairWalk([[ox,3.0,oz+D/2+4.25],[ox,0,oz+D/2+0.05],[ox,0,oz+D/2-1.6]],1.7,()=>{HEROY=0;});}
     if(arrive){hero.x=PX(IORIG.x+2.2);hero.y=PX(IORIG.z-0.2);hero.heading=Math.PI;CAM.yaw=0;CAM.pitch=0.22;CAM.dist=5.5;CAM.init=false;}};
-  if(arrive)go();else{const A=st.d.o==='x'?[1,0]:[0,1];hero.heading=Math.atan2(A[0],A[1]);CAM.yaw=hero.heading+Math.PI;CAM.pitch=0.42;stairWalk(stLocal(st,[[-2.9,0],[-2.05,0],[1.6,-3.0],[3.3,-3.0]]),1.7,()=>metroFx('Estação '+st.name,'Descendo para a plataforma',go,800));}}
+  if(arrive)go();else{const A=st.d.o==='x'?[1,0]:[0,1],m0=stLocal(st,[[-2.9,0]])[0];approach(PX(m0[0]),PX(m0[2]),()=>{hero.heading=Math.atan2(A[0],A[1]);CAM.yaw=hero.heading+Math.PI;CAM.pitch=0.42;stairWalk(stLocal(st,[[-2.05,0],[1.6,-3.0],[3.3,-3.0]]),1.7,()=>metroFx('Estação '+st.name,'Descendo para a plataforma',go,800));},{msg:'Indo até a escada do metrô',cancelMsg:'Descida cancelada'});}}
 /* materiais da estação (uma vez) */
 const MMAT={};function metroMats(){if(MMAT.ok)return MMAT;MMAT.ok=1;
   const {c,g}=makeCanvas(256,256);g.fillStyle='#bdb8ad';g.fillRect(0,0,256,256);for(let y=0;y<8;y++)for(let x=0;x<4;x++){const v=236+((x*7+y*13)%9);g.fillStyle='rgb('+v+','+(v-2)+','+(v-8)+')';g.fillRect(x*64+2,y*32+2,60,28);g.fillStyle='rgba(255,255,255,.35)';g.fillRect(x*64+4,y*32+3,56,4);}
@@ -5167,7 +5192,8 @@ function enterInterior(spec){if(!openNow(spec)){closedNotice(spec);return;}if(!I
   if(spec.kind==='office')placeCandidates(B,spec.co);INT.staffP=null;addStaff(spec);
   B.build(INT.group);INT.group.traverse(o=>{if(o.isMesh&&!o.isSkinnedMesh){o.castShadow=false;o.receiveShadow=false;}});intLights(INT.W,INT.D,spec.kind==='home');
   {let sx=0,sz=INT.D/2-2.6;const ok=(x,z)=>intWalkable(PX(IORIG.x+x),PX(IORIG.z+z));if(!ok(sx,sz)){outer:for(let r=0.4;r<4;r+=0.4)for(let k=0;k<12;k++){const x=Math.cos(k/12*6.283)*r,z=sz+Math.sin(k/12*6.283)*r;if(ok(x,z)){sx=x;sz=z;break outer;}}}
-  hero.x=PX(IORIG.x+sx);hero.y=PX(IORIG.z+sz);}hero.heading=Math.PI;hero.auto=false;CAM.yaw=0;CAM.dist=4.6;CAM.pitch=0.34;CAM.init=false;
+  hero.x=PX(IORIG.x+sx);hero.y=PX(IORIG.z+sz);if(spec.walkIn&&!['cabin','metro','heli'].includes(spec.kind)&&!spec.roof){hero.y=PX(IORIG.z+INT.D/2-0.45);hero.heading=Math.PI;flatWalk([[IORIG.x+sx,IORIG.z+sz]],1.4);}}
+  hero.heading=Math.PI;hero.auto=false;CAM.yaw=STAIRWALK&&spec.walkIn?Math.PI:0;CAM.dist=4.6;CAM.pitch=0.34;CAM.init=false;
   if(spec.kind==='cabin'){hero.x=PX(IORIG.x);hero.y=PX(IORIG.z-0.4);hero.heading=0;CAM.yaw=Math.PI;CAM.dist=2.4;CAM.pitch=0.1;}
   sun.castShadow=false;heroRing.visible=false;refreshHUD();}
 function exitInterior(){if(!INT.active)return;if(hero)hero.sit=null;if(SLEEPFX){SLEEPFX=null;if(heroMesh)heroMesh.rotation.set(0,0,0);}closeModal();const spec=INT.active;INT.active=null;
@@ -5349,6 +5375,8 @@ function spawnPlayerCar(nearDealer){const a=S.assets;if(!a||!a.car){if(PCAR){dyn
   for(let gy=0;gy<MAPH;gy++)for(let gx=0;gx<MAPW;gx++){if(tileAt(gx,gy)!==T.ROAD)continue;const d=Math.hypot((gx+0.5)*TILE-ref[0],(gy+0.5)*TILE-ref[1]);if(d<bd){bd=d;best=[gx,gy];}}
   const mesh=buildPlayerCar(a.car,(a.cars&&a.cars[a.active||0]||{}).color);dynGroup.add(mesh);const s=STREETS.find(st=>st.kind===T.ROAD&&(st.axis==='v'?best[0]>=st.a0&&best[0]<=st.a1&&best[1]>=st.b0&&best[1]<=st.b1:best[1]>=st.a0&&best[1]<=st.a1&&best[0]>=st.b0&&best[0]<=st.b1));
   PCAR={tier:a.car,mesh,x:(best[0]+0.5)*TS,z:(best[1]+0.5)*TS,yaw:s&&s.axis==='h'?Math.PI/2:0,v:0,driving:false};mesh.position.set(PCAR.x,0,PCAR.z);mesh.rotation.y=PCAR.yaw;}
+function approachCar(x,z,yaw,fn,msg){const sx=Math.cos(yaw),sz=-Math.sin(yaw);let best=null,bd=1e9;for(const k of [1.5,-1.5]){const px=PX(x+sx*k),py=PX(z+sz*k);const d=Math.hypot(hero.x-px,hero.y-py);if(d<bd&&walkable(px,py)){bd=d;best=[px,py,k];}}
+  if(!best)return fn();approach(best[0],best[1],()=>{hero.heading=Math.atan2(-sx*Math.sign(best[2]),-sz*Math.sign(best[2]));flatWalk([[x+sx*best[2]*0.55,z+sz*best[2]*0.55]],1.2,fn);},{msg,cancelMsg:'Cancelado',tol:0.5});}
 function enterCar(){if(!PCAR)return;PCAR.driving=true;heroMesh.visible=false;heroRing.visible=false;hero.auto=false;CAM.dist=9.5;CAM.pitch=0.26;}
 function exitCar(){if(!PCAR)return;if(Math.abs(PCAR.v)>1.5)return toast('Pare o carro antes de sair');PCAR.driving=false;PCAR.v=0;heroMesh.visible=true;
   const sx=Math.cos(PCAR.yaw),sz=-Math.sin(PCAR.yaw);for(const k of [1.6,-1.6,2.6,-2.6]){const px=PX(PCAR.x+sx*k),py=PX(PCAR.z+sz*k);if(walkable(px,py)){hero.x=px;hero.y=py;break;}}CAM.dist=7.5;CAM.pitch=0.28;}
