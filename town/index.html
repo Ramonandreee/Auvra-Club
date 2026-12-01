@@ -1144,7 +1144,10 @@ function initMaterials(){
    MAT.leafD=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:lt,alphaTest:0.42,side:THREE.DoubleSide});
    const wind=sh=>{sh.uniforms.uT=LEAF_U.t;sh.vertexShader='uniform float uT;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef USE_INSTANCING\n{vec3 wp=(instanceMatrix*vec4(0.,0.,0.,1.)).xyz;float h=max(0.,position.y-3.);transformed.x+=sin(uT*1.6+wp.x*0.21+position.y*0.7)*0.035*h;transformed.z+=cos(uT*1.3+wp.z*0.19+position.x*0.6)*0.03*h;}\n#endif');};
    MAT.leafA.onBeforeCompile=sh=>{wind(sh);sh.fragmentShader=sh.fragmentShader.replace('#include <normal_fragment_begin>',THREE.ShaderChunk.normal_fragment_begin.replace('normal *= faceDirection;','').replace('normal = normal * faceDirection;',''));};
-   MAT.leafD.onBeforeCompile=wind;}MAT.grave=std({color:0x9a968e,roughness:.85});
+   MAT.leafD.onBeforeCompile=wind;
+   /* texturas fotográficas (ChatGPT); se não carregarem, ficam as geradas por código */
+   const TL=new THREE.TextureLoader();TL.load('models/tex/city/folhas.webp',t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;MAT.leafA.map=t;MAT.leafD.map=t;MAT.leafA.needsUpdate=MAT.leafD.needsUpdate=true;});
+   TL.load('models/tex/city/casca.jpg',t=>{t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,1.5);t.anisotropy=4;MAT.bark.map=t;MAT.bark.color.set(0xffffff);MAT.bark.needsUpdate=true;});}MAT.grave=std({color:0x9a968e,roughness:.85});
   MAT.vc=std({vertexColors:true,roughness:.7});
   MAT.car=std({vertexColors:true,roughness:1,metalness:1,envMapIntensity:1.25});MAT.car.onBeforeCompile=sh=>{sh.uniforms.uCarN=CAR_U.n;
     sh.vertexShader='attribute vec3 pbr;varying vec3 vPbr;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvPbr=pbr;');
@@ -3042,7 +3045,7 @@ function buildInstancedDecor(){const m=new THREE.Matrix4(),q=new THREE.Quaternio
   const TV=[0,1,2].map(treeGeo),byV=[[],[],[]];trees.forEach((t,i)=>byV[(i*7+((t.gx*13)|0))%3].push(t));
   byV.forEach((L,k)=>{if(!L.length)return;const wd=new THREE.InstancedMesh(TV[k].wood,MAT.bark,L.length),lf=new THREE.InstancedMesh(TV[k].leaf,MAT.leafA,L.length);lf.customDepthMaterial=MAT.leafD;
     L.forEach((t,i)=>{const x=t.gx*TS,z=t.gy*TS,sc=t.s*(t.street?0.8:1.1);q.setFromEuler(e.set(0,(t.gx*91.7+t.gy*37.3)%6.283,0));m.compose(v.set(x,0,z),q,s.set(sc,sc*(0.92+((i*29)%10)/60),sc));wd.setMatrixAt(i,m);lf.setMatrixAt(i,m);
-      c.setHSL(0.22+((i*37)%10)/170,0.32+((i*7)%5)/40,0.62+((i*13)%10)/45);lf.setColorAt(i,c);});
+      c.setHSL(0.2+((i*37)%10)/120,0.28+((i*7)%5)/30,0.8+((i*13)%10)/60);lf.setColorAt(i,c);});
     for(const o of [wd,lf]){o.castShadow=true;o.receiveShadow=true;o.computeBoundingSphere();cityGroup.add(o);}});
   const gr=new THREE.InstancedMesh(new THREE.BoxGeometry(0.62,0.9,0.16).translate(0,0.45,0),MAT.grave,graves.length);
   graves.forEach((g,i)=>{e.set(g.a*0.5,g.a,0);q.setFromEuler(e);m.compose(v.set(g.gx*TS,0,g.gy*TS),q,s.set(g.s,g.s,g.s));gr.setMatrixAt(i,m);});gr.castShadow=true;cityGroup.add(gr);
