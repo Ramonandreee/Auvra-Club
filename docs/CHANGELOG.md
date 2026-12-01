@@ -2,6 +2,11 @@
 
 Registro de versões da documentação de pré-produção. Segue versionamento semântico de documento (Major.Minor).
 
+## 2.35.1 — 2026-12-01
+- **feat(town): pele refeita também nas pessoas da rua.**
+  - As pessoas da rua que usam a base m1/f1 (jaqueta, suéter, polo, vestidos…) passam a usar a pele refeita no ChatGPT, em 1024 px (`models/skin/npc/`). É o mesmo peso da textura original, e o tom de cada pessoa é mantido.
+  - O caminho já está pronto para as outras 8 pessoas: `SKIN_NPC[id]` mais `models/skin/npc/<id>.jpg`, montados pelo mesmo processo (alinhamento conferido e fenda dos olhos restaurada).
+
 ## 2.35.0 — 2026-12-01
 - **feat(town): variedade de roupas na rua, sem troca de aparência.**
   - As pessoas da rua voltaram a usar jaqueta e jeans, polo, suéter, camisa, cargo, moletom, vestido e saia, além de terno e camiseta.

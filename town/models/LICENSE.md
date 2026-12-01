@@ -87,7 +87,7 @@ Texturas de olho do MakeHuman (`brown`, `brownlight`, `green`, `blue`, `grey` �
 `la` (sarja de lã), `malha` (malha de algodão) e `couro` (couro granulado). São texturas geradas para o projeto no gerador de imagens do ChatGPT, a pedido do dono do projeto, que detém os direitos de uso dessas imagens. Foram tornadas sem emenda e reduzidas para 512 px. `*_n.jpg` são os mapas de relevo derivados delas. Uso livre dentro do Auvra Club.
 
 ## Pele em alta (`skin/`)
-`m1.jpg` e `f1.jpg` (2048 px): a pele CC0 do MakeHuman dessas pessoas, ampliada, com a região da cabeça refeita no gerador de imagens do ChatGPT a pedido do dono do projeto, que detém os direitos de uso. O mapa UV é o mesmo, conferido ponto a ponto (desvio ≤ 2 px). A fenda dos olhos volta ao original. `tex/pele_n.jpg` é o mapa de relevo de poros, gerado da mesma forma. Uso livre dentro do Auvra Club.
+`m1.jpg` e `f1.jpg` (2048 px): a pele CC0 do MakeHuman dessas pessoas, ampliada, com a região da cabeça refeita no gerador de imagens do ChatGPT a pedido do dono do projeto, que detém os direitos de uso. O mapa UV é o mesmo, conferido ponto a ponto (desvio ≤ 2 px). A fenda dos olhos volta ao original. `tex/pele_n.jpg` é o mapa de relevo de poros, gerado da mesma forma. Uso livre dentro do Auvra Club. `skin/npc/*.jpg` são as mesmas peles em 1024 px, usadas nas pessoas da rua.
 
 ## Movimento (`anim.json`)
 Captura de movimento da **Universal Animation Library [Standard]**, de **Quaternius**, sob licença **CC0**: parado, andar, andar formal, trotar, correr, conversar, sentado e dirigindo. Foi convertida para o esqueleto dos nossos personagens (ver `tools/mocap/README.md`).
