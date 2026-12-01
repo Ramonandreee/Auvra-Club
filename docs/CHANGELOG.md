@@ -2,6 +2,9 @@
 
 Registro de versões da documentação de pré-produção. Segue versionamento semântico de documento (Major.Minor).
 
+## 2.39.1 — 2026-12-01
+- **feat(town): portaria própria na entrada dos prédios.** A porta não fica mais por cima de uma vitrine. O trecho central da fachada virou portaria: revestimento de pedra (granito nas torres, calcário nos residenciais), pilastras, cornija e rodapé, arandelas douradas e, nas torres e residenciais, bandeira de vidro sobre a porta e marquise. A bandeira acende à noite como saguão iluminado. Os toldos das lojas deixam de aparecer nesse trecho. Nas lojas com entrada própria, a portaria é mais estreita e mantém o letreiro e o toldo da loja.
+
 ## 2.39.0 — 2026-12-01
 - **feat(town): fachadas de loja variadas.**
   - **8 tipos de loja de rua:** café, banco, farmácia, delicatessen, moda, floricultura, pizzaria e eletrônicos. Cada um tem letreiro com marca fictícia (Café Aurora, Halden Bank, Clarke Pharmacy, Corner Market, Maison Vell, Petal & Stem, Nonna's Pizza, Volt e outras) e vitrine temática: balcão e luminárias, caixa eletrônico, prateleiras e cruz verde, caixotes de frutas e "OPEN 24H", manequins, baldes de flores, forno e pizza, telas.
