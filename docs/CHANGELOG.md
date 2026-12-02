@@ -2,6 +2,15 @@
 
 Registro de versões da documentação de pré-produção. Segue versionamento semântico de documento (Major.Minor).
 
+## 2.43.1 — 2026-12-02
+- **perf(town): jogo mais fluido (frente 1 do plano "qualidade AAA no celular").**
+  - **Medido antes:** na rua, ao meio-dia, eram ~220 chamadas de desenho e ~680 mil triângulos por quadro. O código do jogo usa menos de 3% do tempo; o resto é desenho na placa de vídeo, que é onde está o corte.
+  - **Cortes sem mudança visível de perto:** as 3.400 luzinhas de Natal viraram pontos de luz (antes cada uma era uma esfera de 20 triângulos, 68 mil no total). Guirlandas dos postes, lixeiras e hidrantes ficaram com bem menos triângulos e o mobiliário deixou de projetar sombra. Os carros novos ficaram com metade das fatias (~9 mil → ~3,5 mil triângulos), já que o detalhe está na textura.
+  - **Longe da câmera:** pessoas a mais de 72 m e carros a mais de 150 m deixam de ser desenhados (50/110 m na qualidade baixa e 105/210 m na alta). A lógica (colisão, trânsito) continua igual, e ninguém troca de aparência.
+  - **Sombra mais leve** na qualidade média (filtro simples); a sombra suave fica só na alta.
+  - **Qualidade automática:** nos primeiros segundos de partida, o jogo mede o FPS real. Se estiver abaixo de 30 (ou de 45 na alta), baixa um nível de gráficos e avisa. Escolher a qualidade manualmente em Ajustes desliga o ajuste automático.
+  - **Resultado no teste (mesma cena):** triângulos de ~680 mil para ~495 mil (−27%) e chamadas de 220 para 196. No teste automático, a entrada na partida caiu de 30–40 s para ~5,5 s, e o personagem percorreu 4× mais distância no mesmo tempo.
+
 ## 2.43.0 — 2026-12-01
 - **feat(town): carros novos, desenhados pelo ChatGPT.**
   - **6 carros novos** (sedã usado, sedã executivo, SUV de luxo, esportivo, supercarro e limusine), feitos a partir de folhas de vistas técnicas geradas no ChatGPT. Para cada folha, o jogo mede a silhueta lateral, a largura vista de cima, a seção vista de frente e de trás e as rodas, e monta a carroceria em fatias. A própria folha vira a textura: cada face usa a vista que olha para ela, então faróis, grades, frisos, vidros e lanternas são os desenhos do ChatGPT. As rodas são 3D, com o aro desenhado na folha.
